@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <title>Emberwild</title>
 <style>
-:root{--ink:#f4efe4;--mut:#b9b2a4;--glass:rgba(16,22,28,.72);--line:rgba(255,255,255,.12);--teal:#2ec4b6;--ember:#e4572e;--gold:#f2c14e;--sa-t:env(safe-area-inset-top);--sa-b:env(safe-area-inset-bottom);--sa-l:env(safe-area-inset-left);--sa-r:env(safe-area-inset-right)}
+:root{--ink:#f4efe4;--mut:#b9b2a4;--glass:rgba(16,22,28,.72);--line:rgba(255,255,255,.12);--teal:#3d7bff;--ember:#e4572e;--gold:#f2c14e;--sa-t:env(safe-area-inset-top);--sa-b:env(safe-area-inset-bottom);--sa-l:env(safe-area-inset-left);--sa-r:env(safe-area-inset-right)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#10171d;color:var(--ink);font:14px/1.35 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#gl,canvas#ov{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -26,6 +26,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #top .chip.full{color:#ffb4a6}
 #top .sp{flex:1}
 #top .meta{font-weight:600;color:var(--mut);font-size:12px}
+#quest{position:fixed;left:calc(8px + var(--sa-l));top:calc(54px + var(--sa-t));max-width:min(300px,56vw);padding:8px 12px;border-radius:14px;font-size:12.5px;display:flex;flex-direction:column;gap:2px;pointer-events:none}
+#quest b{font-size:13.5px}#quest span{color:var(--mut)}#quest i{font-style:normal;color:var(--gold);font-weight:800;font-size:11px}
+.big.wait{opacity:.7;font-size:14px}
 #bMenu{pointer-events:auto;width:38px;height:38px;border-radius:12px;font-size:18px}
 #miniWrap{position:fixed;right:calc(10px + var(--sa-r));top:calc(56px + var(--sa-t));width:150px;height:150px;border-radius:50%;overflow:hidden;display:grid;place-items:center;padding:0}
 #mini{width:150px;height:150px;transform:rotate(-135deg) scale(.7071);image-rendering:pixelated;cursor:pointer}
@@ -37,14 +40,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #bBox{display:none}
 body.touch #bBox{display:block}
 #panel{position:fixed;left:calc(8px + var(--sa-l));right:calc(8px + var(--sa-r));bottom:calc(8px + var(--sa-b));display:flex;gap:10px;padding:10px;border-radius:18px;align-items:stretch;max-height:44vh}
-#panel.empty #acts{display:none}
+#panel.empty{display:none}
 #info{flex:0 0 230px;min-width:0;position:relative;padding-right:28px}
 #info .nm{font-weight:800;font-size:15px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #info .sub{color:var(--mut);font-size:12.5px;margin-top:3px}
 #info .sub.warn{color:#ffb4a6}
 #info .hint{margin:0}
 .fac{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:8px;text-transform:uppercase;letter-spacing:.04em}
-.fac.f0{background:rgba(46,196,182,.25);color:#8ff3e8}.fac.f1{background:rgba(228,87,46,.25);color:#ffb19c}
+.fac.f0{background:rgba(61,123,255,.28);color:#a9c4ff}.fac.f1{background:rgba(228,87,46,.25);color:#ffb19c}
 .hp{height:6px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}.hp div{height:100%;background:linear-gradient(90deg,#3fd28b,#9cff7a)}
 .queue{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}.qi{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.08);position:relative;overflow:hidden;font-size:17px}.qi span{position:absolute;left:0;bottom:0;height:3px;background:var(--gold)}
 .groups{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.grp{padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:700}
@@ -69,7 +72,7 @@ body.touch #bBox{display:block}
 .logo{font-size:44px;font-weight:900;letter-spacing:-.02em;margin:0;background:linear-gradient(120deg,#ffd27a,#ff7b45 45%,#2ec4b6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tag{color:var(--mut);margin:4px 0 18px}
 .vs{display:flex;justify-content:center;gap:8px;align-items:center;font-weight:700;margin-bottom:16px;font-size:13px}
-.vs span{padding:4px 10px;border-radius:10px}.vs .a{background:rgba(46,196,182,.22);color:#8ff3e8}.vs .b{background:rgba(228,87,46,.22);color:#ffb19c}
+.vs span{padding:4px 10px;border-radius:10px}.vs .a{background:rgba(61,123,255,.25);color:#a9c4ff}.vs .b{background:rgba(228,87,46,.22);color:#ffb19c}
 .seg{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
 .seg button{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:700}
 .seg button.on{background:var(--gold);color:#1d1606}
@@ -107,6 +110,10 @@ body.touch #bBox{display:block}
   #quick{top:calc(164px + var(--sa-t))}
 }
 @media (max-height:480px){
+  #acts{display:flex;flex-wrap:nowrap;overflow-x:auto;align-items:stretch}
+  #acts .act{flex:0 0 66px}
+  #info{flex-basis:190px}#info .sub:nth-of-type(n+3){display:none}
+  #quest{top:calc(46px + var(--sa-t));max-width:40vw;padding:6px 10px}#quest span{display:none}
   #panel{max-height:40vh;padding:7px}
   .act{min-height:50px}.act i{font-size:18px}
   #miniWrap,#mini{width:96px;height:96px}
@@ -128,6 +135,7 @@ body.touch #bBox{display:block}
   <button id="bMenu" class="glass" aria-label="Menu">⏸</button>
 </div>
 
+<div id="quest" class="glass"></div>
 <div id="miniWrap" class="glass"><canvas id="mini"></canvas></div>
 <div id="quick">
   <button id="bIdle" class="glass" title="Next idle worker (.)">👷<small id="idleN">0</small></button>
@@ -155,13 +163,13 @@ body.touch #bBox{display:block}
       <li><b>Select:</b> tap a unit or building. Double-tap a unit to grab all of that kind on screen. On a computer, drag a box.</li>
       <li><b>Command:</b> with units selected, tap the ground to move, a tree, bush or stone to gather, or an enemy to attack. On a computer, right-click.</li>
       <li><b>Look around:</b> drag to pan, pinch or scroll to zoom, tap the round map to jump.</li>
-      <li><b>Economy:</b> Workers carry goods to your Hall or a Storehouse. Houses raise your population. Farms give steady grain once bushes run out.</li>
-      <li><b>Army:</b> build a Barracks. Spearmen beat Riders, Riders beat Archers, Archers beat Spearmen. Research the Bronze Era at the Hall for Riders and Watchtowers.</li>
-      <li><b>Win</b> by destroying the Cinder Covenant's Hall. Lose if yours falls.</li>
+      <li><b>Economy:</b> Workers carry goods to your Castle or a Storehouse. Houses raise your population. Farms give steady grain once bushes run out.</li>
+      <li><b>Army:</b> Knights beat Berserkers, Berserkers beat Rangers, Rangers beat Knights. Mages blast groups. Research the Bronze Era at your Castle for Berserkers, Mages and Watchtowers.</li>
+      <li><b>Win</b> by destroying the Cinder Covenant's Castle. Lose if yours falls. The goal card at the top left guides you.</li>
     </ul></div>
     <div id="rec"></div>
     <div id="rot">Tip: turn your phone sideways for the best view.</div>
-    <div class="credit">An original game. Engine ideas inspired by the open-source openage project.</div>
+    <div class="credit">An original game. Engine ideas inspired by the open-source openage project. 3D characters and buildings: KayKit by Kay Lousberg (CC0).</div>
   </div>
 </div>
 
