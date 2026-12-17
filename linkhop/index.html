@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkHop</title>
+<meta name="claude:search" content="LinkHop is a Wikipedia racing game: start on one article and reach a target article only by tapping links inside the text, in as few clicks and as little time as possible. Daily challenge, random rounds and custom races against friends, with a find-in-page box, your path shown as a trail, and personal bests. Bright paper-and-ink look with a red route line, similar to the Wiki Game or Wikiracing.">
+<meta name="theme-color" content="#1d1d1b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f4ee;--ink:#1d1d1b;--mute:#5d5b55;--red:#e3361b;--line:#d9d5c8;--card:#fff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151513;--ink:#f1efe8;--mute:#b0ada3;--line:#36342f;--card:#1f1e1b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#151513;--ink:#f1efe8;--mute:#b0ada3;--line:#36342f;--card:#1f1e1b}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Archivo Black',Inter,sans-serif;font-weight:400;line-height:1.05;margin:0 0 .3em}
+h1{font-size:clamp(34px,8vw,52px)}h2{font-size:24px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--card);padding:0 16px;cursor:pointer;font-weight:600}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+input{font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:860px;margin:auto;padding:16px}
+.mute{color:var(--mute)}
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:18px 0}
+.pin{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px}
+.pin small{display:block;color:var(--mute);font-size:13px}.pin b{font-family:'Source Serif 4',serif;font-size:20px;display:block;line-height:1.2}
+.pin p{margin:.3em 0 0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.arrow{width:46px;height:4px;background:var(--red);position:relative}.arrow:after{content:"";position:absolute;right:-2px;top:-6px;border:8px solid transparent;border-left:12px solid var(--red);border-right:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.list{display:grid;gap:8px}.list div{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--card);border-radius:10px;border:1px solid var(--line)}
+#game{display:none}
+#hud{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:8px 16px}
+#hud .row{justify-content:space-between}
+#hud .stat{font-variant-numeric:tabular-nums;font-weight:600}
+#target{font-family:'Source Serif 4',serif;font-weight:600}
+#trail{display:flex;gap:4px;overflow-x:auto;font-size:13px;color:var(--mute);padding-top:4px;white-space:nowrap}
+#trail span:not(:last-child):after{content:" ›";color:var(--red)}
+#find{max-width:220px;min-height:40px;padding:6px 10px}
+#art{font-family:'Source Serif 4',Georgia,serif;font-size:18px;line-height:1.6}
+#art h1{font-family:'Source Serif 4',serif;font-weight:600;font-size:32px;margin-top:10px}
+#art h2,#art h3{font-family:'Source Serif 4',serif;font-weight:600;font-size:22px;margin:1.2em 0 .3em;border-bottom:1px solid var(--line)}
+#art a{color:#2259c7;text-decoration:none;border-bottom:1px solid #2259c755;cursor:pointer}
+:root[data-theme=dark] #art a{color:#8db4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #art a{color:#8db4ff}}
+#art a.hit{background:#ffe26b;color:#111}
+#art a.goal{background:var(--red);color:#fff;border-radius:3px;padding:0 3px}
+#win{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#win .box{background:var(--card);border-radius:16px;padding:20px;max-width:460px;width:100%;border:2px solid var(--ink)}
+.load{padding:40px 0;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+#sug{display:grid;gap:4px;margin-top:4px}#sug button{justify-content:flex-start;text-align:left;font-weight:400;border-width:1px;min-height:40px}
+@media(max-width:560px){.route{grid-template-columns:1fr}.arrow{transform:rotate(90deg);margin:6px auto}}
+</style>
+</head>
+<body>
+<section id="home" class="wrap">
+ <h1>LinkHop</h1>
+ <p class="mute">Get from the first article to the second using only the links inside Wikipedia. Fewest clicks wins; time breaks ties.</p>
+ <div id="blocked" class="pin" style="display:none;border-color:var(--red)"><b>This view can't reach Wikipedia.</b><p id="blockedTxt">Open the installed LinkHop app on your phone to play.</p></div>
+ <h2 style="margin-top:20px">Today's race</h2>
+ <div class="route"><div class="pin"><small>Start</small><b id="dS">…</b><p id="dSd"></p></div><div class="arrow" aria-hidden="true"></div><div class="pin"><small>Target</small><b id="dT">…</b><p id="dTd"></p></div></div>
+ <div class="row"><button class="pri" id="playDaily">Play today's race</button><button id="playRandom">Random race</button></div>
+ <h2 style="margin-top:28px">Race a friend</h2>
+ <p class="mute">Pick any two articles, then send your friend the code so you race the same route.</p>
+ <div class="row" style="align-items:flex-start"><div style="flex:1 1 220px"><label for="cS" class="note">Start article</label><input id="cS" autocomplete="off"><div id="sugS" class="sug"></div></div><div style="flex:1 1 220px"><label for="cT" class="note">Target article</label><input id="cT" autocomplete="off"><div id="sugT" class="sug"></div></div></div>
+ <div class="row" style="margin-top:10px"><button id="playCustom">Race this route</button><input id="code" placeholder="or paste a race code" style="flex:1 1 200px"><button id="playCode">Join</button></div>
+ <h2 style="margin-top:28px">Your best runs</h2><div class="list" id="bests"><p class="mute">Finish a race to see it here.</p></div>
+ <p class="note" style="margin-top:24px">Articles come live from English Wikipedia (CC BY-SA 4.0). LinkHop is not affiliated with Wikipedia.</p>
+</section>
+<section id="game">
+ <div id="hud"><div class="row"><div>Target: <span id="target"></span></div><div class="stat"><span id="clicks">0</span> clicks · <span id="time">0:00</span></div></div>
+ <div class="row" style="margin-top:6px"><input id="find" placeholder="Find link…" aria-label="Find a link on this page"><button id="back">Back (+1)</button><button id="quit">Give up</button></div>
+ <div id="trail"></div></div>
+ <div class="wrap"><div id="art"></div></div>
+</section>
+<div id="win" role="dialog" aria-label="Race finished"><div class="box"><h2 id="wH">You made it!</h2><p id="wP"></p><p id="wPath" class="note"></p><div class="row"><button class="pri" id="wShare">Copy result</button><button id="wHome">Home</button></div><p id="wMsg" class="note"></p></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API='https://en.wikipedia.org/w/api.php',REST='https://en.wikipedia.org/api/rest_v1/page/summary/';
+const LS={get(k,d){try{const v=localStorage.getItem('lh.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lh.'+k,JSON.stringify(v))}catch(e){}}};
+// well-known articles for daily and random races
+const POOL=['Albert Einstein','Taj Mahal','Pizza','Moon','Mahatma Gandhi','Cricket','Bollywood','Black hole','Leonardo da Vinci','Coffee','Mount Everest','Ancient Egypt','The Beatles','Octopus','Volcano','Chess','Bitcoin','Tea','Roman Empire','Shakespeare','Yoga','Dinosaur','Football','Banana','Jupiter','Silk Road','Penguin','Mughal Empire','Internet','Ganges','Elephant','Samurai','Vikings','Chocolate','Olympic Games','Himalayas','Pyramid','Rainbow','Honey','Sherlock Holmes','Harry Potter','Electricity','Photosynthesis','Buddhism','Amazon rainforest','Sahara','Tiger','Sushi','Isaac Newton','Marie Curie','Antarctica','Great Wall of China','Mona Lisa','DNA','Dog','Cat','Spider','Shark','Volleyball','Basketball','Jazz','Opera','Ballet','Paris','Mumbai','Tokyo','New York City','London','Cairo','Rome','Istanbul','Kerala','Bengaluru','Diamond','Gold','Iron','Oxygen','Water','Fire','Earthquake','Tsunami','Hurricane','Lightning','Telescope','Microscope','Printing press','Steam engine','Airplane','Bicycle','Titanic','Mars','Sun','Milky Way','Galaxy','Big Bang','Quantum mechanics','Evolution','Charles Darwin','Napoleon','Cleopatra','Genghis Khan','Akbar','Ashoka','Ramayana','Mahabharata','Bhagavad Gita','Diwali','Holi','Christmas','Halloween','Ice cream','Bread','Rice','Potato','Tomato','Mango','Apple','Coconut','Bamboo','Lotus','Rose','Oak','Whale','Dolphin','Eagle','Owl','Butterfly','Bee','Ant','Mosquito','Malaria','Vaccine','Penicillin','Heart','Brain','Sleep','Dream','Music','Guitar','Piano','Violin','Sitar','Film','Animation','Video game','Minecraft','Lego','Chess','Origami','Kite','Robot','Artificial intelligence','Computer','Smartphone','Electric car','Rocket','Apollo 11','International Space Station','Moon landing','Statue of Liberty','Eiffel Tower','Colosseum','Stonehenge','Machu Picchu','Angkor Wat','Petra'];
+let G=null,timer=null;
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function rng(seed){let h=1779033703^seed.length;for(const c of seed){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function pair(seed){const r=rng(seed),u=[...new Set(POOL)];const a=u[Math.floor(r()*u.length)];let b;do b=u[Math.floor(r()*u.length)];while(b===a);return[a,b]}
+async function j(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
+async function summary(t){try{const s=await j(REST+encodeURIComponent(t.replace(/ /g,'_')));return s.description||s.extract||''}catch(e){return ''}}
+const daily=pair('daily-'+dayKey());
+let online=true;
+async function initHome(){
+ $('dS').textContent=daily[0];$('dT').textContent=daily[1];
+ try{$('dSd').textContent=await summary(daily[0]);$('dTd').textContent=await summary(daily[1])}catch(e){}
+ try{await j(API+'?action=query&meta=siteinfo&format=json&origin=*')}catch(e){online=false;$('blocked').style.display='block';if(window.claude)$('blockedTxt').textContent='Inside Claude, pages cannot load Wikipedia. Open the installed LinkHop app on your phone (link in Settings of the app hub) to play.';else $('blockedTxt').textContent='You seem to be offline. LinkHop needs the internet to load articles.'}
+ renderBests();
+}
+function renderBests(){const b=LS.get('bests',[]);if(!b.length)return;$('bests').innerHTML=b.slice(0,10).map(r=>`<div><span>${esc(r.s)} → ${esc(r.t)}</span><b>${r.c} clicks · ${fmt(r.ms)}</b></div>`).join('')}
+function fmt(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+const norm=t=>t.replace(/_/g,' ').trim().toLowerCase();
+async function start(s,t,label){
+ G={s,t,label,clicks:0,path:[],t0:Date.now(),stack:[]};
+ $('home').style.display='none';$('game').style.display='block';$('target').textContent=t;$('clicks').textContent=0;
+ clearInterval(timer);timer=setInterval(()=>{if(G)$('time').textContent=fmt(Date.now()-G.t0)},500);
+ G.targetNorm=norm(t);
+ // resolve target redirects so that reaching the real page counts
+ try{const r=await j(API+'?action=query&titles='+encodeURIComponent(t)+'&redirects=1&format=json&formatversion=2&origin=*');const p=r.query.pages[0];if(p&&!p.missing){G.t=p.title;G.targetNorm=norm(p.title);$('target').textContent=p.title}}catch(e){}
+ await load(s,false);
+}
+async function load(title,count){
+ $('art').innerHTML='<p class="load">Loading…</p>';$('find').value='';
+ let data;try{data=await j(API+'?action=parse&page='+encodeURIComponent(title)+'&prop=text|displaytitle&redirects=1&disableeditsection=1&disablelimitreport=1&format=json&formatversion=2&origin=*')}catch(e){$('art').innerHTML='<p class="load">Could not load this article. Check your connection and tap Back.</p>';return}
+ if(data.error){$('art').innerHTML='<p class="load">That article does not exist.</p>';return}
+ const t=data.parse.title;
+ if(count){G.clicks++;$('clicks').textContent=G.clicks}
+ G.path.push(t);G.cur=t;renderTrail();
+ render(t,data.parse.text);scrollTo(0,0);
+ if(norm(t)===G.targetNorm)win();
+}
+function render(title,html){
+ const doc=new DOMParser().parseFromString(html,'text/html'),root=doc.querySelector('.mw-parser-output')||doc.body;
+ const out=document.createDocumentFragment();const h=document.createElement('h1');h.textContent=title;out.appendChild(h);
+ const skip='table,style,script,sup,figure,.mw-empty-elt,.reference,.reflist,.navbox,.hatnote,.mw-editsection,.metadata,.shortdescription,.thumb,.infobox,.sidebar,.ambox,.noprint,.mw-references-wrap,link,meta';
+ root.querySelectorAll(skip).forEach(e=>e.remove());
+ const stopAt=/^(references|notes|external links|further reading|bibliography|sources|citations|footnotes)$/i;
+ function clone(node,parent){
+  for(const n of node.childNodes){
+   if(n.nodeType===3){parent.appendChild(document.createTextNode(n.textContent));continue}
+   if(n.nodeType!==1)continue;const tag=n.tagName.toLowerCase();
+   if(tag==='a'){const href=n.getAttribute('href')||'';const m=href.match(/^\/wiki\/([^#?]+)/);const name=m&&decodeURIComponent(m[1]).replace(/_/g,' ');
+    if(name&&!/^(File|Special|Help|Wikipedia|Template|Category|Portal|Talk|Template talk|Draft|Module|User|MOS|Image):/i.test(name)){const a=document.createElement('a');a.textContent=n.textContent;a.dataset.to=name;a.href='#';if(norm(name)===G.targetNorm)a.className='goal';parent.appendChild(a)}else parent.appendChild(document.createTextNode(n.textContent));continue}
+   const keep={p:'p',ul:'ul',ol:'ol',li:'li',b:'b',i:'i',strong:'b',em:'i',blockquote:'blockquote',dl:'dl',dd:'dd',dt:'dt'}[tag];
+   if(keep){const e=document.createElement(keep);clone(n,e);parent.appendChild(e)}else if(/^h[2-4]$/.test(tag)){const e=document.createElement(tag==='h2'?'h2':'h3');e.textContent=n.textContent;parent.appendChild(e)}else clone(n,parent);
+  }}
+ // walk top-level, stop at reference sections
+ for(const n of root.children){const hx=n.matches('h2,div.mw-heading2')?(n.querySelector('h2')||n):null;if(hx&&stopAt.test(hx.textContent.trim()))break;const box=document.createElement('div');clone({childNodes:[n]},box);out.appendChild(box)}
+ $('art').replaceChildren(out);
+}
+function renderTrail(){$('trail').innerHTML=G.path.map(p=>`<span>${esc(p)}</span>`).join('')}
+$('art').addEventListener('click',e=>{const a=e.target.closest('a[data-to]');if(!a)return;e.preventDefault();if(!G||G.done)return;G.stack.push(G.cur);load(a.dataset.to,true)});
+$('back').onclick=()=>{if(!G||!G.stack.length)return;const p=G.stack.pop();load(p,true)};
+$('find').oninput=e=>{const q=e.target.value.trim().toLowerCase();let first=null;$('art').querySelectorAll('a[data-to]').forEach(a=>{const hit=q.length>1&&(a.textContent.toLowerCase().includes(q)||a.dataset.to.toLowerCase().includes(q));a.classList.toggle('hit',hit);if(hit&&!first)first=a});first?.scrollIntoView({block:'center',behavior:'smooth'})};
+$('quit').onclick=()=>{home()};
+function home(){clearInterval(timer);G=null;$('game').style.display='none';$('win').style.display='none';$('home').style.display='block';renderBests()}
+function win(){G.done=true;clearInterval(timer);const ms=Date.now()-G.t0;
+ $('wP').textContent=`${G.path[0]} → ${G.t} in ${G.clicks} clicks and ${fmt(ms)}.`;$('wPath').textContent='Route: '+G.path.join(' › ');
+ const b=LS.get('bests',[]);b.unshift({s:G.path[0],t:G.t,c:G.clicks,ms,d:Date.now()});b.sort((x,y)=>x.c-y.c||x.ms-y.ms);LS.set('bests',b.slice(0,30));
+ G.share=`LinkHop ${G.label||''}\n${G.path[0]} → ${G.t}\n${G.clicks} clicks, ${fmt(ms)}\nRace code: ${btoa(unescape(encodeURIComponent(G.path[0]+'|'+G.t)))}`;
+ $('wMsg').textContent='';$('win').style.display='flex'}
+$('wShare').onclick=async()=>{try{if(navigator.share&&!window.claude){await navigator.share({text:G.share})}else{await navigator.clipboard.writeText(G.share);$('wMsg').textContent='Copied. Paste it to your friends.'}}catch(e){$('wMsg').textContent=G.share}};
+$('wHome').onclick=home;
+$('playDaily').onclick=()=>online&&start(daily[0],daily[1],'daily '+dayKey());
+$('playRandom').onclick=()=>{if(!online)return;const p=pair('r'+Math.random());start(p[0],p[1],'random')};
+$('playCustom').onclick=()=>{const s=$('cS').value.trim(),t=$('cT').value.trim();if(online&&s&&t)start(s,t,'custom')};
+$('playCode').onclick=()=>{try{const [s,t]=decodeURIComponent(escape(atob($('code').value.trim().split(/\s/).pop()))).split('|');if(online&&s&&t)start(s,t,'race')}catch(e){$('code').value='';$('code').placeholder='That code did not work'}};
+for(const [inp,box] of [['cS','sugS'],['cT','sugT']]){let tm;$(inp).oninput=()=>{clearTimeout(tm);tm=setTimeout(async()=>{const q=$(inp).value.trim();if(q.length<2||!online){$(box).innerHTML='';return}try{const r=await j(API+'?action=opensearch&limit=5&namespace=0&format=json&origin=*&search='+encodeURIComponent(q));$(box).innerHTML=r[1].map(x=>`<button data-v="${esc(x)}">${esc(x)}</button>`).join('')}catch(e){}},250)};$(box).onclick=e=>{const b=e.target.closest('[data-v]');if(b){$(inp).value=b.dataset.v;$(box).innerHTML=''}}}
+initHome();
+if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sixth intuition trainer</title>
+<meta name="claude:search" content="Sixth is a daily intuition and mind-reading trainer that mixes psychic-style tests (ESP symbol cards, precognition colours, remote viewing, two-person telepathy) with brain-training games for memory, focus and reading faces, plus reading skills: palm reading course, forensic handwriting comparison and forged signature spotting, body language cases, cold reading, and photo readings of a palm, handwriting or facial expression. Every psi score is compared with pure chance, and a progress chart tracks each skill. Deep violet look with glowing card symbols, like NeuroNation or an ESP test app.">
+<meta name="theme-color" content="#1a1033">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600&family=Caveat&family=Homemade+Apple&family=Indie+Flower&family=Shadows+Into+Light&family=Reenie+Beanie&family=Kalam&family=Nothing+You+Could+Do&family=La+Belle+Aurore&family=Covered+By+Your+Grace&family=Gochi+Hand&family=Just+Another+Hand&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a1033;--bg2:#241747;--card:#2d1e58;--ink:#f4f0ff;--mute:#bdb2e0;--acc:#4ff0c8;--hot:#ff6fae;--line:#45357a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,Inter,sans-serif;line-height:1.05;margin:0 0 .35em}
+h1{font-size:clamp(34px,8vw,50px)}h2{font-size:24px}h3{font-size:19px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);color:#0d1f1a;border:0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:900px;margin:auto;padding:16px 16px 60px}
+.mute{color:var(--mute)}.note{font-size:14px;color:var(--mute)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 14px}nav button{flex:none}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;display:block;width:100%;font-weight:400}
+.card small{color:var(--acc);font-size:13px;font-weight:600}.card p{margin:.3em 0 0;color:var(--mute);font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}
+.sym{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.sym button{aspect-ratio:3/4;height:auto;padding:6px;border-radius:14px;background:var(--bg2)}
+.sym svg{width:100%;height:100%}
+.big{display:grid;place-items:center;min-height:200px;background:var(--bg2);border-radius:20px;border:1px solid var(--line);margin:12px 0;padding:16px;text-align:center}
+.big svg{width:min(46vw,180px);height:auto}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}.stat div b{display:block;font-family:Syne;font-size:28px}
+.bar{height:10px;border-radius:5px;background:var(--bg2);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.colors button{height:90px;border:0}
+.nb{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center}.nb div{height:72px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}.nb div.on{background:var(--hot)}
+#chart{width:100%;height:220px}
+.lesson{background:var(--card);border-radius:18px;padding:18px;margin-bottom:12px;border:1px solid var(--line)}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.hero .big{display:none}}
+.paper{background:#fbf8ef;border-radius:10px;padding:10px 14px;line-height:1.5;margin:6px 0;overflow:hidden}
+.wd{white-space:nowrap}.spec{margin:8px 0}.spec b{font-size:14px;color:var(--mute)}
+.sigbox{background:#fbf8ef;border-radius:12px;padding:6px;display:block;width:100%;height:auto;border:0}.sig{width:100%;height:auto;display:block}
+details.lesson summary{cursor:pointer;min-height:32px}details.lesson h3{margin-top:14px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dots{display:flex;gap:5px;margin:8px 0 12px}.dots i{flex:1;height:5px;border-radius:3px;background:var(--bg2)}.dots i.on{background:var(--acc)}
+.lrow{text-align:left;font-weight:500;background:var(--bg2)}.lcard p{font-size:17px}.fig{margin:10px 0;display:flex;justify-content:center;flex-direction:column;align-items:stretch}.fig>svg{align-self:center}
+button:disabled{opacity:.4}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav id="nav"><button data-v="today" aria-current="true">Today</button><button data-v="all">All exercises</button><button data-v="learn">Courses</button><button data-v="progress">Progress</button></nav>
+<section id="v-today">
+ <div class="hero"><div><h1>Train your sixth sense</h1><p class="mute">Step-by-step courses in palm reading, faces, handwriting, body language and intuition, then daily exercises to practise them, scored honestly.</p><p id="streak" class="note"></p></div>
+ <div class="big" aria-hidden="true" style="min-height:220px"><svg viewBox="0 0 100 100"><defs><radialGradient id="g"><stop offset="0" stop-color="#4ff0c8"/><stop offset="1" stop-color="#4ff0c800"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#g)" opacity=".35"/><path d="M8 50Q50 10 92 50Q50 90 8 50Z" fill="none" stroke="#f4f0ff" stroke-width="3"/><circle cx="50" cy="50" r="16" fill="#ff6fae"/><circle cx="50" cy="50" r="7" fill="#1a1033"/></svg></div></div>
+ <div id="cont"></div>
+ <h2>Today's plan</h2><div class="grid" id="plan"></div>
+</section>
+<section id="v-all" class="hide"><h2>All exercises</h2><div class="grid" id="allEx"></div></section>
+<section id="v-learn" class="hide"></section>
+<section id="v-progress" class="hide"><h2>Progress</h2><svg id="chart" role="img" aria-label="Score history"></svg><div id="table"></div></section>
+<section id="v-play" class="hide"></section>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('sx.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sx.'+k,JSON.stringify(v))}catch(e){}}};
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let hist=LS.get('hist',[]);
+const SYM=[['Circle','<circle cx="50" cy="60" r="30" fill="none" stroke="currentColor" stroke-width="7"/>'],['Cross','<path d="M50 25v70M15 60h70" stroke="currentColor" stroke-width="7"/>'],['Waves','<path d="M15 45q9-10 18 0t18 0 18 0 18 0M15 62q9-10 18 0t18 0 18 0 18 0M15 79q9-10 18 0t18 0 18 0 18 0" fill="none" stroke="currentColor" stroke-width="6"/>'],['Square','<rect x="22" y="32" width="56" height="56" fill="none" stroke="currentColor" stroke-width="7"/>'],['Star','<path d="M50 22l9 26h27l-22 16 8 27-22-16-22 16 8-27-22-16h27z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>']];
+const symSvg=(i,c='#4ff0c8')=>`<svg viewBox="0 0 100 120" style="color:${c}" aria-label="${SYM[i][0]}" role="img">${SYM[i][1]}</svg>`;
+// binomial: probability of k or more hits by chance
+function pAtLeast(k,n,p){let s=0;for(let i=k;i<=n;i++){let c=1;for(let j=0;j<i;j++)c=c*(n-j)/(j+1);s+=c*p**i*(1-p)**(n-i)}return Math.min(1,s)}
+function verdict(k,n,p){const exp=n*p,pv=pAtLeast(k,n,p);return `Chance alone would give about ${exp.toFixed(1)} of ${n}. ${k>exp?`You got ${k}. The odds of doing this well by luck are ${pv<0.001?'under 1 in 1,000':'about 1 in '+Math.max(1,Math.round(1/pv))}.`:`You got ${k}, which is within normal luck.`} ${pv<0.05?'That is a notable result: try again to see if it repeats.':'Keep practising: real effects show up only over many sessions.'}`}
+function save(id,score,detail){hist.push({id,d:today(),score:Math.round(score),detail});LS.set('hist',hist)}
+
+const EX=[
+{id:'zener',kind:'Intuition',name:'Symbol cards',sum:'25 hidden cards, 5 symbols. Sense each one before it is turned.',run:zener},
+{id:'precog',kind:'Intuition',name:'Precognition colours',sum:'Pick a colour. Only after you choose does the app draw the real one.',run:precog},
+{id:'remote',kind:'Intuition',name:'Remote viewing',sum:'A target picture is sealed. Note your impressions, then pick it from four.',run:remote},
+{id:'telepathy',kind:'Intuition',name:'Telepathy with a friend',sum:'One person looks at a symbol and sends it; the other receives. One phone, passed between you.',run:telepathy},
+{id:'nback',kind:'Memory',name:'2-back memory',sum:'Tap when a square lights up in the same place as two steps ago.',run:nback},
+{id:'faces',kind:'People reading',name:'Read the face',sum:'Name the emotion behind each expression as fast as you can.',run:faces},
+{id:'stroop',kind:'Focus',name:'Colour clash',sum:'Tap the ink colour, not the word. Trains the attention that blocks out noise.',run:stroop},
+{id:'span',kind:'Memory',name:'Number span',sum:'Remember a growing string of digits.',run:span},
+{id:'palm',kind:'Reading',name:'Palm reading',sum:'A short course on hand shapes, lines and mounts, then a quiz on a hand map.',run:palm},
+{id:'hand',kind:'Reading',name:'Handwriting examiner',sum:'Forensic-style cases: match an anonymous note to one of three suspects by slant, spacing and letter forms.',run:hwMatch},
+{id:'forgery',kind:'Reading',name:'Spot the forged signature',sum:'One of three signatures was copied. Find the tremor, blunt ends and pen lifts.',run:forgery},
+{id:'body',kind:'People reading',name:'Body language cases',sum:'Short real-life scenes. Decide what the signals most likely mean.',run:body},
+{id:'cold',kind:'People reading',name:'Cold reading spotter',sum:'Real insight, or a line that fits everyone? Learn how stage mind readers work.',run:cold},
+{id:'photo',kind:'Reading',name:'Read my photo',sum:'Photograph a palm, handwriting or a face and get a guided reading of what to look for.',run:photoRead}
+];
+function exCard(e){const last=[...hist].reverse().find(h=>h.id===e.id);return `<button class="card" data-ex="${e.id}"><small>${esc(e.kind)}</small><h3>${esc(e.name)}</h3><p>${esc(e.sum)}</p><p>${last?'Last score '+last.score:'Not tried yet'}</p></button>`}
+function plan(){const d=today();const r=(()=>{let h=0;for(const c of d)h=h*31+c.charCodeAt(0)>>>0;return h})();
+ const psi=EX.filter(e=>e.kind==='Intuition'&&e.id!=='telepathy'),brain=EX.filter(e=>e.kind!=='Intuition'&&e.id!=='photo');
+ const avg=id=>{const s=hist.filter(h=>h.id===id);return s.length?s.reduce((a,b)=>a+b.score,0)/s.length:-1};
+ brain.sort((a,b)=>avg(a.id)-avg(b.id));
+ return [psi[r%psi.length],psi[(r+1)%psi.length],brain[0],brain[1+(r%(brain.length-1))]]}
+function renderHome(){const p=plan(),done=new Set(hist.filter(h=>h.d===today()).map(h=>h.id));
+ {const tot=COURSES.reduce((a,c)=>a+c.lessons.length,0),dn=COURSES.reduce((a,c)=>a+cProg(c),0),nx=nextLesson();
+  $('cont').innerHTML=`<div class="lesson"><small style="color:var(--acc);font-weight:600">Courses</small><h3>${nx?'Next lesson: '+esc(nx[0].lessons[nx[1]].t):'All courses complete'}</h3><p class="note">${dn} of ${tot} lessons complete${nx?' · '+esc(nx[0].name):''}</p><div class="bar" style="margin:6px 0 12px"><i style="width:${dn/tot*100}%"></i></div><div class="row">${nx?`<button class="pri" data-lesson="${nx[0].id}.${nx[1]}">${dn?'Continue':'Start learning'}</button>`:''}<button data-v2="learn">All courses</button></div></div>`}
+ $('plan').innerHTML=p.map(e=>exCard(e).replace('<h3>',done.has(e.id)?'<h3>✓ ':'<h3>')).join('');$('allEx').innerHTML=EX.map(exCard).join('');
+ const days=[...new Set(hist.map(h=>h.d))].sort().reverse();let s=0;for(let i=0;i<days.length;i++){const d=new Date();d.setDate(d.getDate()-i-(days[0]===today()?0:1));const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(days[i]===k)s++;else break}
+ $('streak').textContent=s?`${s}-day streak`:'Start a streak today.'}
+function show(v){for(const s of ['today','all','learn','progress','play'])$('v-'+s).classList.toggle('hide',s!==v);for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.v===v);if(v==='progress')drawProgress();if(v==='learn')renderCourses();if(v==='today'||v==='all')renderHome();scrollTo(0,0)}
+$('nav').onclick=e=>{const v=e.target.dataset?.v;if(v)show(v)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v2]');if(b)show(b.dataset.v2)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){const ex=EX.find(x=>x.id===b.dataset.ex);show('play');ex.run($('v-play'),ex)}});
+const head=(ex,extra='')=>`<button data-back>← Back</button><h2 style="margin-top:12px">${esc(ex.name)}</h2><p class="mute">${esc(ex.sum)}</p>${extra}`;
+document.addEventListener('click',e=>{if(e.target.closest('[data-back]')){stopAll();show('today')}});
+let timers=[];const stopAll=()=>{timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[]};
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+function done(el,ex,html){el.insertAdjacentHTML('beforeend',`<div class="lesson" style="margin-top:14px">${html}<div class="row" style="margin-top:10px"><button class="pri" data-ex="${ex.id}">Again</button><button data-back>Done</button></div></div>`)}
+
+/* --- symbol cards --- */
+function zener(el,ex){const n=25,deck=Array.from({length:n},()=>rnd(5));let i=0,hits=0;
+ el.innerHTML=head(ex,`<p class="note">Relax, breathe out slowly, and wait for a first impression before tapping. Don't think.</p><div class="stat"><div><b id="zi">1</b>card of ${n}</div><div><b id="zh">0</b>hits</div></div><div class="big" id="zc">${symSvg(0,'#45357a').replace(SYM[0][1],'<text x="50" y="75" font-size="50" text-anchor="middle" fill="currentColor">?</text>')}</div><div class="sym" id="zs">${SYM.map((s,k)=>`<button data-k="${k}" aria-label="${s[0]}">${symSvg(k)}</button>`).join('')}</div>`);
+ $('zs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||i>=n)return;const g=+b.dataset.k,ok=g===deck[i];if(ok)hits++;$('zc').innerHTML=symSvg(deck[i],ok?'#4ff0c8':'#ff6fae');navigator.vibrate?.(ok?[30,40,30]:10);i++;$('zh').textContent=hits;
+  if(i<n){$('zs').style.pointerEvents='none';later(()=>{$('zi').textContent=i+1;$('zc').innerHTML='<svg viewBox="0 0 100 120"><text x="50" y="75" font-size="50" text-anchor="middle" fill="#45357a">?</text></svg>';$('zs').style.pointerEvents=''},700)}
+  else{save('zener',hits/n*100*2.5,hits+'/'+n);done(el,ex,`<h3>${hits} of ${n}</h3><p>${verdict(hits,n,.2)}</p>`)}}}
+/* --- precognition --- */
+function precog(el,ex){const C=[['Red','#ff4d5e'],['Green','#3ddc84'],['Blue','#4d8bff'],['Yellow','#ffd24d']],n=20;let i=0,hits=0;
+ el.innerHTML=head(ex,`<div class="stat"><div><b id="pi">1</b>of ${n}</div><div><b id="ph">0</b>hits</div></div><div class="big" id="pb">Which colour will appear?</div><div class="colors" id="pc">${C.map((c,k)=>`<button data-k="${k}" style="background:${c[1]}" aria-label="${c[0]}"></button>`).join('')}</div>`);
+ $('pc').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||i>=n)return;const g=+b.dataset.k,t=rnd(4),ok=g===t;if(ok)hits++;$('pb').style.background=C[t][1];$('pb').textContent=ok?'Hit!':'It was '+C[t][0];i++;$('ph').textContent=hits;
+  later(()=>{$('pb').style.background='';$('pb').textContent=i<n?'Which colour will appear?':'';$('pi').textContent=Math.min(n,i+1)},600);
+  if(i>=n){save('precog',hits/n*100*2,hits+'/'+n);done(el,ex,`<h3>${hits} of ${n}</h3><p>${verdict(hits,n,.25)}</p><p class="note">The colour is drawn with your phone's secure random generator only after you tap, so nothing can be guessed from patterns.</p>`)}}}
+/* --- remote viewing --- */
+const SCENES=[['Mountain at sunset','<rect width="100" height="70" fill="#ff9a5c"/><circle cx="70" cy="30" r="12" fill="#ffe08a"/><path d="M0 70L30 25 50 50 65 35 100 70Z" fill="#5a3b7a"/>'],['Ocean waves','<rect width="100" height="70" fill="#9fd8ff"/><path d="M0 45q12-10 25 0t25 0 25 0 25 0V70H0Z" fill="#1f6fd1"/>'],['Tall tree','<rect width="100" height="70" fill="#d8f5d0"/><rect x="46" y="38" width="8" height="32" fill="#7a4a24"/><circle cx="50" cy="30" r="20" fill="#2e9b47"/>'],['City towers','<rect width="100" height="70" fill="#c9d3e8"/><rect x="10" y="25" width="18" height="45" fill="#4b5675"/><rect x="34" y="12" width="16" height="58" fill="#2f3854"/><rect x="58" y="30" width="22" height="40" fill="#5f6b8f"/>'],['Bridge over a river','<rect width="100" height="70" fill="#bfe6ff"/><rect y="50" width="100" height="20" fill="#2c7dc8"/><path d="M5 45Q50 5 95 45" fill="none" stroke="#b23b3b" stroke-width="5"/><rect x="0" y="43" width="100" height="5" fill="#7a2525"/>'],['Campfire','<rect width="100" height="70" fill="#1d1630"/><path d="M50 20q14 18 6 32-6 6-12 0-8-14 6-32z" fill="#ff8a1f"/><path d="M30 60l40-6M30 54l40 6" stroke="#8a5a2b" stroke-width="5"/>'],['Desert cactus','<rect width="100" height="70" fill="#ffe2a6"/><rect y="55" width="100" height="15" fill="#e8b96a"/><rect x="46" y="20" width="9" height="40" rx="4" fill="#3c9a4e"/><rect x="34" y="30" width="7" height="16" rx="3" fill="#3c9a4e"/><rect x="59" y="26" width="7" height="14" rx="3" fill="#3c9a4e"/>'],['Hot-air balloon','<rect width="100" height="70" fill="#a6d8ff"/><circle cx="50" cy="28" r="17" fill="#ff5d8f"/><path d="M38 38L45 52M62 38L55 52" stroke="#555"/><rect x="44" y="52" width="12" height="8" fill="#8a5a2b"/>'],['Waterfall','<rect width="100" height="70" fill="#5c8f5a"/><rect x="40" y="0" width="20" height="60" fill="#d6f1ff"/><ellipse cx="50" cy="62" rx="30" ry="7" fill="#8fd0ff"/>'],['Spiral shell','<rect width="100" height="70" fill="#ffd9e6"/><path d="M50 35a3 3 0 1 1 3 3 7 7 0 1 1-10-6 12 12 0 1 1 17 12 18 18 0 1 1-26-17" fill="none" stroke="#b0456f" stroke-width="4"/>'],['Wheel','<rect width="100" height="70" fill="#e7e1ff"/><circle cx="50" cy="35" r="24" fill="none" stroke="#333" stroke-width="5"/><path d="M50 11v48M26 35h48M33 18l34 34M67 18L33 52" stroke="#333" stroke-width="3"/>'],['Lighthouse','<rect width="100" height="70" fill="#20324f"/><path d="M42 65l4-45h8l4 45z" fill="#f2f2f2"/><rect x="44" y="34" width="12" height="6" fill="#d33"/><path d="M54 22L100 8v22z" fill="#ffe98a" opacity=".6"/>']];
+const scene=i=>`<svg viewBox="0 0 100 70" style="width:100%;border-radius:12px" role="img" aria-label="${SCENES[i][0]}">${SCENES[i][1]}</svg>`;
+function remote(el,ex){const pick=[];while(pick.length<4){const k=rnd(SCENES.length);if(!pick.includes(k))pick.push(k)}const target=pick[rnd(4)];const id=(Math.random()*1e6|0).toString(36).toUpperCase();
+ el.innerHTML=head(ex,`<div class="big"><div><h3>Target ${id}</h3><p class="mute">Close your eyes. Breathe slowly for a minute. Let shapes, colours, textures and feelings come about the sealed picture. Note them below without naming objects.</p></div></div><label class="note" for="rvN">Your impressions</label><textarea id="rvN" rows="3" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px"></textarea><div class="row" style="margin-top:10px"><button class="pri" id="rvGo">Show the four options</button></div><div id="rvO"></div>`);
+ $('rvGo').onclick=()=>{$('rvGo').disabled=true;$('rvO').innerHTML=`<p>Which one matches your impressions?</p><div class="grid">${pick.map(k=>`<button class="card" data-k="${k}">${scene(k)}</button>`).join('')}</div>`;
+  $('rvO').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||$('rvO').dataset.done)return;$('rvO').dataset.done=1;const ok=+b.dataset.k===target;const all=hist.filter(h=>h.id==='remote');const k=all.filter(h=>h.score===100).length+(ok?1:0),n=all.length+1;save('remote',ok?100:0,ok?'hit':'miss');
+   done(el,ex,`<h3>${ok?'Hit!':'Not this time'}</h3><p>The target was: ${esc(SCENES[target][0])}.</p>${scene(target)}<p>All your sessions: ${k} hits in ${n}. ${verdict(k,n,.25)}</p>`)}}}
+/* --- telepathy --- */
+function telepathy(el,ex){const n=10;let i=0,hits=0,cur=0;
+ const sendStep=()=>{cur=rnd(5);el.querySelector('#tp').innerHTML=`<h3>Sender, round ${i+1} of ${n}</h3><p class="mute">Only the sender looks. Hold the symbol in your mind for 20 seconds, then cover it.</p><div class="big">${symSvg(cur)}</div><button class="pri" id="tpH">Hide and pass the phone</button>`;$('tpH').onclick=recvStep};
+ const recvStep=()=>{el.querySelector('#tp').innerHTML=`<h3>Receiver, round ${i+1}</h3><p class="mute">Relax. Which symbol is your friend sending?</p><div class="sym" id="tpS">${SYM.map((s,k)=>`<button data-k="${k}" aria-label="${s[0]}">${symSvg(k)}</button>`).join('')}</div>`;
+  $('tpS').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const ok=+b.dataset.k===cur;if(ok)hits++;i++;el.querySelector('#tp').innerHTML=`<div class="big"><div>${symSvg(cur,ok?'#4ff0c8':'#ff6fae')}<h3>${ok?'Received!':'Missed'}</h3></div></div>${i<n?'<button class="pri" id="tpN">Pass back to the sender</button>':''}`;if(i<n)$('tpN').onclick=sendStep;else{save('telepathy',hits/n*100*2.5,hits+'/'+n);done(el,ex,`<h3>${hits} of ${n}</h3><p>${verdict(hits,n,.2)}</p><p class="note">Swap roles next time and see who is the better sender.</p>`)}}};
+ el.innerHTML=head(ex,'<div id="tp"></div>');sendStep()}
+/* --- 2-back --- */
+function nback(el,ex){const n=24,seq=[];for(let k=0;k<n;k++)seq.push(k>=2&&rnd(3)===0?seq[k-2]:rnd(9));let i=-1,hit=0,miss=0,fa=0,pressed=false;
+ el.innerHTML=head(ex,`<p class="note">A square lights every 2.5 seconds. Tap Match if it is in the same place as two squares ago.</p><div class="nb" id="nb">${'<div></div>'.repeat(9)}</div><div class="row" style="justify-content:center;margin-top:14px"><button class="pri" id="nbM" style="min-width:200px">Match</button></div><p id="nbS" class="note" style="text-align:center"></p>`);
+ const cells=[...$('nb').children];
+ const step=()=>{if(i>=2){const m=seq[i]===seq[i-2];if(m&&!pressed)miss++;}i++;pressed=false;cells.forEach(c=>c.classList.remove('on'));if(i>=n){const targets=seq.filter((v,k)=>k>=2&&v===seq[k-2]).length;const sc=Math.max(0,(hit-fa)/Math.max(1,targets)*100);save('nback',sc,hit+' hits, '+fa+' false');done(el,ex,`<h3>${hit} of ${targets} matches caught</h3><p>${fa} false alarms. Score ${Math.round(sc)}.</p>`);return}
+  later(()=>cells[seq[i]].classList.add('on'),150);later(()=>cells[seq[i]].classList.remove('on'),1600);later(step,2500)};
+ $('nbM').onclick=()=>{if(i<2||pressed||i>=n)return;pressed=true;if(seq[i]===seq[i-2]){hit++;$('nbS').textContent='Yes!'}else{fa++;$('nbS').textContent='Not a match'}};
+ later(step,800)}
+/* --- faces --- */
+const EMO=[['Happy','M35 62q15 14 30 0','M32 40h8M60 40h8',''],['Sad','M35 70q15-12 30 0','M32 42l8-3M60 39l8 3',''],['Angry','M37 68q13-6 26 0','M30 36l12 5M70 36l-12 5',''],['Surprised','','M32 38h8M60 38h8','<ellipse cx="50" cy="66" rx="7" ry="10" fill="#1a1033"/>'],['Afraid','M36 68q14-6 28 0','M30 40l10-5M70 40l-10-5','<circle cx="36" cy="48" r="2" fill="#1a1033"/>'],['Disgusted','M36 66q8 4 14-2 6-4 14 2','M32 42l9 2M59 40l9-2','<path d="M44 55q6 3 12 0" stroke="#1a1033" stroke-width="2" fill="none"/>']];
+const face=i=>{const e=EMO[i];const eyes=i===3?'<circle cx="36" cy="48" r="6" fill="#fff" stroke="#1a1033" stroke-width="2"/><circle cx="64" cy="48" r="6" fill="#fff" stroke="#1a1033" stroke-width="2"/><circle cx="36" cy="48" r="2.5" fill="#1a1033"/><circle cx="64" cy="48" r="2.5" fill="#1a1033"/>':'<circle cx="36" cy="48" r="4" fill="#1a1033"/><circle cx="64" cy="48" r="4" fill="#1a1033"/>';return `<svg viewBox="0 0 100 100" role="img" aria-label="A face"><circle cx="50" cy="52" r="40" fill="#ffd39b"/>${eyes}<path d="${e[2]}" stroke="#1a1033" stroke-width="3" stroke-linecap="round"/>${e[1]?`<path d="${e[1]}" stroke="#1a1033" stroke-width="3.5" fill="none" stroke-linecap="round"/>`:''}${e[3]}</svg>`};
+function faces(el,ex){const n=12;let i=0,ok=0,t0=0,times=[];
+ el.innerHTML=head(ex,`<p class="note">Look at the eyebrows and mouth together. Answer fast.</p><div class="big" id="fF"></div><div class="grid" id="fO" style="grid-template-columns:repeat(3,minmax(0,1fr))">${EMO.map((e,k)=>`<button data-k="${k}">${e[0]}</button>`).join('')}</div>`);
+ let cur=0;const next=()=>{cur=rnd(EMO.length);$('fF').innerHTML=face(cur);t0=performance.now()};next();
+ $('fO').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||i>=n)return;times.push(performance.now()-t0);const good=+b.dataset.k===cur;if(good)ok++;b.style.background=good?'#3ddc84':'#ff4d5e';later(()=>b.style.background='',300);i++;
+  if(i<n)next();else{const avg=times.reduce((a,b)=>a+b,0)/n;const sc=ok/n*100*Math.min(1,1500/avg)**.3;save('faces',sc,ok+'/'+n);done(el,ex,`<h3>${ok} of ${n} correct</h3><p>Average ${(avg/1000).toFixed(2)} s per face. Score ${Math.round(sc)}.</p><p class="note">Real faces show these in a fraction of a second: inner eyebrows lift with sadness and fear, lowered brows and tight lips with anger.</p>`)}}}
+/* --- stroop --- */
+function stroop(el,ex){const C=[['Red','#ff4d5e'],['Green','#3ddc84'],['Blue','#4d8bff'],['Yellow','#ffd24d']],n=20;let i=0,ok=0,t0=0,tt=0,cur;
+ el.innerHTML=head(ex,`<div class="big"><div id="sW" style="font-family:Syne;font-size:56px"></div></div><div class="colors" id="sC">${C.map((c,k)=>`<button data-k="${k}">${c[0]}</button>`).join('')}</div>`);
+ const next=()=>{const w=rnd(4);let ink=rnd(4);if(rnd(4))while(ink===w)ink=rnd(4);cur=ink;$('sW').textContent=C[w][0];$('sW').style.color=C[ink][1];t0=performance.now()};next();
+ $('sC').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||i>=n)return;tt+=performance.now()-t0;if(+b.dataset.k===cur)ok++;i++;if(i<n)next();else{const avg=tt/n;const sc=ok/n*100*Math.min(1.2,1100/avg);save('stroop',Math.min(100,sc),ok+'/'+n);done(el,ex,`<h3>${ok} of ${n}</h3><p>${Math.round(avg)} ms per answer. Score ${Math.round(Math.min(100,sc))}.</p>`)}}}
+/* --- number span --- */
+function span(el,ex){let len=3,best=0,lives=2,cur='';
+ el.innerHTML=head(ex,`<div class="big"><div id="nS" style="font-family:Syne;font-size:44px;letter-spacing:.1em"></div></div><div id="nA" class="row"></div>`);
+ const round=()=>{cur=Array.from({length:len},()=>rnd(10)).join('');$('nS').textContent=cur;$('nA').innerHTML='';later(()=>{$('nS').textContent='?';$('nA').innerHTML=`<input id="nI" inputmode="numeric" autocomplete="off" style="flex:1;font-size:22px;padding:10px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)" aria-label="Type the digits"><button class="pri" id="nG">Check</button>`;$('nI').focus();const chk=()=>{const v=$('nI').value.replace(/\D/g,'');if(v===cur){best=len;len++;round()}else{lives--;$('nS').textContent=cur;if(lives>0){later(round,1500)}else{save('span',Math.min(100,best*10),'span '+best);done(el,ex,`<h3>Digit span ${best}</h3><p>Most adults hold 7 plus or minus 2 digits. Score ${Math.min(100,best*10)}.</p>`)}}};$('nG').onclick=chk;$('nI').onkeydown=e=>{if(e.key==='Enter')chk()}},900+len*600)};
+ round()}
+
+/* ===== Reading modules: palm, handwriting, forgery, body language, cold reading, photo reading ===== */
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* --- palm --- */
+const PALM_LINES={
+ heart:{n:'Heart line',hi:'Hriday rekha',d:'M66 208 Q130 198 198 176',m:'Runs under the fingers from the little-finger edge. Tradition reads it for emotions and relationships: long and curving toward the index finger means warm and expressive; short and straight means reserved and practical.'},
+ head:{n:'Head line',hi:'Mastishk rekha',d:'M232 222 Q160 238 82 270',m:'Crosses the middle of the palm. Read for thinking style: straight means logical and focused, sloping down toward the wrist means imaginative, a long line means wide interests.'},
+ life:{n:'Life line',hi:'Jeevan rekha',d:'M232 222 Q172 268 196 366',m:'Curves around the base of the thumb. Despite its name, tradition reads it for energy and big life changes, not for how long you live. A wide arc means vitality, a close arc means caution.'},
+ fate:{n:'Fate line',hi:'Bhagya rekha',d:'M150 368 Q154 282 168 196',m:'Runs up the centre toward the middle finger. Read for career and direction. Many hands have a faint one or none at all.'},
+ sun:{n:'Sun line',hi:'Surya rekha',d:'M118 300 Q120 252 124 200',m:'A short line toward the ring finger. Read for creativity, recognition and joy in work.'},
+ mercury:{n:'Mercury line',hi:'Budh rekha',d:'M102 352 Q92 282 84 214',m:'Runs toward the little finger. Read for communication and, in some schools, health. Often missing, which tradition counts as a good sign.'}};
+const PALM_MOUNTS={
+ jupiter:{n:'Mount of Jupiter',hi:'Guru parvat',x:214,y:192,m:'Under the index finger. Ambition, leadership, confidence.'},
+ saturn:{n:'Mount of Saturn',hi:'Shani parvat',x:170,y:184,m:'Under the middle finger. Responsibility, seriousness, solitude.'},
+ apollo:{n:'Mount of Apollo (Sun)',hi:'Surya parvat',x:126,y:186,m:'Under the ring finger. Creativity, charm, love of beauty.'},
+ mercuryM:{n:'Mount of Mercury',hi:'Budh parvat',x:84,y:192,m:'Under the little finger. Wit, speech, business sense.'},
+ venus:{n:'Mount of Venus',hi:'Shukra parvat',x:214,y:308,m:'The fleshy base of the thumb, inside the life line. Love, warmth, vitality.'},
+ luna:{n:'Mount of Luna (Moon)',hi:'Chandra parvat',x:88,y:326,m:'The outer edge near the wrist. Imagination, intuition, travel.'},
+ mars:{n:'Plain of Mars',hi:'Mangal kshetra',x:150,y:262,m:'The hollow centre of the palm. Courage and how you handle conflict.'}};
+const HANDS=[['Earth hand','Square palm, short fingers, thick skin and deep lines.','Practical, steady, hands-on.'],['Air hand','Square palm with long fingers and clear thin lines.','Curious, talkative, thinks in ideas.'],['Fire hand','Long palm with short fingers and strong, many lines.','Energetic, bold, impatient.'],['Water hand','Long palm with long, slender fingers and many fine lines.','Sensitive, intuitive, emotional.']];
+const MARKS=[['Star','A small star shape on a mount','Sudden success or a big event in that area.'],['Cross','Two short lines crossing','A turning point or obstacle.'],['Island','A small oval loop in a line','A period of stress or weakness in what that line rules.'],['Chain','A line made of many small links','Scattered energy, uncertainty.'],['Fork at the end','A line splitting in two at its end','Balance between two paths; in the head line, the "writer\'s fork".'],['Break','A gap in a line','A change of direction in that part of life.']];
+function palmSvg(hl){const L=Object.entries(PALM_LINES).map(([k,v])=>`<path d="${v.d}" fill="none" stroke="${hl===k?'#ff6fae':'#7d5c4a'}" stroke-width="${hl===k?6:3}" stroke-linecap="round"/>`).join('');
+ const M=hl&&PALM_MOUNTS[hl]?`<circle cx="${PALM_MOUNTS[hl].x}" cy="${PALM_MOUNTS[hl].y}" r="22" fill="#ff6fae55" stroke="#ff6fae" stroke-width="3"/>`:'';
+ return `<svg viewBox="40 20 260 370" role="img" aria-label="Map of a right palm, thumb on the right" style="width:min(70vw,300px);height:auto"><g fill="#f2c9a5" stroke="#c8936d" stroke-width="2"><rect x="62" y="96" width="38" height="110" rx="19"/><rect x="104" y="52" width="40" height="150" rx="20"/><rect x="148" y="36" width="42" height="160" rx="21"/><rect x="194" y="58" width="40" height="150" rx="20"/><path d="M238 250 L270 205 Q290 185 296 210 Q290 240 262 290 Q250 320 240 330 Z"/><path d="M64 176 Q54 290 88 364 Q150 398 214 368 Q246 336 246 290 L240 176 Q150 160 64 176 Z"/></g>${L}${M}</svg>`}
+function palm(el,ex){
+ const learn=`<details class="lesson"><summary><b>Course: how to read a palm</b></summary>
+ <h3>1. Which hand</h3><p>Traditional palmists read the dominant hand for the present and future, and the other hand for inborn nature. In Indian Hast Rekha, men's right and women's left hand is the classic rule, but most teachers now read both.</p>
+ <h3>2. Hand shape</h3>${HANDS.map(h=>`<p><b>${h[0]}.</b> ${h[1]} ${h[2]}</p>`).join('')}
+ <h3>3. The major lines</h3>${Object.values(PALM_LINES).map(l=>`<p><b>${l.n}</b> <span class="mute">(${l.hi})</span>. ${l.m}</p>`).join('')}
+ <h3>4. The mounts</h3>${Object.values(PALM_MOUNTS).map(l=>`<p><b>${l.n}</b> <span class="mute">(${l.hi})</span>. ${l.m}</p>`).join('')}
+ <h3>5. Marks on the lines</h3>${MARKS.map(h=>`<p><b>${h[0]}:</b> ${h[1]}. ${h[2]}</p>`).join('')}
+ <h3>6. Giving a reading</h3><p>Start with the hand shape, then the four main lines in order (life, head, heart, fate), then strong mounts and marks. Compare both hands. Say what you see before what it means.</p>
+ <p class="note">Palmistry is a cultural tradition. Studies have found no link between palm lines and personality or future events, so treat readings as a conversation starter, not a prediction.</p></details>`;
+ const n=12;let i=0,ok=0,cur=null;
+ el.innerHTML=head(ex,learn+`<h3 style="margin-top:14px">Hand map quiz</h3><div class="big" id="pmap"></div><p id="pq"></p><div class="grid" id="pO" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="note" id="pInfo"></p>`);
+ const ask=()=>{const kind=rnd(10);
+  if(kind<5){const k=pick(Object.keys(PALM_LINES));cur={a:PALM_LINES[k].n,info:PALM_LINES[k].m};$('pmap').innerHTML=palmSvg(k);$('pq').textContent='Which line is highlighted?';cur.o=shuffle([cur.a,...shuffle(Object.values(PALM_LINES).map(v=>v.n).filter(x=>x!==cur.a)).slice(0,3)])}
+  else if(kind<8){const k=pick(Object.keys(PALM_MOUNTS));cur={a:PALM_MOUNTS[k].n,info:PALM_MOUNTS[k].m};$('pmap').innerHTML=palmSvg(k);$('pq').textContent='Which mount is circled?';cur.o=shuffle([cur.a,...shuffle(Object.values(PALM_MOUNTS).map(v=>v.n).filter(x=>x!==cur.a)).slice(0,3)])}
+  else if(kind<9){const h=pick(HANDS);cur={a:h[0],info:h[2]};$('pmap').innerHTML=palmSvg();$('pq').textContent=`Which hand shape is this? "${h[1]}"`;cur.o=shuffle(HANDS.map(x=>x[0]))}
+  else{const m=pick(MARKS);cur={a:m[0],info:m[2]};$('pmap').innerHTML=palmSvg();$('pq').textContent=`What is this mark called? "${m[1]}"`;cur.o=shuffle([m[0],...shuffle(MARKS.filter(x=>x!==m).map(x=>x[0])).slice(0,3)])}
+  $('pO').innerHTML=cur.o.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')};
+ ask();
+ $('pO').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||i>=n||$('pO').dataset.wait)return;const good=b.dataset.o===cur.a;if(good)ok++;i++;
+  for(const x of $('pO').children)x.style.background=x.dataset.o===cur.a?'#2e8f5e':x===b?'#a33a48':'';
+  $('pInfo').textContent=(good?'Right. ':'It was the '+cur.a+'. ')+cur.info;$('pO').dataset.wait=1;
+  later(()=>{delete $('pO').dataset.wait;if(i<n){$('pInfo').textContent='';ask()}else{save('palm',ok/n*100,ok+'/'+n);done(el,ex,`<h3>${ok} of ${n} correct</h3><p>Try the photo reading next: photograph your own palm and find each line on it.</p><button data-ex="photo">Read my palm photo</button>`)}},1900)}}
+
+/* --- handwriting examiner --- */
+const HFONTS=['Caveat','Homemade Apple','Indie Flower','Shadows Into Light','Reenie Beanie','Kalam','Nothing You Could Do','La Belle Aurore','Covered By Your Grace','Gochi Hand','Just Another Hand','Patrick Hand'];
+const EXEMPLAR='The quick brown fox jumps over the lazy dog near Juhu beach on 12 March.';
+const QNOTES=['Leave the bag at the old temple gate by nine. Come alone.','I know what you did at the bank. Meet me Friday.','Do not call the police. You will get the files back.','The key is under the blue pot. Take it and go.','Pay 50,000 by Monday or the photos go public.','Tell nobody about the meeting at the station.','Your brother owes me. Ask him about Goa.','Check the drawer in room 12. Everything is there.'];
+const CASES=['An anonymous note was left at a bank in Pune.','A threat letter reached a builder in Chennai.','A note was found in a locker at a Delhi railway station.','A ransom note was slipped under a shop door in Jaipur.','A forged will surfaced in a property dispute.','A letter was pushed under a minister\'s office door.'];
+function writer(font){return{font:font||pick(HFONTS),slant:-8+rnd(27),track:(rnd(9)-2)/100,gap:.18+rnd(6)/10,size:22+rnd(10),rise:(rnd(7)-3)*.8,wob:.6+rnd(25)/10,ink:pick(['#1d2a6b','#15151a','#1b3f8f','#2a2350']),press:rnd(3)*.35}}
+function vary(w){/* same writer, different hand on another day? only small drift */return{...w,slant:w.slant+(rnd(5)-2),size:w.size+(rnd(3)-1),track:w.track+(rnd(3)-1)/200}}
+function writeHtml(w,text){let y=0,out='';const step=Math.tan(w.rise*Math.PI/180)*w.size*.5;
+ for(const ch of text){y+=step*.15+(Math.random()-.5)*w.wob*.6;if(Math.abs(y)>w.wob*4+Math.abs(step)*6)y*=.6;
+  if(ch===' '){out+=`</span><span style="display:inline-block;width:${w.gap}em"></span><span class="wd">`;continue}
+  out+=`<span style="display:inline-block;transform:translateY(${(-y).toFixed(1)}px) rotate(${((Math.random()-.5)*w.wob*2).toFixed(1)}deg)">${esc(ch)}</span>`}
+ return `<div class="paper"><div style="font-family:'${w.font}',cursive;font-size:${w.size}px;letter-spacing:${w.track}em;color:${w.ink};-webkit-text-stroke:${w.press}px ${w.ink};transform:skewX(${-w.slant}deg)"><span class="wd">${out}</span></div></div>`}
+function describe(w){const s=w.slant>5?`leans right about ${w.slant}°`:w.slant<-3?`leans left about ${-w.slant}°`:'is nearly upright';
+ return [`Slant: ${s}.`,`Size: ${w.size<26?'small':w.size<30?'medium':'large'} letters.`,`Spacing: ${w.track<0?'cramped':w.track>.05?'wide':'even'} letters, ${w.gap<.4?'narrow':w.gap>.6?'wide':'normal'} gaps between words.`,`Baseline: ${w.rise>.5?'climbs':w.rise<-.5?'falls':'stays level'} across the line, ${w.wob>2?'with a lot of wobble':'fairly steady'}.`,`Pressure: ${w.press>.5?'heavy':w.press>0?'medium':'light'} strokes.`,`Letter forms: the "${w.font}" style shapes of a, g, k and y.`]}
+function hwMatch(el,ex){const n=8;let i=0,ok=0,cur;
+ el.innerHTML=head(ex,`<details class="lesson"><summary><b>How forensic examiners compare handwriting</b></summary>
+ <p>Questioned document examiners, such as those at India's Central Forensic Science Laboratory that works with the CBI, compare a disputed writing with known samples ("specimen" and "admitted" writings). Suspects are usually asked to write a dictated passage several times.</p>
+ <p>They look at <b>class features</b> shared by many writers (the copybook style taught at school) and <b>individual features</b> that are personal habits: slant, size ratios between tall and short letters, spacing, baseline habits, pen pressure, how strokes start and end, connecting strokes, and the unusual way someone makes particular letters or numbers.</p>
+ <p>No single feature decides it. An examiner needs several individual features in agreement, with no unexplained differences, and always allows for natural variation: nobody writes the same word twice exactly the same way.</p></details>
+ <div id="hw"></div>`);
+ const round=()=>{const lvl=i<3?0:i<6?1:2;const f=lvl===2?pick(HFONTS):null;
+  const ws=[writer(f),writer(f),writer(lvl===1?null:f)];if(lvl===1)ws[1].font=ws[0].font;
+  const t=rnd(3);cur={t,ws};const q=vary(ws[t]);
+  $('hw').innerHTML=`<div class="lesson"><small class="mute">Case ${i+1} of ${n} · ${lvl===0?'easy':lvl===1?'two suspects share a style':'all three learned the same style'}</small><p>${esc(pick(CASES))} Three suspects each wrote the dictated passage. Which one wrote the note?</p>
+  <h3>Questioned note</h3>${writeHtml(q,pick(QNOTES))}
+  <h3 style="margin-top:12px">Specimen writings</h3>${ws.map((w,k)=>`<div class="spec"><b>Suspect ${'ABC'[k]}</b>${writeHtml(w,EXEMPLAR)}</div>`).join('')}
+  <div class="row" id="hwO" style="margin-top:10px">${[0,1,2].map(k=>`<button data-k="${k}">Suspect ${'ABC'[k]}</button>`).join('')}</div><div id="hwR"></div></div>`;
+  $('hwO').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||$('hwO').dataset.done)return;$('hwO').dataset.done=1;const good=+b.dataset.k===t;if(good)ok++;i++;
+   for(const x of $('hwO').children)x.style.background=+x.dataset.k===t?'#2e8f5e':x===b?'#a33a48':'';
+   $('hwR').innerHTML=`<p><b>${good?'Correct.':'It was Suspect '+'ABC'[t]+'.'}</b> Matching individual features:</p><ul>${describe(ws[t]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="pri" id="hwN">${i<n?'Next case':'See result'}</button>`;
+   $('hwN').onclick=()=>{if(i<n)round();else{save('hand',ok/n*100,ok+'/'+n);$('hw').innerHTML='';done(el,ex,`<h3>${ok} of ${n} cases solved</h3><p>${ok>=6?'Sharp eye. You are weighing several features together, the way examiners do.':'Tip: check slant and size ratio first, then baseline and spacing, then look for one or two odd letter shapes.'}</p>`)}}}};
+ round()}
+
+/* --- forged signature --- */
+function sigModel(){return{f:6+rnd(5),ax:10+rnd(12),ay:16+rnd(10),b:4+rnd(10),ph:rnd(628)/100,ph2:rnd(628)/100,len:200+rnd(60),tail:rnd(2)}}
+function sigPts(m,jit=0,trem=0){const pts=[],N=260;for(let k=0;k<=N;k++){const t=k/N;
+ let x=20+m.len*t+m.ax*Math.sin(2*Math.PI*m.f*t)+jit*Math.sin(7*t+m.ph2)*3,y=60+m.ay*Math.sin(2*Math.PI*m.f*t+m.ph)*(1-.5*t)*(1+1.3*Math.exp(-t*14))+m.b*Math.sin(2*Math.PI*2*t+m.ph2)+jit*Math.cos(5*t)*2;
+ if(m.tail&&t>.86){y+=(t-.86)*120}
+ if(trem){x+=(Math.random()-.5)*trem;y+=(Math.random()-.5)*trem}pts.push([x,y])}return pts}
+function sigSvg(pts,o={}){let out='';const N=pts.length-1;const lifts=o.lifts||[];
+ for(let k=1;k<=N;k++){if(lifts.some(l=>k>l&&k<l+7))continue;const [x0,y0]=pts[k-1],[x1,y1]=pts[k];const sp=Math.hypot(x1-x0,y1-y0);const t=k/N;
+  let w=o.uniform?3:Math.max(.9,4.4-sp*.8);if(!o.blunt){if(t<.05)w*=t/.05;if(t>.95)w*=(1-t)/.05}w=Math.max(.35,w);
+  out+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke-width="${w.toFixed(2)}"/>`}
+ if(o.blunt){out+=`<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="2.4"/><circle cx="${pts[N][0]}" cy="${pts[N][1]}" r="2.4"/>`;for(const l of lifts)out+=`<circle cx="${pts[l+7][0]}" cy="${pts[l+7][1]}" r="2"/>`}
+ return `<svg viewBox="0 0 300 120" class="sig" role="img" aria-label="Signature"><g stroke="#1b2a6b" fill="#1b2a6b" stroke-linecap="round">${out}</g></svg>`}
+function forgery(el,ex){const n=8;let i=0,ok=0;
+ el.innerHTML=head(ex,`<details class="lesson"><summary><b>Signs of a simulated (copied) signature</b></summary>
+ <p>A real signature is written fast and from habit, so strokes taper in and out ("flying starts and finishes"), thin out on quick curves and vary slightly each time. A forger copies slowly while watching the model, which leaves:</p>
+ <ul><li><b>Tremor:</b> shaky, wavy edges along strokes.</li><li><b>Blunt starts and ends:</b> the pen lands and lifts while still, leaving blobs.</li><li><b>Pen lifts:</b> gaps where the forger paused to check the model.</li><li><b>Even, heavy width:</b> slow writing gives the same thickness everywhere.</li><li><b>Too perfect:</b> a traced copy matches the model exactly, which real signatures never do.</li></ul></details><div id="fg"></div>`);
+ const round=()=>{const m=sigModel(),lvl=i/n;const fi=rnd(3);
+  const kinds=shuffle(['trem','blunt','lift','uniform']).slice(0,i<4?3:2);
+  const cands=[0,1,2].map(k=>{if(k!==fi)return sigSvg(sigPts(m,(Math.random()-.5)*1.6));
+   const o={blunt:kinds.includes('blunt'),uniform:kinds.includes('uniform'),lifts:kinds.includes('lift')?[60+rnd(40),150+rnd(50)]:[]};
+   return sigSvg(sigPts(m,(Math.random()-.5)*.6,kinds.includes('trem')?(1.6-lvl*.9):0),o)});
+  $('fg').innerHTML=`<div class="lesson"><small class="mute">Round ${i+1} of ${n}</small><h3>Known genuine signature</h3><div class="sigbox">${sigSvg(sigPts(m,.3))}</div><h3 style="margin-top:10px">Which of these is the forgery?</h3><div class="grid" id="fgO" style="grid-template-columns:1fr">${cands.map((c,k)=>`<button class="sigbox" data-k="${k}" aria-label="Signature ${k+1}">${c}</button>`).join('')}</div><div id="fgR"></div></div>`;
+  $('fgO').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||$('fgO').dataset.done)return;$('fgO').dataset.done=1;const good=+b.dataset.k===fi;if(good)ok++;i++;
+   for(const x of $('fgO').children)x.style.outline=+x.dataset.k===fi?'4px solid #3ddc84':x===b?'4px solid #ff4d5e':'';
+   const names={trem:'tremor along the strokes',blunt:'blunt blobs where the pen started and stopped',lift:'pen lifts that break the line',uniform:'the same heavy width everywhere'};
+   $('fgR').innerHTML=`<p><b>${good?'Correct.':'The forgery was signature '+(fi+1)+'.'}</b> Give-aways: ${kinds.map(k=>names[k]).join(', ')}.</p><button class="pri" id="fgN">${i<n?'Next':'See result'}</button>`;
+   $('fgN').onclick=()=>{if(i<n)round();else{save('forgery',ok/n*100,ok+'/'+n);$('fg').innerHTML='';done(el,ex,`<h3>${ok} of ${n} forgeries caught</h3><p>Later rounds hide fewer clues, like a skilled forger. Zoom in on the stroke ends first.</p>`)}}}};
+ round()}
+
+/* --- body language --- */
+const BODY=[
+{s:'At a job interview, the candidate has sat relaxed and smiling for ten minutes. When asked why they left their last job, they suddenly press their lips together, touch their neck and give a much shorter answer.',o:['The question touched something uncomfortable','They are lying about everything','They are bored','They are cold'],a:0,w:'A cluster of changes (lip press, neck touch, shorter answer) right after one topic is a "hot spot". It shows discomfort with that topic, not proof of lying. Ask a gentle follow-up.'},
+{s:'Your friend crosses their arms while you chat outside on a winter evening. Their face is open and they keep laughing at your jokes.',o:['They feel cold','They are defensive toward you','They are hiding something','They want to leave'],a:0,w:'Context first. Crossed arms with a relaxed face and laughter in the cold is about temperature. One gesture alone means little.'},
+{s:'A colleague says "I am totally fine with the decision" while shaking their head slightly from side to side.',o:['Their words and body disagree, so they may not be fine','They agree strongly','They have a stiff neck','They did not hear you'],a:0,w:'A head shake while saying yes is a classic mismatch between words and body. Note it and check in privately.'},
+{s:'Two people talk at a party. Their feet both point toward the door and their torsos are angled away from each other, though both smile.',o:['They would like to end the conversation','They are falling in love','They are arguing','They are friends'],a:0,w:'Feet and torso direction are harder to control than the face. Pointing away from someone usually means a wish to leave.'},
+{s:'A seller describing a used phone maintains unbroken eye contact, never blinks much and speaks smoothly with no pauses.',o:['Nothing certain: steady eye contact is not proof of honesty or lying','They are definitely honest','They are definitely lying','They are nervous'],a:0,w:'The "liars avoid eye contact" idea is a myth; practised liars often over-stare. Research shows people detect lies only a little better than chance. Check facts, not eyes.'},
+{s:'In a meeting, your manager leans back, steeples their fingertips together and slows their speech.',o:['They feel confident and in control','They feel threatened','They are about to cry','They are confused'],a:0,w:'Steepling and leaning back are common high-confidence displays.'},
+{s:'A child is asked who broke the vase. Before answering, they glance at their sibling, then say "I don\'t know."',o:['The glance hints the sibling is involved or they fear the sibling','The child broke it','The child is lying for sure','They did not understand'],a:0,w:'Where people look under pressure can show whose reaction they are worried about. It is a lead to follow, not a verdict.'},
+{s:'A customer who has been chatting warmly suddenly lowers their eyebrows and narrows their lips when they see the bill.',o:['Anger or annoyance about the price','Happiness','Sadness about leaving','Surprise at good value'],a:0,w:'Lowered brows plus narrowed lips is the core anger expression.'},
+{s:'Someone tells you about a holiday and gives a long, perfectly ordered story with lots of irrelevant detail, but stumbles when you ask what happened in reverse order.',o:['The story may be rehearsed: true memories are easier to tell backwards','They have a bad memory','They are very honest','They are tired'],a:0,w:'Investigators use "reverse order" recall: it raises the mental load, which makes invented stories harder to keep straight.'},
+{s:'While listening to you, your friend mirrors your posture: when you lean in, they lean in; when you sip tea, they do too.',o:['They feel in tune with you','They are mocking you','They are bored','They want to leave'],a:0,w:'Unconscious mirroring is a sign of rapport.'},
+{s:'A neighbour you are meeting for the first time talks fast, fidgets with their keys and laughs at things that are not funny.',o:['Probably just nervous with someone new','They are a criminal','They dislike you','They are drunk'],a:0,w:'Without a baseline you cannot tell. Many people show anxiety signs with strangers. Watch how they behave once relaxed.'},
+{s:'A shopkeeper smiles at you, but only the mouth moves: no crinkles at the eyes, and the smile switches off instantly when you look away.',o:['A polite or social smile, not genuine joy','Deep happiness','Fear','Disgust'],a:0,w:'A genuine (Duchenne) smile lifts the cheeks and crinkles the eyes and fades slowly. Mouth-only smiles that switch off fast are social.'}];
+function body(el,ex){const qs=shuffle(BODY).slice(0,8);let i=0,ok=0;
+ el.innerHTML=head(ex,`<p class="note">Rules of thumb: compare with the person's normal behaviour, look for clusters of signals, and note the context. Body language suggests questions, never answers.</p><div id="bd"></div>`);
+ const round=()=>{const q=qs[i],order=shuffle([0,1,2,3]);
+  $('bd').innerHTML=`<div class="lesson"><small class="mute">Case ${i+1} of ${qs.length}</small><p>${esc(q.s)}</p><p><b>Most likely meaning?</b></p><div class="grid" id="bdO" style="grid-template-columns:1fr">${order.map(k=>`<button data-k="${k}">${esc(q.o[k])}</button>`).join('')}</div><div id="bdR"></div></div>`;
+  $('bdO').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||$('bdO').dataset.done)return;$('bdO').dataset.done=1;const good=+b.dataset.k===q.a;if(good)ok++;i++;
+   for(const x of $('bdO').children)x.style.background=+x.dataset.k===q.a?'#2e8f5e':x===b?'#a33a48':'';
+   $('bdR').innerHTML=`<p>${esc(q.w)}</p><button class="pri" id="bdN">${i<qs.length?'Next':'See result'}</button>`;
+   $('bdN').onclick=()=>{if(i<qs.length)round();else{save('body',ok/qs.length*100,ok+'/'+qs.length);$('bd').innerHTML='';done(el,ex,`<h3>${ok} of ${qs.length}</h3>`)}}}};
+ round()}
+
+/* --- cold reading --- */
+const COLD=[['You have a great deal of unused potential that you have not turned to your advantage.',1,'This fits nearly everyone (it is from Forer\'s 1949 experiment).'],['At times you are extroverted and sociable, while at other times you are reserved.',1,'Covers both sides, so it is always true.'],['You keep a box of old photos or letters you rarely look at.',1,'A high-probability guess that most people will match.'],['There was an older man in your family who passed away, maybe with an "M" or "R" in his name.',1,'Vague, and almost everyone has such a relative. A "shotgun" statement.'],['You have a scar on your left knee from a fall as a child.',1,'Sounds specific but childhood knee scars are very common: a classic "rainbow-ish" high-probability guess.'],['You were born in Nashik and your house had a green gate.',0,'Truly specific and checkable: easy to prove wrong. Real information looks like this.'],['You sometimes doubt whether you made the right decision.',1,'Everyone does.'],['Your phone number ends in 47.',0,'Specific and falsifiable.'],['You prefer a certain amount of change and variety and dislike being restricted.',1,'Forer statement, fits most people.'],['Your sister broke her right wrist in 2016 playing cricket.',0,'Specific, dated and checkable.'],['I sense you have been under some pressure lately, perhaps about money or a relationship.',1,'"Money or relationship" covers almost everyone at any time.'],['You are wearing a watch your grandfather gave you.',0,'Specific and checkable, unless the reader can see the watch, which is "hot reading".']];
+function cold(el,ex){const qs=shuffle(COLD).slice(0,10);let i=0,ok=0;
+ el.innerHTML=head(ex,`<p class="note">Stage mind readers mix "Barnum" statements that fit almost anyone with careful watching of your reactions. Real knowledge is specific and could be proved wrong.</p><div id="cr"></div>`);
+ const round=()=>{const q=qs[i];
+  $('cr').innerHTML=`<div class="lesson"><small class="mute">${i+1} of ${qs.length}</small><p style="font-size:19px">"${esc(q[0])}"</p><div class="row" id="crO"><button data-k="1">Fits anyone</button><button data-k="0">Specific insight</button></div><div id="crR"></div></div>`;
+  $('crO').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||$('crO').dataset.done)return;$('crO').dataset.done=1;const good=+b.dataset.k===q[1];if(good)ok++;i++;
+   $('crR').innerHTML=`<p><b>${good?'Right.':'Not quite.'}</b> ${esc(q[2])}</p><button class="pri" id="crN">${i<qs.length?'Next':'See result'}</button>`;
+   $('crN').onclick=()=>{if(i<qs.length)round();else{save('cold',ok/qs.length*100,ok+'/'+qs.length);$('cr').innerHTML='';done(el,ex,`<h3>${ok} of ${qs.length}</h3><p>Next time a "psychic" impresses you, count how many statements could be checked and proved wrong.</p>`)}}}};
+ round()}
+
+/* --- photo reading --- */
+const PROMPTS={
+ palm:'You are a patient teacher of traditional palmistry (Western palmistry and Indian Hast Rekha). The image is a photo of a palm. In plain text with short headed sections, cover: 1) hand shape (earth, air, fire or water) and why; 2) each major line you can see: life (jeevan), head (mastishk), heart (hriday), fate (bhagya), sun (surya), with its length, depth, curve and any breaks, forks or islands, and what the tradition says it means; 3) any prominent mounts or marks. For each point, say where in the photo you see it so the learner can find it. If the photo is not a palm or the lines are unclear, say how to retake it (bright side light, flat open hand, fill the frame). Do not predict health, death or specific events. End with one line noting palmistry is a tradition, not proven science. Under 350 words.',
+ hand:'You are a questioned-document examiner teaching a student. The image is a handwriting sample. In plain text with short headed sections, describe its features objectively: slant, size and proportions (tall vs short letters), letter and word spacing, margins and baseline, pressure, speed and fluency (smooth vs hesitant), connecting strokes, and distinctive letter or number forms (for example how a, d, g, t, i dots and 4 or 7 are made) that would help identify this writer. Then a short section titled "What graphologists would say" giving traditional graphology interpretations, clearly labelled as not supported by research. Do not guess the writer\'s identity, sex, age, health or honesty. If the image is not handwriting, say so. Under 350 words.',
+ face:'You are teaching facial expression reading with the Facial Action Coding System. The image shows a face. In plain text with short sections: describe the brows, eyes and eyelids, cheeks, nose and mouth, naming likely action units (for example AU6 cheek raiser, AU12 lip corner puller); name the most likely emotion with a confidence level; say whether a smile looks genuine (Duchenne) or social and why; and give one tip on what to look at next time. Only read the expression. Do not guess identity, age, ethnicity, health, personality, trustworthiness or anything else from appearance. If there is no clear face, say so. Under 250 words.'};
+async function shrink(file){const img=await createImageBitmap(file);const s=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)});
+async function askImage(kind,blob,onText){
+ if(window.claude){const sample=await claude.use('sample');if(!sample)throw new Error('This view cannot ask Claude. Open the app from its own link.');
+  const lim=await sample.limits?.().catch(()=>null);if(lim&&!lim.images)throw new Error('Photo reading is not available in this view.');
+  const r=await sample(PROMPTS[kind],{images:[blob],modelTier:'default',onText:({text})=>onText(text)});return r.text}
+ const key=LS.get('key','');if(!key)throw new Error('Add your Anthropic API key below to read photos in the installed app.');
+ const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1200,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blob)}},{type:'text',text:PROMPTS[kind]}]}]})});
+ const j=await res.json();if(!res.ok)throw new Error(j.error?.message||'Request failed');return j.content.map(c=>c.text||'').join('')}
+function photoRead(el,ex){let kind='palm',blob=null;
+ el.innerHTML=head(ex,`<div class="row" id="phK"><button data-k="palm" aria-pressed="true">Palm</button><button data-k="hand" aria-pressed="false">Handwriting</button><button data-k="face" aria-pressed="false">Face expression</button></div>
+ <p class="note" id="phTip"></p>
+ <label class="card" style="margin-top:10px;cursor:pointer"><b>Take or choose a photo</b><p>Bright light, filling the frame.</p><input type="file" accept="image/*" capture="environment" id="phF" style="margin-top:8px"></label>
+ <img id="phI" alt="Your photo" style="max-width:100%;max-height:320px;border-radius:14px;margin-top:10px;display:none">
+ <div class="row" style="margin-top:10px"><button class="pri" id="phGo" disabled>Read it</button></div>
+ <div id="phOut" class="lesson" style="margin-top:12px;white-space:pre-wrap;display:none"></div>
+ ${window.claude?'':`<details class="lesson"><summary>Installed app: your API key</summary><p class="note">Photo reading in the installed app uses your own Anthropic API key, kept only on this phone.</p><input id="phKey" type="password" placeholder="sk-ant-..." style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:0 10px"></details>`}
+ <p class="note">Photos are sent to Claude for this one reading and are not saved by Sixth. Only use photos of yourself or of people who agree.</p>`);
+ const tips={palm:'Your dominant hand, palm open and flat, lit from the side so the lines cast shadows.',hand:'A few lines of your normal writing on plain paper, shot straight on.',face:'A face showing an expression. Only the expression is read.'};
+ const setK=k=>{kind=k;for(const b of $('phK').children)b.setAttribute('aria-pressed',b.dataset.k===k);$('phTip').textContent=tips[k]};setK(ex.kind0||'palm');
+ $('phK').onclick=e=>{const b=e.target.closest('[data-k]');if(b)setK(b.dataset.k)};
+ if($('phKey')){$('phKey').value=LS.get('key','');$('phKey').onchange=()=>LS.set('key',$('phKey').value.trim())}
+ $('phF').onchange=async()=>{const f=$('phF').files[0];if(!f)return;try{blob=await shrink(f);$('phI').src=URL.createObjectURL(blob);$('phI').style.display='';$('phGo').disabled=false}catch(e){$('phOut').style.display='';$('phOut').textContent='Could not open that image.'}};
+ $('phGo').onclick=async()=>{if(!blob)return;$('phGo').disabled=true;const o=$('phOut');o.style.display='';o.textContent='Reading...';
+  try{const t=await askImage(kind,blob,t=>{o.textContent=t});o.textContent=t}catch(e){o.textContent=e.message||String(e)}finally{$('phGo').disabled=false}}}
+
+/* --- courses --- */
+/* ===== Courses: step-by-step lessons with pictures, a try-it, and a short check ===== */
+function pface(o={}){const B={flat:'M28 37h14M58 37h14',up:'M28 31q7-5 14 0M58 31q7-5 14 0',inner:'M28 38l14-5M58 33l14 5',down:'M28 33l14 6M58 39l14-6',fear:'M29 32q6-1 13-4M58 28q7 3 13 4'}[o.brow||'flat'];
+ const E={norm:'<circle cx="36" cy="48" r="4" fill="#1a1033"/><circle cx="64" cy="48" r="4" fill="#1a1033"/>',
+  wide:'<circle cx="36" cy="48" r="6.5" fill="#fff" stroke="#1a1033" stroke-width="2"/><circle cx="64" cy="48" r="6.5" fill="#fff" stroke="#1a1033" stroke-width="2"/><circle cx="36" cy="48" r="2.5" fill="#1a1033"/><circle cx="64" cy="48" r="2.5" fill="#1a1033"/>',
+  narrow:'<ellipse cx="36" cy="48" rx="5" ry="1.8" fill="#1a1033"/><ellipse cx="64" cy="48" rx="5" ry="1.8" fill="#1a1033"/>',
+  crinkle:'<path d="M31 49q5-5 10 0M59 49q5-5 10 0" stroke="#1a1033" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M25 45l-5-2M25 49l-5 0M25 53l-5 2M75 45l5-2M75 49l5 0M75 53l5 2" stroke="#b07a4a" stroke-width="1.6" stroke-linecap="round"/>'}[o.eye||'norm'];
+ const M={flat:'<path d="M38 69h24" stroke="#1a1033" stroke-width="3.5" stroke-linecap="round"/>',smile:'<path d="M35 64q15 14 30 0" stroke="#1a1033" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+  frown:'<path d="M36 73q14-10 28 0" stroke="#1a1033" stroke-width="3.5" fill="none" stroke-linecap="round"/>',open:'<ellipse cx="50" cy="69" rx="7" ry="10" fill="#1a1033"/>',
+  press:'<path d="M40 69h20" stroke="#1a1033" stroke-width="5" stroke-linecap="round"/>',sneer:'<path d="M37 69q7-6 13-1 7 4 13-1" stroke="#1a1033" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M44 56q6 3 12 0M45 52l3 2M55 52l-3 2" stroke="#b07a4a" stroke-width="1.8" fill="none"/>',
+  smirk:'<path d="M38 69h13q8 0 12-6" stroke="#1a1033" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M63 62l2 3" stroke="#b07a4a" stroke-width="1.6"/>',
+  stretch:'<path d="M34 70q16-4 32 0q-16 5-32 0z" fill="#1a1033"/>'}[o.mouth||'flat'];
+ const C=o.cheek?'<path d="M27 60q6 3 11 0M62 60q6 3 11 0" stroke="#d98a6a" stroke-width="2.5" fill="none" stroke-linecap="round"/>':'';
+ return `<figure style="margin:0;text-align:center"><svg viewBox="0 0 100 100" style="width:${o.w||120}px;height:auto" role="img" aria-label="${esc(o.label||'face')}"><circle cx="50" cy="52" r="40" fill="#ffd39b"/>${E}<path d="${B}" stroke="#1a1033" stroke-width="3" fill="none" stroke-linecap="round"/>${C}${M}</svg>${o.label?`<figcaption class="note">${esc(o.label)}</figcaption>`:''}</figure>`}
+const FX={happy:{eye:'crinkle',mouth:'smile',cheek:1,label:'Happiness'},sad:{brow:'inner',mouth:'frown',label:'Sadness'},angry:{brow:'down',eye:'narrow',mouth:'press',label:'Anger'},surprise:{brow:'up',eye:'wide',mouth:'open',label:'Surprise'},fear:{brow:'fear',eye:'wide',mouth:'stretch',label:'Fear'},disgust:{brow:'down',eye:'narrow',mouth:'sneer',label:'Disgust'},contempt:{mouth:'smirk',label:'Contempt'}};
+const faceRow=(...ks)=>`<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${ks.map(k=>pface({...(typeof k==='string'?FX[k]:k),w:ks.length>3?84:110})).join('')}</div>`;
+const W0={font:'Kalam',slant:0,track:.02,gap:.4,size:24,rise:0,wob:1,ink:'#1d2a6b',press:0};
+const hwFig=(over,txt,cap)=>`${writeHtml({...W0,...over},txt||'Meet me at the station at nine')}${cap?`<p class="note" style="margin:2px 0 10px">${cap}</p>`:''}`;
+const sigFig=()=>{const m={f:8,ax:16,ay:20,b:8,ph:1,ph2:2,len:230,tail:1};return `<p class="note">Genuine</p><div class="sigbox">${sigSvg(sigPts(m,.2))}</div><p class="note" style="margin-top:8px">Simulated copy: tremor, blunt ends, a pen lift</p><div class="sigbox">${sigSvg(sigPts(m,0,1.4),{blunt:1,lifts:[120]})}</div>`};
+
+const COURSES=[
+{id:'palm',name:'Palm reading',kind:'Reading',ex:'palm',blurb:'Read hands the way palmists do: shapes, the four main lines, mounts and marks.',lessons:[
+ {t:'How to look at a hand',cards:[
+  {h:'The map of the palm',fig:()=>palmSvg(),p:'This is a right hand, palm up, thumb on the right. Every reading starts from the same map: the <b>shape</b> of the hand, the <b>lines</b> and the raised pads called <b>mounts</b>. In Indian Hast Rekha the same lines carry Sanskrit names.'},
+  {h:'Which hand to read',p:'The traditional rule is the <b>dominant hand</b> for the life you are building now and the <b>other hand</b> for what you were born with. The old Indian rule (right hand for men, left for women) is still used by some, but most teachers read both and compare.'},
+  {h:'Getting a good view',p:'Use bright light from one side so the lines cast shadows. Ask the person to cup the hand slightly: deep lines stay, faint creases vanish. Look before you touch, and say what you <b>see</b> before what it <b>means</b>.'},
+  {h:'An honest frame',p:'Palmistry is a cultural tradition, thousands of years old in India and China. Studies have not found that lines predict character or events. Treat a reading as a story and a conversation, never as a prediction about health or death.'}],
+  q:[{q:'You want to see the lines clearly. What do you do?',o:['Side light, hand slightly cupped','Flash straight on, hand stretched flat','Read in dim light'],a:0,w:'Side light throws shadows into the creases and cupping hides the faint ones.'},{q:'In tradition, the dominant hand shows...',o:['The life you are building now','Only your past','Nothing'],a:0,w:'The non-dominant hand is read for inborn nature.'}]},
+ {t:'Hand shapes: the four elements',cards:[
+  {h:'Measure the palm first',p:'Look at the palm alone, without fingers. If its width and length are about equal it is <b>square</b>; if it is clearly longer than wide it is <b>long</b>. Then compare the longest finger with the palm length: shorter means <b>short fingers</b>.'},
+  {h:'Earth and Air',p:'<b>Earth:</b> square palm, short fingers, few deep lines. Practical, steady, works with the hands.<br><b>Air:</b> square palm, long fingers, clear thin lines. Curious, talkative, lives in ideas.'},
+  {h:'Fire and Water',p:'<b>Fire:</b> long palm, short fingers, strong lines. Energetic, bold, impatient.<br><b>Water:</b> long palm, long slender fingers, many fine lines. Sensitive, intuitive, dreamy.'},
+  {h:'Try it now',p:'Look at your own hand. Is the palm square or long? Are the fingers shorter or longer than the palm? Say your element out loud before you check the quiz.'}],
+  q:[{q:'Long palm, short fingers, strong lines.',o:['Fire','Water','Earth','Air'],a:0,w:'Long palm plus short fingers is Fire.'},{q:'Square palm, long fingers, thin clear lines.',o:['Air','Earth','Fire','Water'],a:0,w:'Square palm with long fingers is Air.'},{q:'Square palm, short fingers, few deep lines.',o:['Earth','Air','Water','Fire'],a:0,w:'That is the classic Earth hand.'}]},
+ {t:'Life line and head line',cards:[
+  {h:'The life line (Jeevan rekha)',fig:()=>palmSvg('life'),p:'It curves around the base of the thumb. Read its <b>arc</b>: a wide sweep into the palm means vitality and appetite for life; hugging the thumb means caution. A <b>break</b> means a change of direction. Even in tradition, its length does <b>not</b> mean how long you live.'},
+  {h:'The head line (Mastishk rekha)',fig:()=>palmSvg('head'),p:'It crosses the palm. <b>Straight</b>: logical, practical thinker. <b>Sloping toward the wrist</b>: imaginative and creative. <b>Long</b>: wide interests. A <b>fork</b> at the end is the "writer\'s fork", the ability to see two sides.'},
+  {h:'Where they start',p:'If the head line starts <b>joined</b> to the life line, tradition reads a careful person who thinks before leaping. A clear <b>gap</b> between them means independence from a young age.'}],
+  q:[{q:'A short life line means, in tradition...',o:['Not a short life: it is read for energy and changes','A short life','Bad luck'],a:0,w:'Even palmists reject the "short life" myth.'},{q:'A head line that slopes down toward the wrist is read as...',o:['Imaginative','Logical','Lazy'],a:0,w:'Sloping toward the Mount of Luna, the seat of imagination.'}]},
+ {t:'Heart line and fate line',cards:[
+  {h:'The heart line (Hriday rekha)',fig:()=>palmSvg('heart'),p:'It runs under the fingers from the little-finger edge. Ending under the <b>index finger</b>: warm, idealistic in love. Ending under the <b>middle finger</b>: more self-focused or physical. <b>Straight and short</b>: reserved, shows love through deeds.'},
+  {h:'The fate line (Bhagya rekha)',fig:()=>palmSvg('fate'),p:'It climbs toward the middle finger. Starting <b>from the life line</b>: success through family and own effort. Starting <b>from the outer edge</b> (Luna): success helped by others or the public. <b>No fate line</b> is common and read as a free, self-made path.'},
+  {h:'The sun and Mercury lines',fig:()=>palmSvg('sun'),p:'The <b>sun line</b> (Surya rekha) under the ring finger is read for creativity and recognition. The <b>Mercury line</b> toward the little finger for communication. Both are often faint or missing.'}],
+  q:[{q:'A heart line that ends under the index finger is read as...',o:['Warm and idealistic in love','Cold','Unlucky'],a:0,w:'Under Jupiter, the finger of ideals.'},{q:'No fate line at all means, in tradition...',o:['A free, self-made path','No future','Illness'],a:0,w:'Missing fate lines are common and not a bad sign.'}]},
+ {t:'Mounts and fingers',cards:[
+  {h:'The finger mounts',fig:()=>palmSvg('jupiter'),p:'Each finger has a pad below it named after a planet. <b>Jupiter</b> (index): ambition. <b>Saturn</b> (middle): duty. <b>Apollo</b> (ring): creativity. <b>Mercury</b> (little): wit and business. A full, springy mount means that quality is strong.'},
+  {h:'Venus and Luna',fig:()=>palmSvg('venus'),p:'<b>Venus</b> (Shukra), the thumb base, is warmth and love of life. <b>Luna</b> (Chandra), the outer edge near the wrist, is imagination and intuition. The hollow centre, the <b>Plain of Mars</b>, is read for courage.'},
+  {h:'A bit of real science',p:'Finger length has one real research link: the ratio of the index to the ring finger is slightly related to hormones before birth. The effect is small and says nothing useful about one person, but it is a fun fact palmists like to quote.'}],
+  q:[{q:'The pad under the index finger is the Mount of...',o:['Jupiter','Saturn','Venus','Luna'],a:0,w:'Jupiter, ambition and leadership.'},{q:'Which mount is read for imagination?',o:['Luna','Mercury','Jupiter','Saturn'],a:0,w:'Luna (Chandra), the outer palm near the wrist.'}]},
+ {t:'Marks, and giving a full reading',cards:[
+  {h:'Marks on the lines',p:'<b>Island</b> (small loop): a stressful period. <b>Chain</b>: scattered energy. <b>Cross</b>: a turning point. <b>Star</b> on a mount: a big event in that area. <b>Break</b>: change of direction. <b>Fork</b>: balance between two paths.'},
+  {h:'The reading order',p:'1. Hand shape and element.<br>2. Life, head, heart and fate lines, in that order.<br>3. Strong mounts and marks.<br>4. Compare both hands.<br>5. Sum up in three sentences, in kind words.'},
+  {h:'Try it on your own hand',p:'Use <b>Read my photo</b> with your palm, then find each line it describes on your hand. Finish with the hand map quiz to lock the names in.',go:'photo'}],
+  q:[{q:'A small oval loop inside a line is called...',o:['An island','A star','A chain','A fork'],a:0,w:'Islands are read as a period of stress.'},{q:'What comes first in a reading?',o:['Hand shape','The mounts','The marks'],a:0,w:'Shape first, then the main lines.'}]}]},
+
+{id:'face',name:'Reading faces',kind:'People reading',ex:'faces',blurb:'Spot the seven universal expressions, fake smiles and micro-expressions.',lessons:[
+ {t:'The seven universal expressions',cards:[
+  {h:'Seven feelings, one face',fig:()=>faceRow('happy','sad','angry','surprise','fear','disgust','contempt'),p:'Paul Ekman showed photos to people in Papua New Guinea who had never seen films or magazines. They recognised the same seven expressions as Americans. These seven are the base of face reading.'},
+  {h:'Read the face in three zones',p:'Split the face into <b>brows and forehead</b>, <b>eyes and lids</b>, and <b>mouth and lower face</b>. Most expressions need two zones to agree. A smiling mouth with angry brows is not happiness.'},
+  {h:'Expressions, not features',p:'Traditions like Samudrika Shastra read fixed features, such as nose shape or ear size, for character. Research finds no link, and it breeds bias. In Sixth you read what the face is <b>doing</b>, never what it looks like.'}],
+  q:[{q:'How many universal expressions are there in Ekman\'s list?',o:['Seven','Three','Twelve'],a:0,w:'Happiness, sadness, anger, surprise, fear, disgust, contempt.'},{q:'What does good face reading look at?',o:['What the face is doing','The shape of the nose','Skin colour'],a:0,w:'Movements, not fixed features.'}]},
+ {t:'The upper face: brows and eyes',cards:[
+  {h:'Inner brows up: sadness',fig:()=>faceRow('sad',{brow:'flat',mouth:'flat',label:'Neutral'}),p:'In sadness only the <b>inner corners</b> of the brows lift, making a slanted line and a small bump in the middle of the forehead. Few people can fake this on purpose, so it is a reliable sign.'},
+  {h:'Whole brows up: surprise. Up and pulled together: fear',fig:()=>faceRow('surprise','fear'),p:'Surprise lifts the whole brow in a curve and opens the eyes wide, briefly. Fear also lifts the brows but pulls them <b>together</b> and flat, with the upper lids raised so white shows above the iris.'},
+  {h:'Brows down: anger',fig:()=>faceRow('angry'),p:'Anger pulls the brows <b>down and together</b> and tightens the lower lids into a hard stare. Lowered brows alone can also mean concentration, so check the mouth too.'}],
+  q:[{q:'Only the inner ends of the brows lift. Which feeling?',o:['Sadness','Anger','Happiness','Contempt'],a:0,w:'The "grief muscle" lifts the inner brows.'},{q:'Brows raised AND pulled together, white above the iris...',o:['Fear','Surprise','Disgust'],a:0,w:'Surprise brows curve up but do not pull together.'}]},
+ {t:'The lower face: mouth and nose',cards:[
+  {h:'Disgust wrinkles the nose',fig:()=>faceRow('disgust'),p:'Disgust raises the upper lip and wrinkles the nose, as if blocking a bad smell. Mild disgust may show only a slight raise of the upper lip.'},
+  {h:'Contempt is one-sided',fig:()=>faceRow('contempt'),p:'Contempt is the only <b>one-sided</b> expression: one lip corner tightens and pulls up, a half-smirk. It signals feeling superior. Marriage researcher John Gottman found it one of the strongest warning signs in couples.'},
+  {h:'Pressed lips and a down-turned mouth',fig:()=>faceRow({mouth:'press',label:'Lip press'},'sad'),p:'Lips pressed into a thin line show holding back: anger or a withheld comment. Corners pulled down show sadness, often with a raised chin.'}],
+  q:[{q:'Which expression appears on only one side of the mouth?',o:['Contempt','Disgust','Fear'],a:0,w:'A one-sided lip tightening is contempt.'},{q:'A wrinkled nose and raised upper lip...',o:['Disgust','Anger','Surprise'],a:0,w:'The "bad smell" face.'}]},
+ {t:'Real smile or polite smile?',cards:[
+  {h:'The Duchenne smile',fig:()=>faceRow('happy',{mouth:'smile',label:'Social smile'}),p:'A real smile uses two muscles: the mouth corners pull up <b>and</b> the cheeks rise, crinkling the skin beside the eyes (crow\'s feet). A social smile moves only the mouth.'},
+  {h:'Watch the timing',p:'Real smiles build and fade smoothly. Polite smiles snap on and snap off, often too fast or held too long. They can also be lopsided.'},
+  {h:'Look at the eyes, not the teeth',p:'Big teeth do not mean joy. Cover the mouth with your hand: if the eyes still smile, it is genuine.'}],
+  q:[{q:'What gives away a genuine smile?',o:['Cheeks rise and the eyes crinkle','Showing many teeth','Holding it a long time'],a:0,w:'The orbicularis oculi muscle around the eyes is hard to move on purpose.'}]},
+ {t:'Micro-expressions and baseline',cards:[
+  {h:'Flashes of feeling',p:'When someone tries to hide a feeling, the true expression can leak for <b>1/25 to 1/5 of a second</b>: a micro-expression. With practice you can learn to catch them.'},
+  {h:'A leak is not a lie',p:'A flash of fear may mean the person fears not being believed. Micro-expressions show <b>what</b> someone feels, not <b>why</b>. Treat them as a cue to ask a gentle question.'},
+  {h:'Practise with the flash game',p:'The Read the face exercise shows expressions faster as you improve. Name the zone that gave it away each time.',go:'faces'}],
+  q:[{q:'A micro-expression lasts about...',o:['Under a fifth of a second','Two seconds','Ten seconds'],a:0,w:'Between 1/25 and 1/5 of a second.'},{q:'You spot a flash of fear when someone answers. It proves...',o:['Only that they felt fear for a moment','That they are lying','Nothing at all is worth noticing'],a:0,w:'It is a cue to explore, not proof.'}]}]},
+
+{id:'hand',name:'Handwriting and documents',kind:'Reading',ex:'hand',blurb:'How forensic examiners match writing and catch forged signatures, and what graphology claims.',lessons:[
+ {t:'What a document examiner does',cards:[
+  {h:'One narrow question',p:'A questioned-document examiner answers: <b>did this person write this?</b> In India this work is done at the Government Examiners of Questioned Documents and in the documents division of the Central Forensic Science Laboratory that works with the CBI. Courts accept their opinion as expert evidence.'},
+  {h:'Three kinds of writing',p:'<b>Questioned:</b> the disputed note, will or cheque.<br><b>Admitted:</b> genuine writing from everyday life, such as old letters or forms.<br><b>Specimen:</b> writing taken on request, usually the same text dictated several times.'},
+  {h:'Why dictate several times',p:'Nobody writes a word identically twice. Several samples show the person\'s <b>range of natural variation</b>, so the examiner does not mistake normal wobble for a difference.'}],
+  q:[{q:'Writing collected from a suspect on request is called...',o:['Specimen writing','Admitted writing','Questioned writing'],a:0,w:'Admitted writing is from everyday life; specimen is requested.'},{q:'Why take several samples?',o:['To see natural variation','To tire the writer','For speed'],a:0,w:'Variation within one writer must be known before comparing.'}]},
+ {t:'Class and individual features',cards:[
+  {h:'Class features',fig:()=>hwFig({font:'Patrick Hand'},'school copybook letters','Many writers who learned the same school style share these shapes.'),p:'Features shared by everyone taught the same style. They narrow the field but never identify a person.'},
+  {h:'Individual features',fig:()=>hwFig({font:'Patrick Hand',slant:14,gap:.7,rise:2.4},'school copybook letters','Same style, but strong right slant, wide word gaps and a climbing baseline.'),p:'Personal habits that drift away from the copybook: slant, spacing, how high the tall letters reach, how a "t" is crossed. Examiners need <b>several</b> of these in agreement.'}],
+  q:[{q:'Which helps identify one writer?',o:['Individual habits like slant and odd letter forms','The school style','The ink colour'],a:0,w:'Class features are shared by many.'}]},
+ {t:'Slant, size, spacing, baseline',cards:[
+  {h:'Slant',fig:()=>hwFig({slant:-16},'','Left slant')+hwFig({slant:0},'','Upright')+hwFig({slant:16},'','Strong right slant'),p:'Measure the angle of the tall letters. A writer\'s slant is very stable, even when they try to disguise it.'},
+  {h:'Spacing and size',fig:()=>hwFig({track:-.02,gap:.2},'','Cramped letters, narrow gaps')+hwFig({track:.1,gap:.8,size:28},'','Wide letters, wide gaps, larger size'),p:'Compare gaps between letters and words, and the ratio of tall letters (l, h, k) to short ones (a, o, e). Ratios are harder to fake than overall size.'},
+  {h:'Baseline',fig:()=>hwFig({rise:2.6},'','Climbing baseline')+hwFig({wob:3.2},'','Wavy baseline'),p:'On unlined paper, does the writing climb, fall or wander? Habits show up again and again.'}],
+  q:[{q:'Which is hardest to disguise?',o:['Proportions like tall-to-short letter ratio','Overall size','Ink colour'],a:0,w:'Writers change size easily, ratios much less.'}]},
+ {t:'Forged signatures',cards:[
+  {h:'Genuine vs simulated',fig:sigFig,p:'A real signature is written fast from habit: strokes taper in and out and thin on quick curves. A forger draws slowly while looking at a model, leaving <b>tremor</b>, <b>blunt starts and ends</b> and <b>pen lifts</b>.'},
+  {h:'Traced forgeries',p:'A traced copy can look perfect, which is the clue: two genuine signatures never match exactly. Examiners overlay suspect signatures; an exact match to a known one means tracing.'},
+  {h:'Practise',p:'The forged signature game starts with obvious forgeries and gets subtler. Zoom in on stroke ends first.',go:'forgery'}],
+  q:[{q:'Two signatures overlay perfectly. That suggests...',o:['One was traced','Both are genuine','The writer is very consistent'],a:0,w:'Natural variation means genuine signatures never match exactly.'},{q:'Which is a sign of a slow, copied signature?',o:['Tremor and blunt ends','Tapered strokes','Thin fast curves'],a:0,w:'Tapering is a sign of natural speed.'}]},
+ {t:'Graphology: personality from writing?',cards:[
+  {h:'What graphologists claim',p:'Graphology says a right slant means emotional openness, large writing an extrovert, a rising baseline optimism, heavy pressure strong energy, and so on. Some companies have used it in hiring.'},
+  {h:'What studies found',p:'When graphologists are given writing that holds no clues in its content, their personality readings match tests no better than chance (a 1992 review of over 200 studies by Geoffrey Dean). Forensic examiners do not use it.'},
+  {h:'Use it for fun, honestly',p:'Read my photo gives you the forensic description of your writing and a separately labelled graphology section, so you can enjoy it without confusing the two.',go:'photo'}],
+  q:[{q:'Does handwriting reveal personality reliably?',o:['No, studies show chance-level results','Yes, courts rely on it','Only slant does'],a:0,w:'Courts rely on identification, not personality reading.'}]}]},
+
+{id:'body',name:'Body language',kind:'People reading',ex:'body',blurb:'Baselines, clusters, comfort signals and why lie detection is harder than it looks.',lessons:[
+ {t:'Start with a baseline',cards:[
+  {h:'Normal first',p:'Before reading anyone, watch how they sit, talk and move when relaxed: in small talk, or with a question that has no pressure. That is their <b>baseline</b>.'},
+  {h:'Changes matter, gestures don\'t',p:'A fidgety person fidgeting tells you nothing. A calm person who suddenly fidgets after one question tells you a lot. Read the <b>change</b>, and <b>when</b> it happened.'}],
+  q:[{q:'A naturally restless person jiggles their leg. This means...',o:['Little, it is their baseline','They are lying','They are angry'],a:0,w:'Compare with their normal behaviour.'}]},
+ {t:'Clusters and context',cards:[
+  {h:'Look for three',p:'One signal is noise. Three that agree, for example a lip press, a neck touch and a shorter answer, form a <b>cluster</b> worth noticing.'},
+  {h:'Context explains a lot',p:'Crossed arms in a cold room, rubbing eyes when tired, short answers when rushed. Always ask: is there a simple reason?'}],
+  q:[{q:'Which is most meaningful?',o:['Several signals together right after a question','One crossed-arm moment','A yawn late at night'],a:0,w:'Clusters plus timing.'}]},
+ {t:'The honest feet and torso',cards:[
+  {h:'Far from the face, closer to the truth',p:'People manage their faces carefully but rarely their feet. Former FBI agent Joe Navarro notes that feet turn toward what we like and away from what we want to leave.'},
+  {h:'Torso and distance',p:'Leaning in and facing someone squarely shows interest. Turning the shoulders away, putting a bag or cup between you, or edging back shows wanting distance.'}],
+  q:[{q:'Someone smiles but their feet point at the door.',o:['They probably want to leave','They love the talk','Nothing'],a:0,w:'Feet are less controlled than faces.'}]},
+ {t:'Comfort and stress signals',cards:[
+  {h:'Pacifying',p:'Under stress people soothe themselves: touching the neck, rubbing the forehead, stroking an arm, exhaling with puffed cheeks. These show <b>discomfort</b>, not lying.'},
+  {h:'Comfort',p:'Relaxed shoulders, open palms, mirroring your posture, slow blinking and genuine smiles show ease and rapport.'}],
+  q:[{q:'A neck touch after a question shows...',o:['Discomfort','Lying for sure','Happiness'],a:0,w:'It is a self-soothing gesture.'}]},
+ {t:'The truth about lie detection',cards:[
+  {h:'Harder than films suggest',p:'Across 206 studies, people judged truth versus lies correctly only <b>54%</b> of the time, barely above a coin toss (Bond and DePaulo, 2006). Avoiding eye contact is <b>not</b> a reliable sign.'},
+  {h:'What works better',p:'Investigators now focus on <b>what</b> is said. Ask open questions, ask for unexpected details, ask the story <b>in reverse order</b>, and check facts. Lies are harder to keep up under extra mental load.'},
+  {h:'Practise',p:'Body language cases puts these rules to work in everyday scenes.',go:'body'}],
+  q:[{q:'How accurate are people at spotting lies on average?',o:['About 54%','About 90%','About 75%'],a:0,w:'Barely above chance.'},{q:'Which technique helps reveal a made-up story?',o:['Ask for it in reverse order','Stare at their eyes','Watch for crossed arms'],a:0,w:'Reverse order raises mental load.'}]}]},
+
+{id:'cold',name:'How mind readers do it',kind:'People reading',ex:'cold',blurb:'Cold reading, Barnum statements and how to test a "psychic" fairly.',lessons:[
+ {t:'The Barnum effect',cards:[
+  {h:'Forer\'s experiment',p:'In 1948 psychologist Bertram Forer gave students a "personal" personality profile. All got the <b>same</b> text, taken from a horoscope book. They rated it 4.3 out of 5 for accuracy.'},
+  {h:'Statements that fit everyone',p:'"You can be sociable but sometimes need time alone." "You have potential you have not used." They feel personal because they are true of nearly everyone.'}],
+  q:[{q:'"You sometimes doubt your decisions." This is...',o:['A Barnum statement','A specific insight'],a:0,w:'True of almost everyone.'}]},
+ {t:'Shotgunning, fishing and the rainbow ruse',cards:[
+  {h:'Shotgunning',p:'Fire many guesses fast: "I see an older man... an M or R name... something with the chest." The listener remembers the hits and forgets the misses.'},
+  {h:'Fishing',p:'Questions disguised as statements: "I\'m sensing you have a connection to the number 3?" The listener fills in the details and later remembers the reader "knew" them.'},
+  {h:'The rainbow ruse',p:'Name a trait and its opposite: "You are generous, but there are times you hold back." It covers every possibility.'}],
+  q:[{q:'"I sense a connection to a J or a G name?" is...',o:['Fishing','A proven hit','Hot reading'],a:0,w:'The listener provides the answer.'}]},
+ {t:'Reading reactions and hot reading',cards:[
+  {h:'Watching for yes',p:'Readers watch your face, nods and breathing as they talk, and steer toward what gets a reaction. Your body gives the answers.'},
+  {h:'Hot reading',p:'Some "psychics" research people beforehand: social media, overheard talk, assistants in the queue. Anything they could have looked up is not evidence.'}],
+  q:[{q:'A reader mentions your late grandfather\'s name, which is on your public profile.',o:['Possible hot reading','Proof of psychic power'],a:0,w:'Public information is not evidence.'}]},
+ {t:'How to test a psychic fairly',cards:[
+  {h:'Make it specific',p:'Ask for checkable, specific facts written down before you react. Count every statement, hits and misses.'},
+  {h:'Blind the reader',p:'The reader should not see or hear the person. Give readings for several people, then ask each to pick their own without knowing which is which. If they can\'t, the readings were general.'},
+  {h:'Practise',p:'The cold reading spotter trains your ear for general statements.',go:'cold'}],
+  q:[{q:'The fairest test of a reading is...',o:['Several blind readings, each person picks their own','Watching the reader live','Asking the reader how sure they are'],a:0,w:'Blind matching removes cues and the Barnum effect.'}]}]},
+
+{id:'psi',name:'Intuition training',kind:'Intuition',ex:'zener',blurb:'How to run the intuition tests well, and how to judge your results honestly.',lessons:[
+ {t:'Relax first',cards:[
+  {h:'Calm mind, clearer impressions',p:'Psychic training traditions, the Silva method among them, start every session by relaxing: eyes closed, slow breaths, counting down from ten. Tense, eager guessing adds noise.'},
+  {h:'Try it',p:'Breathe in for four, out for six, five times. Then count down from ten, picturing each number. Do this before every intuition test. Antar\'s Silva course trains it deeply.'}],
+  q:[{q:'What should you do before an intuition test?',o:['A minute of slow breathing','Drink coffee','Guess as fast as possible'],a:0,w:'Relax first.'}]},
+ {t:'First impressions',cards:[
+  {h:'Trust the first flash',p:'The first image, colour or feeling that arrives is the one to record. Second thoughts are usually reasoning ("I had a star last time") which only adds bias.'},
+  {h:'Two seconds',p:'Answer within about two seconds. If nothing comes, pick at random rather than analyse.'}],
+  q:[{q:'You feel "wave", then think "it can\'t be waves twice". You should...',o:['Answer waves','Switch to another symbol'],a:0,w:'Patterns in a random deck are not real.'}]},
+ {t:'The remote viewing protocol',cards:[
+  {h:'Describe, don\'t name',p:'Remote viewing, studied by the US government\'s Stargate programme, asks you to note raw qualities, like rough, blue, tall, warm or curved, before naming anything. Jumping to "a lighthouse" lets imagination take over.'},
+  {h:'Sketch it',p:'Make a quick sketch of shapes and lines. Then compare it with each option and choose the one that fits most of your notes.',go:'remote'},
+  {h:'What Stargate concluded',p:'After 20 years the programme was shut down in 1995. The review found results never gave useful intelligence. Treat it as a fun experiment.'}],
+  q:[{q:'In remote viewing you should first write...',o:['Qualities like "rough, blue, tall"','The name of the place'],a:0,w:'Describe before naming.'}]},
+ {t:'Judging your results',cards:[
+  {h:'Know chance',p:'With five symbols, chance is one in five: 5 of 25. Scores of 7 or 8 happen often by luck. Sixth shows the odds of every score happening by chance.'},
+  {h:'Repeat or it didn\'t happen',p:'One great session is luck. A real effect shows up across many sessions. Watch your progress chart for long-term averages above chance.'},
+  {h:'What science says',p:'Decades of lab studies, including the Ganzfeld telepathy experiments, have produced small, disputed effects that fail to replicate reliably. Sixth keeps score honestly so you can see for yourself.'}],
+  q:[{q:'You score 8 of 25 on symbol cards once. That is...',o:['Within normal luck','Proof of ESP'],a:0,w:'Repeatable results over many sessions are what count.'}]}]}
+];
+let cdone=LS.get('cdone',{});
+const cProg=c=>c.lessons.filter((l,k)=>cdone[c.id+'.'+k]).length;
+function nextLesson(){for(const c of COURSES){const k=c.lessons.findIndex((l,j)=>!cdone[c.id+'.'+j]);if(k>=0)return [c,k]}return null}
+function renderCourses(){const tot=COURSES.reduce((a,c)=>a+c.lessons.length,0),dn=COURSES.reduce((a,c)=>a+cProg(c),0);
+ $('v-learn').innerHTML=`<h2>Courses</h2><p class="mute">${dn} of ${tot} lessons complete</p><div class="bar" style="margin-bottom:14px"><i style="width:${dn/tot*100}%"></i></div>`+COURSES.map(c=>{const p=cProg(c);return `<div class="lesson"><small style="color:var(--acc);font-weight:600">${esc(c.kind)}</small><h3>${esc(c.name)}</h3><p class="mute">${esc(c.blurb)}</p><p class="note">${p} of ${c.lessons.length} lessons</p><div class="bar"><i style="width:${p/c.lessons.length*100}%"></i></div><div style="margin-top:10px;display:grid;gap:6px">${c.lessons.map((l,k)=>`<button class="lrow" data-lesson="${c.id}.${k}">${cdone[c.id+'.'+k]?'✓':k+1}. ${esc(l.t)}</button>`).join('')}</div></div>`}).join('')+'<p class="note">Palmistry, graphology and psychic abilities have not held up in scientific tests. Sixth teaches them as traditions and experiments, and teaches the evidence-based skills (expressions, forensic handwriting, body language) as skills.</p>'}
+function lesson(el,cid,k){const c=COURSES.find(x=>x.id===cid),L=c.lessons[k];let i=0;
+ const draw=()=>{if(i<L.cards.length){const cd=L.cards[i];
+   el.innerHTML=`<button data-back-learn>← Courses</button><p class="note" style="margin-top:12px">${esc(c.name)} · Lesson ${k+1} of ${c.lessons.length}</p><h2>${esc(L.t)}</h2><div class="dots">${[...L.cards,0].map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+   <div class="lesson lcard"><h3>${esc(cd.h)}</h3>${cd.fig?`<div class="fig">${cd.fig()}</div>`:''}<p>${cd.p}</p>${cd.go?`<button data-ex="${cd.go}">Try: ${esc(EX.find(e=>e.id===cd.go).name)}</button>`:''}</div>
+   <div class="row"><button id="lPrev" ${i?'':'disabled'}>Back</button><button class="pri" id="lNext">${i<L.cards.length-1?'Next':'Check yourself'}</button></div>`;
+   $('lPrev').onclick=()=>{i--;draw()};$('lNext').onclick=()=>{i++;draw()};scrollTo(0,0)}
+  else quiz()};
+ const quiz=()=>{let q=0,ok=0;const qs=L.q.map(x=>({...x,ord:shuffle(x.o.map((_,j)=>j))}));
+  const one=()=>{const Q=qs[q];el.innerHTML=`<button data-back-learn>← Courses</button><p class="note" style="margin-top:12px">${esc(c.name)} · Check ${q+1} of ${qs.length}</p><h2>${esc(L.t)}</h2><div class="lesson"><p style="font-size:18px">${esc(Q.q)}</p><div style="display:grid;gap:8px" id="qO">${Q.ord.map(j=>`<button data-j="${j}">${esc(Q.o[j])}</button>`).join('')}</div><div id="qR"></div></div>`;
+   $('qO').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||$('qO').dataset.done)return;$('qO').dataset.done=1;const good=+b.dataset.j===Q.a;if(good)ok++;
+    for(const x of $('qO').children)x.style.background=+x.dataset.j===Q.a?'#2e8f5e':x===b?'#a33a48':'';
+    $('qR').innerHTML=`<p><b>${good?'Right.':'Not quite.'}</b> ${esc(Q.w)}</p><button class="pri" id="qN">${q<qs.length-1?'Next question':'Finish lesson'}</button>`;
+    $('qN').onclick=()=>{q++;if(q<qs.length)one();else finish(ok,qs.length)}}};one()};
+ const finish=(ok,n)=>{cdone[cid+'.'+k]=true;LS.set('cdone',cdone);const nx=k+1<c.lessons.length;
+  el.innerHTML=`<button data-back-learn>← Courses</button><div class="lesson" style="margin-top:12px;text-align:center"><div style="font-size:44px">✓</div><h2>Lesson complete</h2><p>${esc(L.t)} · ${ok} of ${n} right</p><p class="note">${cProg(c)} of ${c.lessons.length} lessons done in ${esc(c.name)}</p><div class="bar" style="margin:8px 0 14px"><i style="width:${cProg(c)/c.lessons.length*100}%"></i></div><div class="row" style="justify-content:center">${nx?`<button class="pri" data-lesson="${cid}.${k+1}">Next lesson</button>`:''}<button data-ex="${c.ex}">Practise: ${esc(EX.find(e=>e.id===c.ex).name)}</button></div></div>`;scrollTo(0,0)};
+ draw()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lesson]');if(b){const [cid,k]=b.dataset.lesson.split('.');stopAll();show('play');lesson($('v-play'),cid,+k)}
+ if(e.target.closest('[data-back-learn]')){show('learn')}});
+
+
+/* --- progress --- */
+function drawProgress(){const svg=$('chart'),W=svg.clientWidth||600,H=220;const days=[...new Set(hist.map(h=>h.d))].sort().slice(-14);
+ if(!days.length){svg.innerHTML=`<text x="10" y="40" fill="#bdb2e0" font-size="14">Finish an exercise to see your progress.</text>`;$('table').innerHTML='';return}
+ const groups={Intuition:'#4ff0c8',Memory:'#ff6fae','People reading':'#ffd24d',Focus:'#9d8bff',Reading:'#ff9b5e'};const pad=30;
+ let out='';for(const [g,c] of Object.entries(groups)){const ids=EX.filter(e=>e.kind===g).map(e=>e.id);const pts=days.map((d,k)=>{const s=hist.filter(h=>h.d===d&&ids.includes(h.id));return s.length?[k,s.reduce((a,b)=>a+b.score,0)/s.length]:null}).filter(Boolean);
+  const x=k=>pad+(W-pad*2)*(days.length<2?.5:k/(days.length-1)),y=v=>H-pad-(H-pad*2)*Math.min(100,v)/100;
+  if(pts.length)out+=`<polyline fill="none" stroke="${c}" stroke-width="3" points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>`+pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4" fill="${c}"/>`).join('')+`<text x="${x(pts.at(-1)[0])-4}" y="${y(pts.at(-1)[1])-10}" fill="${c}" font-size="13" text-anchor="end">${esc(g)}</text>`}
+ out+=`<text x="${pad}" y="${H-8}" fill="#bdb2e0" font-size="12">${esc(days[0])}</text><text x="${W-pad}" y="${H-8}" fill="#bdb2e0" font-size="12" text-anchor="end">${esc(days.at(-1))}</text>`;
+ svg.innerHTML=out;
+ $('table').innerHTML='<h3 style="margin-top:14px">Best scores</h3>'+EX.map(e=>{const s=hist.filter(h=>h.id===e.id);const b=s.length?Math.max(...s.map(h=>h.score)):0;return `<p>${esc(e.name)} <span class="mute">(${s.length} sessions)</span></p><div class="bar"><i style="width:${Math.min(100,b)}%"></i></div>`}).join('')}
+new ResizeObserver(()=>{if(!$('v-progress').classList.contains('hide'))drawProgress()}).observe($('chart'));
+renderHome();
+if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
