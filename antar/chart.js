@@ -1,4 +1,4 @@
-// Antar — sidereal (Lahiri) birth chart, Vimshottari dasha and practice suggestions.
+// Antara — sidereal (Lahiri) birth chart, Vimshottari dasha and practice suggestions.
 // Uses the Swiss Ephemeris (WebAssembly build @swisseph/browser, Moshier mode, AGPL-3.0) and falls back to astronomy-engine (MIT) if WebAssembly is unavailable.
 (function(){
 const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];

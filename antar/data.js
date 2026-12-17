@@ -1,4 +1,4 @@
-// Antar — paths, levels and lessons. Written in our own words from public descriptions of each practice
+// Antara — paths, levels and lessons. Written in our own words from public descriptions of each practice
 // and, for Silva, from the method as described in "The Silva Mind Control Method" (Silva & Miele).
 window.SOUNDS = {
   silence:{n:'Silence'},
@@ -14,11 +14,11 @@ window.SOUNDS = {
   bowl:{n:'Singing bowl',f:'bowl.mp3',c:'"Tibetan singing bowl" by enhuber, freesound.org/s/400819, CC0'},
   rain:{n:'Gentle rain',f:'rain.mp3',c:'"Gentle rain sound" by Legnalegna55, freesound.org/s/551989, CC0'},
   ocean:{n:'Ocean waves',f:'ocean.mp3',c:'"ocean waves 01" by rucisko, freesound.org/s/164767, CC0'},
-  bw_delta:{n:'Delta 2 Hz (deep sleep, healing)',f:'bw_delta.mp3',bw:1,c:'Binaural beat made for Antar (200 Hz carrier)'},
-  bw_theta:{n:'Theta 6 Hz (deep meditation)',f:'bw_theta.mp3',bw:1,c:'Binaural beat made for Antar'},
-  bw_alpha:{n:'Alpha 10 Hz (Silva level, relaxed focus)',f:'bw_alpha.mp3',bw:1,c:'Binaural beat made for Antar'},
-  bw_beta:{n:'Beta 15 Hz (alert focus)',f:'bw_beta.mp3',bw:1,c:'Binaural beat made for Antar'},
-  bw_gamma:{n:'Gamma 40 Hz (insight, compassion)',f:'bw_gamma.mp3',bw:1,c:'Binaural beat made for Antar'}
+  bw_delta:{n:'Delta 2 Hz (deep sleep, healing)',f:'bw_delta.mp3',bw:1,c:'Binaural beat made for Antara (200 Hz carrier)'},
+  bw_theta:{n:'Theta 6 Hz (deep meditation)',f:'bw_theta.mp3',bw:1,c:'Binaural beat made for Antara'},
+  bw_alpha:{n:'Alpha 10 Hz (Silva level, relaxed focus)',f:'bw_alpha.mp3',bw:1,c:'Binaural beat made for Antara'},
+  bw_beta:{n:'Beta 15 Hz (alert focus)',f:'bw_beta.mp3',bw:1,c:'Binaural beat made for Antara'},
+  bw_gamma:{n:'Gamma 40 Hz (insight, compassion)',f:'bw_gamma.mp3',bw:1,c:'Binaural beat made for Antara'}
 };
 window.BELL={f:'bell.mp3',c:'"Tibetan Singing Bowl (Struck)" by Truthiswithin, freesound.org/s/193022, CC0'};
 window.GOALS=[

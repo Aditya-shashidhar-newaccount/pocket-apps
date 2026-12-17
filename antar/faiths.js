@@ -1,4 +1,4 @@
-// Antar — contemplative practice from other faiths: Christian (contemplative prayer and the Rosary), Sufi dhikr, Jewish meditation, Sikh Naam Simran.
+// Antara — contemplative practice from other faiths: Christian (contemplative prayer and the Rosary), Sufi dhikr, Jewish meditation, Sikh Naam Simran.
 // Sources read for method: Thomas Keating, "Open Mind, Open Heart" (Centering Prayer); Guigo II, "The Ladder of Monks" (Lectio Divina);
 // The Philokalia and "The Way of a Pilgrim" (Jesus Prayer); John Main / WCCM (Christian Meditation, "Maranatha");
 // Ignatius of Loyola, "Spiritual Exercises" (Examen, imaginative contemplation); Brother Lawrence, "The Practice of the Presence of God";

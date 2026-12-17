@@ -1,4 +1,4 @@
-// Antar — So'ham sadhana and Buddhist paths: the Buddha's mindfulness (Satipatthana), Zen, Bodhidharma and Shaolin, Tibetan.
+// Antara — So'ham sadhana and Buddhist paths: the Buddha's mindfulness (Satipatthana), Zen, Bodhidharma and Shaolin, Tibetan.
 // Sources, read for technique: Anapanasati Sutta (MN 118) and Satipatthana Sutta (MN 10); Mahasi Sayadaw, "Practical Insight Meditation";
 // Dogen, "Fukanzazengi"; Shunryu Suzuki, "Zen Mind, Beginner's Mind"; Mumonkan case 1; Xu Yun on huatou;
 // "Two Entrances and Four Practices" attributed to Bodhidharma (Tanlin's preface); Yi Jin Jing and Ba Duan Jin as taught in Chinese qigong;
