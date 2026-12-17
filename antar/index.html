@@ -184,6 +184,7 @@ const pct=(a,b)=>b?Math.round(a/b*100):0;
 
 /* ---------- build the path list ---------- */
 function expand(p){return{...p,levels:p.levels.map(lv=>({...lv,lessons:lv.lessons.flatMap(l=>{const n=(window.REPS||{})[l.id]||1;if(n<2)return[l];return Array.from({length:n},(_,k)=>({...l,id:k?l.id+'~'+(k+1):l.id,title:l.title+` (day ${k+1} of ${n})`,base:l.id}))})}))}}
+const expand0=expand;expand=p=>{const e=expand0(p);if(p.id!=='silva'||!window.SILVA_COUNT)return e;let day=0;for(const lv of e.levels){if(lv.daily||lv.guru)continue;lv.lessons=lv.lessons.map(l=>{if(!l.parts.some(x=>x.countdown))return l;day++;const n=SILVA_COUNT(day);return{...l,parts:l.parts.map(x=>x.countdown?SILVA_IN(n):x),sum:l.sum.replace(/^Count from 100 to 1/,'Count from '+n+' to 1')}})}return e};
 const ORDER=['silva','vipassana','focus','yoga','aware','mantra','pranayama','gayatri','chalisa','shiva','hanuman','ganesha','saraswati','vishnu','krishna','rama','durga','lakshmi','surya','guru','navagraha','mv_kali','mv_tara','mv_sundari','mv_bhuvaneshvari','mv_bhairavi','mv_chinnamasta','mv_dhumavati','mv_bagalamukhi','mv_matangi','mv_kamala','tantra','reiki','heal'];
 let BASE=[STEADY_PATH,CALM_PATH,...PATHS,SOHAM_PATH,...BUDDHA_PATHS.slice(1),...FAITH_PATHS,PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
 BASE.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
