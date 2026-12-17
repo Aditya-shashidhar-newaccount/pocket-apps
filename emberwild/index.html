@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10171d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Emberwild">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Emberwild</title>
+<style>
+:root{--ink:#f4efe4;--mut:#b9b2a4;--glass:rgba(16,22,28,.72);--line:rgba(255,255,255,.12);--teal:#2ec4b6;--ember:#e4572e;--gold:#f2c14e;--sa-t:env(safe-area-inset-top);--sa-b:env(safe-area-inset-bottom);--sa-l:env(safe-area-inset-left);--sa-r:env(safe-area-inset-right)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#10171d;color:var(--ink);font:14px/1.35 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#gl,canvas#ov{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#ov{pointer-events:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.glass{background:var(--glass);backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#top{position:fixed;top:calc(8px + var(--sa-t));left:calc(8px + var(--sa-l));right:calc(8px + var(--sa-r));display:flex;gap:6px;align-items:center;pointer-events:none}
+#top .chip{pointer-events:auto;display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:12px;font-weight:700;font-variant-numeric:tabular-nums;min-width:62px}
+#top .chip i{font-style:normal}
+#top .chip.full{color:#ffb4a6}
+#top .sp{flex:1}
+#top .meta{font-weight:600;color:var(--mut);font-size:12px}
+#bMenu{pointer-events:auto;width:38px;height:38px;border-radius:12px;font-size:18px}
+#miniWrap{position:fixed;right:calc(10px + var(--sa-r));top:calc(56px + var(--sa-t));width:150px;height:150px;border-radius:50%;overflow:hidden;display:grid;place-items:center;padding:0}
+#mini{width:150px;height:150px;transform:rotate(-135deg) scale(.7071);image-rendering:pixelated;cursor:pointer}
+#quick{position:fixed;right:calc(10px + var(--sa-r));top:calc(216px + var(--sa-t));display:flex;flex-direction:column;gap:8px}
+#quick button{width:48px;height:48px;border-radius:14px;font-size:20px;position:relative}
+#quick button.on{outline:2px solid var(--gold)}
+#quick button.dim{opacity:.55}
+#quick button small{position:absolute;right:-4px;top:-4px;background:var(--gold);color:#1a1a1a;font-size:11px;font-weight:800;border-radius:9px;padding:1px 5px}
+#bBox{display:none}
+body.touch #bBox{display:block}
+#panel{position:fixed;left:calc(8px + var(--sa-l));right:calc(8px + var(--sa-r));bottom:calc(8px + var(--sa-b));display:flex;gap:10px;padding:10px;border-radius:18px;align-items:stretch;max-height:44vh}
+#panel.empty #acts{display:none}
+#info{flex:0 0 230px;min-width:0;position:relative;padding-right:28px}
+#info .nm{font-weight:800;font-size:15px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#info .sub{color:var(--mut);font-size:12.5px;margin-top:3px}
+#info .sub.warn{color:#ffb4a6}
+#info .hint{margin:0}
+.fac{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:8px;text-transform:uppercase;letter-spacing:.04em}
+.fac.f0{background:rgba(46,196,182,.25);color:#8ff3e8}.fac.f1{background:rgba(228,87,46,.25);color:#ffb19c}
+.hp{height:6px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}.hp div{height:100%;background:linear-gradient(90deg,#3fd28b,#9cff7a)}
+.queue{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}.qi{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.08);position:relative;overflow:hidden;font-size:17px}.qi span{position:absolute;left:0;bottom:0;height:3px;background:var(--gold)}
+.groups{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.grp{padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:700}
+#bDesel{position:absolute;right:0;top:-2px;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--mut)}
+#panel.empty #bDesel{display:none}
+#acts{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;overflow:auto;align-content:start}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 3px 5px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);min-height:62px;transition:transform .08s,background .15s}
+.act:active{transform:scale(.94)}
+.act:hover{background:rgba(255,255,255,.13)}
+.act i{font-style:normal;font-size:21px;line-height:1.1}
+.act b{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.act small{display:flex;gap:4px;font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums}
+.act.no{opacity:.45}.act.lock{filter:grayscale(1)}
+#toasts{position:fixed;top:calc(56px + var(--sa-t));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,460px)}
+.toast{background:rgba(16,22,28,.85);border:1px solid var(--line);padding:8px 14px;border-radius:12px;font-weight:600;text-align:center;transition:opacity .5s,transform .5s;animation:tin .25s}
+.toast.tap{pointer-events:auto;cursor:pointer}.toast.out{opacity:0;transform:translateY(-6px)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+.screen{position:fixed;inset:0;display:none;place-items:center;padding:20px;z-index:10}
+.screen.show{display:grid}
+#title{background:radial-gradient(120% 90% at 50% 10%,rgba(16,23,29,.15),rgba(16,23,29,.85))}
+.card{max-width:440px;width:100%;padding:26px 22px;border-radius:24px;text-align:center}
+.logo{font-size:44px;font-weight:900;letter-spacing:-.02em;margin:0;background:linear-gradient(120deg,#ffd27a,#ff7b45 45%,#2ec4b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--mut);margin:4px 0 18px}
+.vs{display:flex;justify-content:center;gap:8px;align-items:center;font-weight:700;margin-bottom:16px;font-size:13px}
+.vs span{padding:4px 10px;border-radius:10px}.vs .a{background:rgba(46,196,182,.22);color:#8ff3e8}.vs .b{background:rgba(228,87,46,.22);color:#ffb19c}
+.seg{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+.seg button{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:700}
+.seg button.on{background:var(--gold);color:#1d1606}
+.big{width:100%;padding:14px;border-radius:16px;background:linear-gradient(135deg,#ff9b4a,#e4572e);font-weight:900;font-size:17px;color:#fff;box-shadow:0 8px 24px rgba(228,87,46,.4)}
+.ghost{margin-top:10px;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:700;width:100%}
+#how{display:none;text-align:left;margin-top:14px;color:var(--mut);font-size:13px}
+#how.show{display:block}
+#how b{color:var(--ink)}
+#how li{margin:5px 0}
+#rec{color:var(--mut);font-size:12px;margin-top:12px}
+#rot{display:none;color:var(--gold);font-size:12.5px;margin-top:10px;font-weight:600}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:block}}
+#end .card h2{font-size:38px;margin:0 0 6px}
+#end.won .card h2{color:var(--gold)}
+#endStats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0}
+#endStats div{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 2px;font-size:10.5px;color:var(--mut)}
+#endStats b{display:block;font-size:16px;color:var(--ink)}
+#menu .card button{display:block}
+.credit{font-size:11px;color:var(--mut);margin-top:12px}
+@media (max-width:760px){
+  #info{flex-basis:40%}
+  #acts{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+  .act{min-height:56px}
+  #miniWrap,#mini{width:112px;height:112px}
+  #quick{top:calc(178px + var(--sa-t))}
+  #quick button{width:44px;height:44px}
+  #top .chip{padding:5px 7px;min-width:0;font-size:13px}
+  #top .meta{display:none}
+}
+@media (max-width:520px){
+  #panel{flex-direction:column;max-height:46vh}
+  #info{flex:none;padding-right:30px}
+  #acts{grid-template-columns:repeat(5,1fr)}
+  #miniWrap,#mini{width:100px;height:100px}
+  #quick{top:calc(164px + var(--sa-t))}
+}
+@media (max-height:480px){
+  #panel{max-height:40vh;padding:7px}
+  .act{min-height:50px}.act i{font-size:18px}
+  #miniWrap,#mini{width:96px;height:96px}
+  #quick{top:calc(50px + var(--sa-t));right:calc(116px + var(--sa-r));flex-direction:row}
+}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ov"></canvas>
+
+<div id="top">
+  <div class="chip glass" title="Grain"><i>🌾</i><span id="rg">0</span></div>
+  <div class="chip glass" title="Timber"><i>🪵</i><span id="rt">0</span></div>
+  <div class="chip glass" title="Stone"><i>🪨</i><span id="rs">0</span></div>
+  <div class="chip glass" title="Population"><i>👥</i><span id="pop">0/0</span></div>
+  <div class="sp"></div>
+  <div class="meta"><span id="era">Dawn</span> era · <span id="clock">0:00</span></div>
+  <button id="bMenu" class="glass" aria-label="Menu">⏸</button>
+</div>
+
+<div id="miniWrap" class="glass"><canvas id="mini"></canvas></div>
+<div id="quick">
+  <button id="bIdle" class="glass" title="Next idle worker (.)">👷<small id="idleN">0</small></button>
+  <button id="bArmy" class="glass" title="Select all soldiers (Q)">⚔️</button>
+  <button id="bHome" class="glass" title="Go to your Hall (Space)">🏰</button>
+  <button id="bBox" class="glass" title="Drag to select a group">▢</button>
+</div>
+
+<div id="panel" class="glass empty">
+  <div id="info"></div>
+  <button id="bDesel" aria-label="Clear selection">✕</button>
+  <div id="acts"></div>
+</div>
+<div id="toasts"></div>
+
+<div id="title" class="screen show">
+  <div class="card glass">
+    <h1 class="logo">Emberwild</h1>
+    <p class="tag">Grow a village, raise an army, take the wild.</p>
+    <div class="vs"><span class="a">Thornreach Wardens</span>vs<span class="b">Cinder Covenant</span></div>
+    <div class="seg"><button data-diff="easy">Gentle</button><button data-diff="normal">Fair</button><button data-diff="hard">Fierce</button></div>
+    <button id="play" class="big">Play</button>
+    <button id="howBtn" class="ghost">How to play</button>
+    <div id="how"><ul>
+      <li><b>Select:</b> tap a unit or building. Double-tap a unit to grab all of that kind on screen. On a computer, drag a box.</li>
+      <li><b>Command:</b> with units selected, tap the ground to move, a tree, bush or stone to gather, or an enemy to attack. On a computer, right-click.</li>
+      <li><b>Look around:</b> drag to pan, pinch or scroll to zoom, tap the round map to jump.</li>
+      <li><b>Economy:</b> Workers carry goods to your Hall or a Storehouse. Houses raise your population. Farms give steady grain once bushes run out.</li>
+      <li><b>Army:</b> build a Barracks. Spearmen beat Riders, Riders beat Archers, Archers beat Spearmen. Research the Bronze Era at the Hall for Riders and Watchtowers.</li>
+      <li><b>Win</b> by destroying the Cinder Covenant's Hall. Lose if yours falls.</li>
+    </ul></div>
+    <div id="rec"></div>
+    <div id="rot">Tip: turn your phone sideways for the best view.</div>
+    <div class="credit">An original game. Engine ideas inspired by the open-source openage project.</div>
+  </div>
+</div>
+
+<div id="menu" class="screen">
+  <div class="card glass">
+    <h2 style="margin:0 0 12px">Paused</h2>
+    <button id="resume" class="big">Resume</button>
+    <button id="snd" class="ghost">Sound</button>
+    <button id="qual" class="ghost">Graphics</button>
+    <button id="spd" class="ghost">Game speed</button>
+    <button id="restart" class="ghost">Restart match</button>
+    <button id="quit" class="ghost">Quit to title</button>
+    <div class="credit">Install: open this page on your phone and choose Add to Home Screen.</div>
+  </div>
+</div>
+
+<div id="end" class="screen">
+  <div class="card glass">
+    <h2 id="endT">Victory</h2>
+    <div id="endS" style="color:var(--mut)"></div>
+    <div id="endStats"></div>
+    <button id="again" class="big">Play again</button>
+    <button id="toTitle" class="ghost">Title screen</button>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
