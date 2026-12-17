@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moonlet</title>
+<meta name="claude:search" content="Moonlet is a first-year baby guide and tracker for new parents. Log feeds, sleep and nappies with one tap, get a suggested day plan and next nap time for the baby's age, read a week-by-week guide with do and don't cards, follow the Indian (IAP) vaccination schedule, and open a call-the-doctor checklist. Soft plum and coral look made for phones. Like a newborn log, baby sleep schedule app or parenting guide.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4a1f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Moonlet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234a1f5c'/%3E%3Cpath d='M40 14a20 20 0 1 0 12 30A16 16 0 1 1 40 14z' fill='%23ff7a66'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4ee,#1b1020);--card:light-dark(#ffffff,#2a1a31);--ink:light-dark(#2a1432,#f8ecf4);--mute:light-dark(#6f5876,#c3aec9);
+--plum:#4a1f5c;--plum2:light-dark(#efe3f3,#3a2443);--coral:#ff6b57;--coralink:light-dark(#c63a28,#ff8f7f);--mint:light-dark(#dff3ea,#1f3a30);--minti:light-dark(#1d6b4c,#8fe0bd);
+--warn:light-dark(#fff0d6,#40301a);--warni:light-dark(#8a5300,#ffc56b);--red:light-dark(#ffe2de,#4a1c1a);--redi:light-dark(#a3221a,#ff9b90);--line:light-dark(#ecdde6,#46304e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:22px;margin:22px 0 10px}h3{font-size:18px}
+a{color:var(--coralink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 14px;background:var(--plum2);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);width:100%}
+label{display:block;font-weight:700;margin:12px 0 4px}
+.p{background:var(--coral);color:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--plum);color:#fff;padding:14px 0 22px;position:relative;overflow:hidden}
+header .wrap{display:flex;gap:12px;align-items:center}
+header .moon{width:64px;height:64px;flex:none}
+header .who{flex:1}
+header small{opacity:.85;font-weight:600}
+header h1{font-size:34px}
+#worry{background:var(--coral);color:#fff;border-radius:999px;padding:8px 14px;flex:none}
+.stars{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 1px 0 var(--line)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px;border-radius:18px;min-height:86px}
+.tile b{font-family:Fredoka;font-size:19px;font-weight:600}
+.tile span{font-size:14px;color:var(--mute);font-weight:600}
+.t-feed{background:light-dark(#ffe3dc,#4a2320)}.t-sleep{background:light-dark(#e6e0fb,#2c2650)}.t-nap{background:light-dark(#dff3ea,#1f3a30)}
+.on{outline:3px solid var(--coral)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 auto}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.stat div{background:var(--plum2);border-radius:14px;padding:10px 4px}
+.stat b{display:block;font:600 26px Fredoka}
+.stat span{font-size:13px;color:var(--mute);font-weight:700}
+.note{font-size:14px;color:var(--mute)}
+.big{font:600 40px/1 Fredoka;color:var(--coralink)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
+.ok{background:var(--mint);color:var(--minti)}.wa{background:var(--warn);color:var(--warni)}.bad{background:var(--red);color:var(--redi)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;text-decoration:none;color:var(--mute);font-weight:800;font-size:13px;min-height:56px}
+nav a svg{width:24px;height:24px}
+nav a.cur{color:var(--coralink)}
+.tl{list-style:none;padding:0;margin:0;border-left:3px solid var(--line);margin-left:8px}
+.tl li{position:relative;padding:6px 0 10px 18px}
+.tl li::before{content:"";position:absolute;left:-9px;top:12px;width:15px;height:15px;border-radius:50%;background:var(--card);border:3px solid var(--coral)}
+.tl li.nap::before{border-color:#7b68d9;background:#7b68d9}
+.tl li.bed::before{border-color:var(--plum);background:var(--plum)}
+.tl time{font-weight:800;display:inline-block;min-width:4.2em}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:110px;margin-top:8px}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;font-weight:700;color:var(--mute)}
+.bars i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--coral);min-height:3px}
+.bars em{font-style:normal;color:var(--ink)}
+.entry{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.entry:first-child{border-top:0}
+.entry .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;font-weight:800}
+.entry .tx{flex:1}
+.entry button{min-height:40px;padding:6px 10px;font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;border-radius:999px;min-height:40px}
+.chips button.cur{background:var(--plum);color:#fff}
+.dd{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.do,.dont{border-radius:16px;padding:12px 14px;display:flex;gap:10px}
+.do{background:var(--mint)}.dont{background:var(--red)}
+.do b,.dont b{font-family:Fredoka;flex:none;width:3.4em}
+.do b{color:var(--minti)}.dont b{color:var(--redi)}
+.src{font-size:13px;color:var(--mute);font-weight:700}
+ul.g{padding-left:20px;margin:6px 0}ul.g li{margin:4px 0}
+.shot{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.shot:first-child{border-top:0}
+.shot .when{width:4.6em;flex:none;font:600 16px/1.2 Fredoka}
+.shot .what{flex:1}
+.shot .act{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.shot.done .what{opacity:.7}
+.sheet{position:fixed;inset:0;background:rgba(20,6,26,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheet>div{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.red{background:var(--red);border-radius:18px;padding:12px 14px;margin:10px 0}
+.amber{background:var(--warn);border-radius:18px;padding:12px 14px;margin:10px 0}
+.red h3{color:var(--redi)}.amber h3{color:var(--warni)}
+.call{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.call div{flex:1 1 140px;background:var(--card);border-radius:14px;padding:10px;text-align:center}
+.call b{display:block;font:600 30px Fredoka;color:var(--redi)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--plum);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;z-index:30;display:none;max-width:90vw;text-align:center}
+.disc{font-size:13px;color:var(--mute);text-align:center;margin:20px 0 8px}
+.seg{display:flex;gap:6px}.seg button{flex:1}
+.seg button.cur{background:var(--plum);color:#fff}
+.hid{display:none!important}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pu 2s infinite}@keyframes pu{50%{opacity:.6}}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header>
+  <svg class="stars" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><g fill="#fff"><circle cx="40" cy="20" r="1.5"/><circle cx="120" cy="90" r="1"/><circle cx="210" cy="16" r="1.4"/><circle cx="300" cy="70" r="1.2"/><circle cx="360" cy="24" r="1.6"/><circle cx="260" cy="104" r="1"/></g></svg>
+  <div class="wrap">
+    <svg class="moon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#5e2b73"/><path d="M38 12a21 21 0 1 0 14 32A17 17 0 1 1 38 12z" fill="#ff7a66"/><circle cx="46" cy="18" r="2" fill="#ffd9cf"/><circle cx="52" cy="28" r="1.3" fill="#ffd9cf"/></svg>
+    <div class="who"><small id="hsub">Moonlet</small><h1 id="hname">Hello</h1><small id="hage"></small></div>
+    <button id="worry" type="button">Worried?</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-setup" class="hid">
+    <div class="card">
+      <h2 style="margin-top:4px">Set up your baby</h2>
+      <p class="note">Moonlet uses the date of birth to match the guide, day plan and vaccine dates to your baby's age.</p>
+      <form id="setup">
+        <label for="s-name">Baby's name or nickname</label><input id="s-name" maxlength="30" autocomplete="off" placeholder="Optional">
+        <label for="s-dob">Date of birth</label><input id="s-dob" type="date" required>
+        <label for="s-feed">Feeding</label><select id="s-feed"><option value="breast">Breastmilk</option><option value="formula">Formula</option><option value="both">Both</option></select>
+        <label for="s-wake">Usual morning wake-up</label><input id="s-wake" type="time" value="07:00">
+        <p class="note">Born more than 3 weeks early? Ask your doctor about using corrected age for milestones.</p>
+        <button class="p" style="width:100%;margin-top:10px" type="submit">Save</button>
+      </form>
+      <div id="joinbox" class="hid"><p class="note" style="margin-top:16px">Your partner already set up a family space? Join it instead.</p><button type="button" id="joinbtn2" style="width:100%">Join with a family code</button></div>
+    </div>
+  </section>
+
+  <section id="v-today" class="hid">
+    <div class="card" id="napcard"></div>
+    <h2>Log</h2>
+    <div class="grid" id="tiles"></div>
+    <div class="card hid" id="feedform"></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h3>Today so far</h3><span class="note" id="since"></span></div><div class="stat" id="stats" style="margin-top:10px"></div><div id="checks" style="margin-top:10px"></div></div>
+    <div class="card" id="nextshot"></div>
+    <div class="card" id="weekpeek"></div>
+  </section>
+
+  <section id="v-plan" class="hid"></section>
+  <section id="v-log" class="hid"></section>
+  <section id="v-guide" class="hid"></section>
+  <section id="v-shots" class="hid"></section>
+  <p class="disc">Moonlet is a guide, not medical advice. Always follow your own doctor. <span id="mode"></span></p>
+</main>
+
+<nav><div class="wrap">
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>Today</a>
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 15A8 8 0 1 1 9 4a7 7 0 0 0 11 11z"/></svg>Plan</a>
+  <a href="#log" data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Log</a>
+  <a href="#guide" data-v="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16"/></svg>Guide</a>
+  <a href="#shots" data-v="shots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 2 4 4M17 7l-9.5 9.5M14 4l6 6M4 20l3.5-3.5M9 9l6 6"/></svg>Vaccines</a>
+</div></nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div id="sheetbody"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ================= content ================= */
+const SRC={
+ who:['WHO: infant and young child feeding','https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding'],
+ whonb:['WHO: newborn health recommendations','https://iris.who.int/server/api/core/bitstreams/e3ae29ae-a7f2-47f8-b1ce-bed3e3b2a971/content'],
+ sleep:['AAP: safe sleep (2022)','https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/a-parents-guide-to-safe-sleep.aspx'],
+ aapsleep22:['AAP policy: sleep-related infant deaths 2022','https://publications.aap.org/pediatrics/article/150/1/e2022057990/188304/Sleep-Related-Infant-Deaths-Updated-2022'],
+ fever:['AAP: fever, when to call','https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx'],
+ aap:['AAP: HealthyChildren.org baby pages','https://www.healthychildren.org/English/ages-stages/baby/Pages/default.aspx'],
+ iap:['IAP-ACVIP immunization schedule 2023','https://indianpediatrics.net/epub012024/FTA-00592.pdf'],
+ cdc:['CDC: developmental milestones (with AAP)','https://www.cdc.gov/act-early/milestones/index.html'],
+ unicef:['UNICEF: parenting','https://www.unicef.org/parenting'],
+ fda:['US FDA: kohl, kajal and surma can contain lead','https://www.fda.gov/cosmetics/cosmetic-products/kohl-kajal-al-kahal-surma-tiro-tozali-or-kwalli-any-name-beware-lead-poisoning'],
+ aasm:['AASM sleep durations (endorsed by AAP)','https://aasm.org/resources/pdf/pediatricsleepdurationconsensus.pdf'],
+ nhs:['NHS: the glass test for rashes','https://www.nhs.uk/conditions/meningitis/'],
+ apps:['Wake-window ranges used by baby sleep apps and consultants (a convention, not a medical rule)','']
+};
+/* age bands, in days */
+const BANDS=[
+ {to:30,ww:[35,60],bed:1320,naps:5,nap:45,sleep:'14–17 h',feeds:'8–12 feeds',note:'No schedule yet. Newborns sleep and feed around the clock; follow hunger and sleepy cues.'},
+ {to:61,ww:[45,90],bed:1290,naps:5,nap:45,sleep:'14–17 h',feeds:'about 7–9 feeds',note:'Still no fixed schedule. A loose feed, awake, sleep rhythm starts to appear.'},
+ {to:91,ww:[60,90],bed:1260,naps:4,nap:50,sleep:'14–17 h',feeds:'about 6–8 feeds',note:'A rhythm, not a timetable. Watch for yawns, staring away and rubbing eyes.'},
+ {to:122,ww:[75,120],bed:1230,naps:4,nap:55,sleep:'12–16 h',feeds:'about 6–8 feeds',note:'Naps can be short and choppy at this age. That is common.'},
+ {to:183,ww:[105,150],bed:1200,naps:3,nap:70,sleep:'12–16 h',feeds:'about 5–7 milk feeds',note:'Most babies settle into about 3 naps.'},
+ {to:244,ww:[120,180],bed:1170,naps:3,nap:75,sleep:'12–16 h',feeds:'milk feeds plus 2–3 meals',note:'Moving from 3 naps toward 2. Solids start at 6 months.'},
+ {to:305,ww:[150,210],bed:1155,naps:2,nap:80,sleep:'12–16 h',feeds:'milk feeds plus 3–4 meals',note:'Two naps for most babies.'},
+ {to:366,ww:[180,240],bed:1140,naps:2,nap:80,sleep:'12–16 h',feeds:'milk feeds plus 3–4 meals and 1–2 snacks',note:'Two naps, longer awake times.'},
+ {to:99999,ww:[180,300],bed:1170,naps:1,nap:120,sleep:'11–14 h',feeds:'family meals, 3 meals and 2 snacks',note:'Many toddlers move to one nap between 12 and 18 months.'}
+];
+const STAGES=[
+ {from:0,to:6,t:'Week 1: getting started',
+  n:['Losing a little weight in the first days is normal; most babies are back to birth weight by 10–14 days [aap]','Sleep comes in short bits, day and night mixed up, about 14–17 hours in total [aasm]','First poos are dark and sticky, turning yellow by day 4 or 5 [aap]'],
+  d:['Breastfeed within the first hour and then whenever baby asks, usually 8–12 times a day [who]','Lots of skin-to-skin contact keeps baby warm and helps feeding [whonb]','Keep the cord stump clean and dry with nothing on it [whonb]','Wait at least 24 hours for the first bath, then sponge baths until the cord falls off [whonb]','Birth vaccines: BCG, OPV and Hepatitis B, ideally before you leave hospital [iap]'],
+  w:['Yellow skin in the first 24 hours, or yellow palms and soles at any age [whonb]','Not feeding well, temperature 37.5 °C or more, or below 35.5 °C [whonb]']},
+ {from:7,to:13,t:'Week 2: finding your feet',
+  n:['The cord stump usually falls off in 1–3 weeks [aap]','From day 5, expect at least 6 wet nappies a day [aap]','Back to birth weight by about 2 weeks [aap]'],
+  d:['Feed on early cues: rooting, sucking on hands, turning toward the breast. Crying is a late cue [aap]','Back to sleep, on a firm flat surface, in your room, every sleep [sleep]','Accept help and rest when you can. Feeling weepy in the first 2 weeks is common; low mood that lasts longer needs a doctor [aap]'],
+  w:['Cord skin that turns red, smells or oozes pus [aap]','Fewer wet nappies, or not back to birth weight by 2 weeks [aap]']},
+ {from:14,to:20,t:'Week 3: growth spurts',
+  n:['Short spells of very frequent feeding (cluster feeds) are common, often in the evening [aap]','Babies can see faces best at about 20–30 cm, the distance to your face while feeding [aap]'],
+  d:['Start tummy time from the first days: a few minutes, several times a day, awake and watched [aapsleep22]','Talk, sing and make faces; this is how learning starts [unicef]'],
+  w:['Any temperature of 38 °C or more in a baby under 3 months: call the doctor right away [fever]']},
+ {from:21,to:34,t:'Weeks 4–5: more crying',
+  n:['Crying often increases from about 2 weeks and peaks around 6–8 weeks [aap]','Crying can happen even when nothing is wrong [aap]'],
+  d:['Check the basics: hunger, nappy, too hot or cold, wind','Try holding close, gentle rocking, shushing or white noise, or a snug swaddle with hips free [aap]','If you feel overwhelmed, put baby safely on their back in the cot and step away for a few minutes [aap]'],
+  w:['Never shake a baby. Shaking can cause brain damage or death [aap]']},
+ {from:35,to:48,t:'Weeks 6–7: first smiles',
+  n:['Social smiles usually arrive between 6 and 8 weeks [cdc]','First vaccines at 6 weeks; mild fever and fussiness for a day afterwards are common [iap]'],
+  d:['6-week vaccines: DTP, IPV, Hib, Hepatitis B, Rotavirus and PCV [iap]','Build tummy time up toward 15–30 minutes a day in total by about 7 weeks [aapsleep22]','Mother\'s own 6-week check-up matters too'],
+  w:['High fever after vaccines, non-stop crying for 3 hours or more, or a floppy baby: call the doctor [aap]']},
+ {from:49,to:62,t:'Weeks 8–9: two-month milestones',
+  n:['By 2 months most babies: calm when spoken to, look at your face, smile when you talk, make sounds other than crying, hold head up during tummy time [cdc]'],
+  d:['Copy their coos and pause so they can "answer" [unicef]','Keep naps on the back in the cot, not in swings or car seats [sleep]'],
+  w:['Not looking at faces or not responding to loud sounds: mention it at the next check-up [cdc]']},
+ {from:63,to:90,t:'Weeks 10–12: a rhythm appears',
+  n:['Longer awake times and the first predictable patterns','Night stretches may get a little longer'],
+  d:['10 and 14-week vaccines are due [iap]','Start a short bedtime routine: feed, nappy, song, cot [aap]','Put baby down drowsy but awake sometimes, so they learn to settle [aap]'],
+  w:['Fast breathing, chest pulling in or grunting: get help now [whonb]']},
+ {from:91,to:121,t:'Month 4',
+  n:['By 4 months most babies: smile to get your attention, chuckle, hold head steady, bring hands to mouth, push up on elbows on tummy [cdc]','Sleep can get choppier around now. That is common and passes'],
+  d:['Stop swaddling at the first signs of trying to roll [sleep]','Keep to breastmilk or formula only. Solids wait until 6 months [who]'],
+  w:['Not holding head steady by 4 months: tell your doctor [cdc]']},
+ {from:122,to:151,t:'Month 5',
+  n:['Reaching for and grabbing toys','Some babies start teething; drooling and chewing are common [aap]'],
+  d:['Never leave baby alone on a bed, sofa or changing table, even for a second [aap]','Offer safe teething rings; no numbing gels [aap]'],
+  w:['Fever with teething is not normal; check for illness [aap]']},
+ {from:152,to:182,t:'Month 6: first foods',
+  n:['By 6 months most babies: laugh, roll from tummy to back, lean on hands to sit, reach for toys [cdc]'],
+  d:['Start solids at 6 months alongside breastmilk: soft, mashed, iron-rich foods like dal, egg, meat, ragi [who]','Signs of readiness: sits with support, good head control, interest in food [aap]','No added salt or sugar [who]','Vaccines from 6 months: typhoid conjugate (6–9 months) and yearly flu, 2 doses the first time [iap]'],
+  w:['Coughing or gagging that does not clear, or trouble breathing while eating: get help at once']},
+ {from:183,to:212,t:'Month 7',
+  n:['Thicker and lumpier textures as baby manages them [who]','2–3 small meals a day at 6–8 months [who]'],
+  d:['Always sit baby upright and stay with them while eating [aap]','Small sips of water from an open cup with meals [aap]'],
+  w:['No honey before age 1; it can cause infant botulism [aap]']},
+ {from:213,to:243,t:'Month 8: on the move',
+  n:['Many babies start crawling or scooting','Fear of strangers is a normal stage'],
+  d:['Baby-proof: cover sockets, block stairs, move medicines, cleaners and button batteries up high [aap]','Rear-facing car seat for every ride [aap]'],
+  w:['Swallowed button battery or magnet: go to hospital now [aap]']},
+ {from:244,to:273,t:'Month 9',
+  n:['By 9 months most babies: sit without support, look for you, make sounds like "mamamama" and "babababa", are shy with strangers, bang things together [cdc]'],
+  d:['MMR vaccine at 9 months [iap]','3–4 meals a day plus 1–2 snacks from 9 months; soft finger foods [who]'],
+  w:['Not sitting without help or not babbling by 9 months: ask your doctor [cdc]']},
+ {from:274,to:304,t:'Month 10',
+  n:['Pulling to stand and moving along furniture'],
+  d:['Never leave baby alone in or near water, even a bucket [aap]','Read picture books together every day [unicef]'],
+  w:['Loss of skills baby had before: tell your doctor [cdc]']},
+ {from:305,to:334,t:'Month 11',
+  n:['Lots of pointing, waving and copying'],
+  d:['Family foods, mashed or chopped small','Practise drinking from an open cup [aap]'],
+  w:['Whole nuts, whole grapes and popcorn are choking risks [aap]']},
+ {from:335,to:99999,t:'Month 12: first birthday',
+  n:['By 12 months most babies: wave bye-bye, call a parent "mama" or "dada", pull to stand, walk holding furniture, pick up small things with thumb and finger [cdc]'],
+  d:['Cow\'s milk can now be a drink [aap]','Keep breastfeeding as long as you both like, up to 2 years and beyond [who]','Hepatitis A vaccine from 12 months [iap]'],
+  w:['Not pulling to stand or not using any gestures by 12 months: ask your doctor [cdc]']}
+];
+const DD=[
+ ['Sleep','do','Put baby on their back for every sleep, naps too','sleep'],
+ ['Sleep','do','Use a firm, flat cot or bassinet with only a fitted sheet','sleep'],
+ ['Sleep','do','Share a room, not a bed, for at least the first 6 months','sleep'],
+ ['Sleep','dont','No pillows, bumpers, soft toys or loose blankets in the cot','sleep'],
+ ['Sleep','dont','Never fall asleep with baby on a sofa or armchair','sleep'],
+ ['Sleep','dont','Don\'t let baby sleep in a swing, bouncer or inclined seat','aapsleep22'],
+ ['Sleep','dont','Don\'t overdress: one layer more than you are wearing','sleep'],
+ ['Sleep','dont','No weighted sleep sacks, swaddles or blankets','sleep'],
+ ['Feeding','do','Only breastmilk (or formula) for the first 6 months','who'],
+ ['Feeding','dont','No water, ghutti, honey water, sugar water or juice before 6 months','who'],
+ ['Feeding','do','Feed when baby shows hunger cues, not by the clock','who'],
+ ['Feeding','do','Hold the bottle and baby; never prop a bottle','aap'],
+ ['Feeding','do','Ask your doctor about vitamin D drops for breastfed babies','aap'],
+ ['Feeding','dont','No honey before age 1','aap'],
+ ['Feeding','dont','No cow\'s milk as a main drink before 12 months','aap'],
+ ['Feeding','dont','Don\'t warm bottles in a microwave; it makes hot spots','aap'],
+ ['Care','do','Keep the cord stump clean and dry, nothing on it','whonb'],
+ ['Care','do','Wash hands before handling baby; keep sick visitors away','aap'],
+ ['Care','dont','No kajal or surma on baby\'s eyes; some contain lead','fda'],
+ ['Care','dont','No cotton buds inside ears or nose','aap'],
+ ['Care','dont','No medicines without a doctor\'s advice, and never aspirin','aap'],
+ ['Soothing','do','Hold close, rock gently, shush, or use white noise','aap'],
+ ['Soothing','do','Stop swaddling once baby shows signs of rolling','sleep'],
+ ['Soothing','do','If you\'re overwhelmed, put baby down safely and step away','aap'],
+ ['Soothing','dont','Never shake a baby','aap'],
+ ['Safety','do','Rear-facing car seat for every ride; never on a lap','aap'],
+ ['Safety','dont','Never leave baby alone on a bed or changing table','aap'],
+ ['Safety','dont','Never leave baby alone in water, even for seconds','aap'],
+ ['Safety','dont','No smoking or vaping near baby, in the house or car','sleep'],
+ ['Safety','do','Keep coins, button batteries and magnets out of reach','aap'],
+ ['Food 6m+','do','Start solids at 6 months with soft, iron-rich foods','who'],
+ ['Food 6m+','do','Ask your doctor about starting egg and peanut paste early, especially if baby has eczema','aap'],
+ ['Food 6m+','dont','No added salt or sugar','who'],
+ ['Food 6m+','dont','No whole nuts, whole grapes or popcorn','aap'],
+ ['Food 6m+','dont','No juice before age 1','aap']
+];
+const SHOTS=[
+ {id:'b0',d:0,when:'Birth',v:['BCG','OPV-0','Hepatitis B-1 (within 24 h)']},
+ {id:'w6',d:42,when:'6 weeks',v:['DTwP/DTaP-1','IPV-1','Hib-1','Hepatitis B-2','Rotavirus-1','PCV-1']},
+ {id:'w10',d:70,when:'10 weeks',v:['DTwP/DTaP-2','IPV-2','Hib-2','Hepatitis B-3','Rotavirus-2','PCV-2']},
+ {id:'w14',d:98,when:'14 weeks',v:['DTwP/DTaP-3','IPV-3','Hib-3','Hepatitis B-4','Rotavirus-3 (brand dependent)','PCV-3']},
+ {id:'m6',d:183,when:'6 months',v:['Influenza-1','Typhoid conjugate (any time 6–9 months)']},
+ {id:'m7',d:213,when:'7 months',v:['Influenza-2 (4 weeks after the first)']},
+ {id:'m9',d:274,when:'9 months',v:['MMR-1']},
+ {id:'m12',d:365,when:'12 months',v:['Hepatitis A-1']},
+ {id:'m15',d:456,when:'15 months',v:['MMR-2','Varicella-1','PCV booster']},
+ {id:'m16',d:487,when:'16–18 months',v:['DTwP/DTaP booster-1','Hib booster-1','IPV booster-1']},
+ {id:'m18',d:548,when:'18–19 months',v:['Hepatitis A-2 (if inactivated)','Varicella-2']}
+];
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const hm=t=>{const d=new Date(t);let h=d.getHours(),m=d.getMinutes();const ap=h<12?'am':'pm';h=h%12||12;return h+':'+pad(m)+' '+ap};
+const dur=min=>{min=Math.max(0,Math.round(min));const h=Math.floor(min/60),m=min%60;return h?h+'h'+(m?' '+m+'m':''):m+'m'};
+const fmtDate=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const cite=s=>s.replace(/\s*\[(\w+)\]/g,(m,k)=>SRC[k]?` <span class="src">· ${esc(SRC[k][0].split(':')[0])}</span>`:'');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+
+/* ================= state & storage ================= */
+const LS='moonlet.v1';
+let S={profile:null,log:{}};
+let mode='local',db=null,me=null,META=null,LOG=null,space=null,unsub=[];
+function ageDays(){if(!S.profile?.dob)return 0;return Math.round((dayStart(Date.now())-parseYmd(S.profile.dob).getTime())/864e5)}
+function band(d=ageDays()){return BANDS.find(b=>d<b.to)}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+async function saveProfile(){
+  if(mode==='db'){try{await db.doc(META+'/profile').set(S.profile)}catch(e){toast('Could not save: '+(e.message||e))}}
+  else saveLocal();
+}
+async function putEntry(e){
+  S.log[e.id]=e;render();
+  if(mode==='db'){try{await db.doc(LOG+'/'+e.id).set(e)}catch(err){toast('Could not save: '+(err.message||err))}}
+  else saveLocal();
+}
+async function delEntry(id){
+  delete S.log[id];render();
+  if(mode==='db'){try{await db.doc(LOG+'/'+id).delete()}catch(err){toast('Could not delete: '+(err.message||err))}}
+  else saveLocal();
+}
+function cleanEntry(v){
+  if(!v||typeof v!=='object')return null;
+  const e={id:String(v.id||''),type:String(v.type||''),t:+v.t||0};
+  if(!e.id||!['feed','sleep','nappy'].includes(e.type)||!e.t)return null;
+  if(v.end!=null)e.end=+v.end||null;
+  if(v.side)e.side=String(v.side).slice(0,6);
+  if(v.ml!=null)e.ml=Math.max(0,Math.min(500,+v.ml||0));
+  if(v.wet)e.wet=true;if(v.dirty)e.dirty=true;
+  return e;
+}
+function cleanProfile(v){
+  if(!v||!v.dob)return null;
+  const p={name:String(v.name||'').slice(0,30),dob:String(v.dob).slice(0,10),feed:['breast','formula','both'].includes(v.feed)?v.feed:'breast',wake:/^\d\d:\d\d$/.test(v.wake)?v.wake:'07:00',shots:{}};
+  if(v.shots&&typeof v.shots==='object')for(const k in v.shots)if(SHOTS.some(s=>s.id===k))p.shots[k]=String(v.shots[k]).slice(0,10);
+  return p;
+}
+function setPaths(){
+  if(space){META='fams/'+space+'/meta';LOG='fams/'+space+'/log'}
+  else{META='data/users/'+me;LOG='data/users/'+me+'/lists/log'}
+}
+function listen(){
+  unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];
+  const since=Date.now()-40*864e5;
+  let q;try{q=db.collection(LOG).where('t','>=',since)}catch(e){q=db.collection(LOG)}
+  unsub.push(q.onSnapshot(snap=>{
+    const L={};for(const d of snap.docs){const e=cleanEntry(d.data());if(e)L[e.id]=e}
+    S.log=L;render();
+  },err=>toast('Live updates paused: '+(err.message||err))));
+  unsub.push(db.doc(META+'/profile').onSnapshot(snap=>{
+    if(snap.exists){S.profile=cleanProfile(snap.data());route()}
+  },()=>{}));
+}
+async function boot(){
+  try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v){S.profile=cleanProfile(v.profile);for(const k in v.log||{}){const e=cleanEntry(v.log[k]);if(e)S.log[e.id]=e}}}catch(e){}
+  route();
+  if(!window.claude?.use){$('#mode').textContent='Saved in this browser.';return}
+  try{
+    const [d,u]=await timeout(Promise.all([claude.use('db'),claude.use('user')]),10000);
+    if(!d||!u)throw new Error('none');
+    const id=await u.id();if(!id)throw new Error('none');
+    db=d;me=id;
+    const st=await timeout(db.doc('data/users/'+me+'/settings').get(),10000);
+    space=st.exists&&/^[a-z0-9-]{6,40}$/.test(st.data().space||'')?st.data().space:null;
+    setPaths();
+    const [pf,lg]=await timeout(Promise.all([db.doc(META+'/profile').get(),db.collection(LOG).get()]),10000);
+    mode='db';
+    const local=S;
+    S={profile:pf.exists?cleanProfile(pf.data()):null,log:{}};
+    for(const x of lg.docs){const e=cleanEntry(x.data());if(e)S.log[e.id]=e}
+    // first time on the account: carry over what was saved in this browser
+    if(!S.profile&&local.profile&&!lg.docs.length&&!pf.metadata?.fromCache){S=local;await saveProfile();for(const e of Object.values(S.log))await db.doc(LOG+'/'+e.id).set(e)}
+    listen();
+    $('#mode').textContent=space?'Shared family space.':'Saved privately to your account.';
+    route();
+  }catch(e){mode='local';$('#mode').textContent='Saved in this browser only.';}
+}
+
+/* ================= computations ================= */
+const entries=()=>Object.values(S.log).sort((a,b)=>b.t-a.t);
+const open=type=>entries().find(e=>e.type===type&&!e.end&&(type!=='feed'||e.side==='L'||e.side==='R'));
+function overlap(a,b,s,e){return Math.max(0,Math.min(b,e)-Math.max(a,s))}
+function dayTotals(ds){
+  const de=ds+864e5,now=Date.now();let feeds=0,ml=0,sleep=0,wet=0,dirty=0;
+  for(const e of Object.values(S.log)){
+    if(e.type==='feed'&&e.t>=ds&&e.t<de){feeds++;ml+=e.ml||0}
+    if(e.type==='nappy'&&e.t>=ds&&e.t<de){if(e.wet)wet++;if(e.dirty)dirty++}
+    if(e.type==='sleep')sleep+=overlap(e.t,e.end||now,ds,de);
+  }
+  return{feeds,ml,sleep:sleep/6e4,wet,dirty};
+}
+function napSamples(){
+  // awake gaps between consecutive sleeps in the last 7 days, daytime only
+  const sl=entries().filter(e=>e.type==='sleep'&&e.end&&e.t>Date.now()-7*864e5).sort((a,b)=>a.t-b.t);
+  const out=[];
+  for(let i=1;i<sl.length;i++){const g=(sl[i].t-sl[i-1].end)/6e4,h=new Date(sl[i].t).getHours();if(g>=15&&g<=360&&h>=6&&h<21)out.push(g)}
+  return out;
+}
+function wakeWindow(){
+  const b=band(),s=napSamples();
+  const mid=(b.ww[0]+b.ww[1])/2;
+  if(s.length>=5){const avg=s.reduce((a,x)=>a+x,0)/s.length;return{min:Math.round(Math.min(b.ww[1],Math.max(b.ww[0],avg))),tuned:true,n:s.length}}
+  return{min:Math.round(mid),tuned:false,n:s.length};
+}
+function nextNap(){
+  const sl=open('sleep');if(sl)return{asleep:true,since:sl.t};
+  const last=entries().find(e=>e.type==='sleep'&&e.end);
+  if(!last||Date.now()-last.end>10*36e5)return null;
+  const w=wakeWindow();return{awakeSince:last.end,at:last.end+w.min*6e4,w};
+}
+function dayPlan(wake){
+  const b=band(),w=wakeWindow(),d=ageDays();
+  const [h,m]=wake.split(':').map(Number);let t=h*60+m;const out=[],naps=[];
+  const B=Math.max(t+8*60,b.bed);
+  out.push({t,c:'wake',x:'Wake up and '+(d<183?'feed':'milk feed')});
+  let i=0;
+  while(i<(d<61?10:b.naps+1)){
+    const ww=i===0?Math.max(b.ww[0],w.min-10):w.min;
+    const room=B-t-ww-b.ww[0];if(room<25)break;
+    const len=Math.min(b.nap,room);
+    const ns=t+ww;
+    out.push({t:ns-15,c:'wind',x:'Wind down: dim light, nappy, cuddle'});
+    out.push({t:ns,c:'nap',x:(len<b.nap?'Short nap ':'Nap ')+(i+1)+' (about '+dur(len)+')'});
+    naps.push([ns,ns+len]);t=ns+len;i++;
+    out.push({t,c:'wake',x:d<183?'Wake and feed':'Wake, milk feed'});
+  }
+  const bed=t+b.ww[0]>B?t+b.ww[0]:Math.min(B,t+b.ww[1]);
+  if(d>=183){
+    const meals=[['Breakfast',out[0].t+60],['Lunch',12*60+30]];if(d>=213)meals.push(['Dinner',bed-100]);
+    for(let [n,mt] of meals){for(const [a,z] of naps)if(mt>=a-15&&mt<z)mt=z+15;out.push({t:mt,c:'meal',x:n+' (solids)'})}
+  }
+  out.push({t:bed-30,c:'wind',x:'Bedtime routine: bath or wipe-down, feed, book or song'});
+  out.push({t:bed,c:'bed',x:'Bedtime'+(d<61?' (newborns often go down late; that is fine)':'')});
+  out.sort((x,y)=>x.t-y.t);
+  return{out,bed,w,b};
+}
+const mm=x=>{x=((Math.round(x)%1440)+1440)%1440;const h=Math.floor(x/60),m=x%60;return (h%12||12)+':'+pad(m)+' '+(h<12?'am':'pm')};
+
+/* ================= views ================= */
+let view='today',guideIdx=null,ddCat='Sleep',feedOpen=false;
+function route(){
+  const h=location.hash.slice(1);
+  view=['today','plan','log','guide','shots'].includes(h)?h:'today';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('cur',a.dataset.v===view));
+  render();
+}
+function header(){
+  const p=S.profile;
+  if(!p){$('#hname').textContent='Welcome';$('#hsub').textContent='Moonlet';$('#hage').textContent='Your first-year baby guide';return}
+  const d=ageDays();
+  $('#hname').textContent=p.name||'Your baby';
+  $('#hsub').textContent='Moonlet';
+  let a;if(d<0)a='Due on '+fmtDate(parseYmd(p.dob));else if(d<14)a=d+(d===1?' day':' days')+' old';else if(d<98){const r=d%7;a=Math.floor(d/7)+' weeks '+(r?r+(r===1?' day ':' days '):'')+'old'}else{const mo=Math.floor(d/30.44);{const wk=Math.floor((d-mo*30.44)/7);a=mo+(mo===1?' month':' months')+(wk?' '+wk+(wk===1?' week':' weeks'):'')+' old'}}
+  $('#hage').textContent=a;
+}
+function render(){
+  header();
+  for(const v of ['setup','today','plan','log','guide','shots'])$('#v-'+v).classList.add('hid');
+  if(!S.profile){$('#v-setup').classList.remove('hid');$('#joinbox').classList.toggle('hid',mode!=='db');return}
+  $('#v-'+view).classList.remove('hid');
+  ({today:rToday,plan:rPlan,log:rLog,guide:rGuide,shots:rShots})[view]();
+}
+function rToday(){
+  const sl=open('sleep'),fd=open('feed'),nn=nextNap(),b=band();
+  let nap;
+  if(sl)nap=`<div class="row"><div><span class="note">Asleep since ${hm(sl.t)}</span><div class="big pulse">${dur((Date.now()-sl.t)/6e4)}</div></div><button class="p" data-act="wake" style="flex:0 0 auto">Woke up</button></div>`;
+  else if(nn)nap=`<span class="note">Next nap around</span><div class="big">${hm(nn.at)}</div><p class="note" style="margin:6px 0 0">Awake ${dur((Date.now()-nn.awakeSince)/6e4)}. ${nn.w.tuned?'Tuned to the last 7 days of naps ('+nn.w.n+' logged), within the range for this age.':'Based on age: awake times of '+dur(b.ww[0])+' to '+dur(b.ww[1])+'. Log a few naps and it tunes itself.'} Watch for yawns and eye rubbing too.</p>`;
+  else nap=`<span class="note">Next nap</span><h3 style="margin-top:4px">Tap Sleep when baby falls asleep</h3><p class="note" style="margin:6px 0 0">After the first logged nap, Moonlet suggests when the next one is due. At this age most babies are awake ${dur(b.ww[0])} to ${dur(b.ww[1])} at a time.</p>`;
+  $('#napcard').innerHTML=nap;
+  $('#tiles').innerHTML=`
+   <button class="tile t-feed ${fd?'on':''}" data-act="feed"><b>${fd?'Feeding '+(fd.side==='L'?'left':'right'):'Feed'}</b><span>${fd?dur((Date.now()-fd.t)/6e4)+' · tap to stop':'Breast or bottle'}</span></button>
+   <button class="tile t-sleep ${sl?'on':''}" data-act="${sl?'wake':'sleep'}"><b>${sl?'Woke up':'Sleep'}</b><span>${sl?'Asleep '+dur((Date.now()-sl.t)/6e4):'Start sleep timer'}</span></button>
+   <button class="tile t-nap" data-act="wet"><b>Wet nappy</b><span>One tap</span></button>
+   <button class="tile t-nap" data-act="dirty"><b>Dirty nappy</b><span>One tap</span></button>`;
+  const ff=$('#feedform');
+  if(feedOpen&&!fd){ff.classList.remove('hid');ff.innerHTML=`<h3>Log a feed</h3>
+   <div class="seg" style="margin-top:10px"><button data-act="fL">Left breast</button><button data-act="fR">Right breast</button></div>
+   <p class="note" style="margin:8px 0">Starts a timer; tap the Feed tile again to stop.</p>
+   <div class="row"><input id="f-ml" type="number" inputmode="numeric" min="5" max="400" step="5" placeholder="Bottle ml" aria-label="Bottle amount in ml"><button class="p" data-act="fB" style="flex:0 0 auto">Log bottle</button></div>
+   <div class="row" style="margin-top:8px"><button data-act="fX">Breastfed, no timer</button><button data-act="fC" style="flex:0 0 auto">Close</button></div>`}
+  else ff.classList.add('hid');
+  const ds=dayStart(Date.now()),T=dayTotals(ds);
+  $('#stats').innerHTML=`<div><b>${T.feeds}</b><span>feeds${T.ml?' · '+T.ml+' ml':''}</span></div><div><b>${(T.sleep/60).toFixed(1)}</b><span>hours sleep</span></div><div><b>${T.wet}</b><span>wet</span></div><div><b>${T.dirty}</b><span>dirty</span></div>`;
+  $('#since').textContent='since midnight';
+  const d=ageDays(),ch=[];
+  if(d<31)ch.push(`<span class="pill ${T.feeds>=8?'ok':'wa'}">Aim 8–12 feeds a day</span>`);
+  if(d>=5&&d<183)ch.push(`<span class="pill ${T.wet>=6?'ok':'wa'}">6+ wet nappies a day</span>`);
+  ch.push(`<span class="pill ok">Sleep ${b.sleep} in 24 h</span>`);
+  $('#checks').innerHTML=`<div class="row" style="gap:6px">${ch.join('')}</div><p class="note" style="margin:8px 0 0">Feeds at this age: ${esc(b.feeds)} a day. Normal ranges from AAP and AASM. Counts fill up through the day.</p>`;
+  const ns=SHOTS.find(s=>!S.profile.shots[s.id]);
+  if(ns){const due=addD(parseYmd(S.profile.dob),ns.d),late=due<addD(new Date(),-1);
+    $('#nextshot').innerHTML=`<div class="row"><div><span class="note">Next vaccines</span><h3>${esc(ns.when)} · ${fmtDate(due)}</h3><p class="note" style="margin:4px 0 0">${esc(ns.v.join(', '))}</p></div><span class="pill ${late?'bad':'ok'}" style="flex:0 0 auto">${late?'Overdue':'Upcoming'}</span></div><a href="#shots">Open vaccines</a>`}
+  else $('#nextshot').innerHTML='<h3>All vaccines in the list are ticked</h3>';
+  const st=STAGES.find(s=>d>=s.from&&d<=s.to)||STAGES[0];
+  $('#weekpeek').innerHTML=`<span class="note">This week</span><h3>${esc(st.t)}</h3><ul class="g">${st.d.slice(0,2).map(x=>'<li>'+cite(esc(x))+'</li>').join('')}</ul><a href="#guide">Read the full guide</a>`;
+}
+function rPlan(){
+  const p=S.profile,{out,bed,w,b}=dayPlan(p.wake),d=ageDays();
+  $('#v-plan').innerHTML=`
+  <h2>Day plan</h2>
+  <div class="card">
+   <div class="row"><div><label for="p-wake" style="margin-top:0">Morning wake-up</label><input id="p-wake" type="time" value="${esc(p.wake)}"></div><div><span class="note">Awake time used</span><div class="big" style="font-size:30px">${dur(w.min)}</div></div></div>
+   <p class="note">${esc(b.note)} ${w.tuned?'Awake time is tuned to '+w.n+' gaps you logged in the last 7 days, kept within the range for this age ('+dur(b.ww[0])+'–'+dur(b.ww[1])+').':'Uses the middle of the usual range for this age ('+dur(b.ww[0])+'–'+dur(b.ww[1])+'). Log naps for a week and it adjusts to your baby.'}</p>
+  </div>
+  <div class="card"><ul class="tl">${out.map(o=>`<li class="${o.c}"><time>${mm(o.t)}</time> ${esc(o.x)}</li>`).join('')}</ul>
+  ${d<183?'<p class="note">Feed whenever baby shows hunger cues as well; young babies often feed between these times and once or more at night.</p>':'<p class="note">Night feeds still happen for many babies this age; that is normal.</p>'}</div>
+  <div class="card"><h3>How this plan is made</h3><ul class="g"><li>Each block is feed, awake time, then sleep, repeated through the day.</li><li>Awake times and nap counts are the rough ranges baby sleep apps and consultants use. They are a convention, not a medical rule, so follow your baby's sleepy cues first.</li><li>Total sleep for this age: ${esc(b.sleep)} in 24 hours ${cite('[aasm]')}.</li><li>Every sleep: on the back, in a clear cot, in your room ${cite('[sleep]')}.</li></ul></div>`;
+}
+function rLog(){
+  const today=dayStart(Date.now()),days=[];
+  for(let i=6;i>=0;i--){const ds=today-i*864e5;days.push({ds,...dayTotals(ds)})}
+  const bar=(k,f,lab)=>{const mx=Math.max(1,...days.map(x=>x[k]));return `<div class="card"><h3>${lab}</h3><div class="bars">${days.map(x=>`<div><em>${f(x[k])}</em><i style="height:${Math.round(x[k]/mx*80)}%"></i>${new Date(x.ds).toLocaleDateString(undefined,{weekday:'narrow'})}</div>`).join('')}</div></div>`};
+  const list=entries().filter(e=>e.t>today-3*864e5);
+  const icon={feed:['F','var(--coral)'],sleep:['S','#7b68d9'],nappy:['N','#2e9a6d']};
+  const desc=e=>e.type==='feed'?(e.side==='bottle'?'Bottle '+(e.ml||'?')+' ml':e.side==='B'?'Breastfeed':'Breast '+(e.side==='L'?'left':'right'))+(e.end?' · '+dur((e.end-e.t)/6e4):e.side==='L'||e.side==='R'?' · going':''):e.type==='sleep'?'Sleep '+(e.end?dur((e.end-e.t)/6e4)+' until '+hm(e.end):'· asleep now'):'Nappy: '+[e.wet&&'wet',e.dirty&&'dirty'].filter(Boolean).join(' and ');
+  let lastDay=null,rows='';
+  for(const e of list){const dd=dayStart(e.t);if(dd!==lastDay){rows+=`<h3 style="margin:14px 0 4px">${new Date(dd).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}</h3>`;lastDay=dd}
+    rows+=`<div class="entry"><div class="ic" style="background:${icon[e.type][1]};color:#fff">${icon[e.type][0]}</div><div class="tx"><b>${hm(e.t)}</b> ${esc(desc(e))}</div><button data-edit="${esc(e.id)}">Edit</button></div>`}
+  $('#v-log').innerHTML=`<h2>Last 7 days</h2>${bar('feeds',x=>x,'Feeds')}${bar('sleep',x=>(x/60).toFixed(1),'Hours of sleep')}${bar('wet',x=>x,'Wet nappies')}
+  <div class="card"><div class="row"><h3>Recent entries</h3><button data-act="add" style="flex:0 0 auto">Add past entry</button></div>${rows||'<p class="note">Nothing logged yet. Use the tiles on Today.</p>'}</div>`;
+}
+function rGuide(){
+  const d=ageDays();const cur=Math.max(0,STAGES.findIndex(s=>d>=s.from&&d<=s.to));
+  if(guideIdx==null)guideIdx=cur;const st=STAGES[guideIdx];
+  const L=a=>'<ul class="g">'+a.map(x=>'<li>'+cite(esc(x))+'</li>').join('')+'</ul>';
+  const cats=[...new Set(DD.map(x=>x[0]))];
+  $('#v-guide').innerHTML=`<h2>Week by week</h2>
+  <div class="card"><div class="row" style="flex-wrap:nowrap"><button data-g="-1" style="flex:0 0 auto" aria-label="Previous stage">‹</button><div style="text-align:center"><span class="note">${guideIdx===cur?'Now':'Stage '+(guideIdx+1)+' of '+STAGES.length}</span><h3>${esc(st.t)}</h3></div><button data-g="1" style="flex:0 0 auto" aria-label="Next stage">›</button></div>
+   <h3 style="margin-top:14px">What's normal</h3>${L(st.n)}<h3 style="margin-top:12px">What to do</h3>${L(st.d)}
+   <div class="red" style="margin-top:12px"><h3>Watch for</h3>${L(st.w)}</div>${guideIdx!==cur?'<button data-g="0">Back to now</button>':''}</div>
+  <h2>Do and don't</h2>
+  <div class="chips" role="tablist">${cats.map(c=>`<button data-cat="${esc(c)}" class="${c===ddCat?'cur':''}">${esc(c)}</button>`).join('')}</div>
+  <div class="dd" style="margin-top:10px">${DD.filter(x=>x[0]===ddCat).map(x=>`<div class="${x[1]}"><b>${x[1]==='do'?'Do':'Don\'t'}</b><div>${esc(x[2])}<div class="src">${esc(SRC[x[3]][0])}</div></div></div>`).join('')}</div>
+  <h2>Sources</h2><div class="card"><ul class="g">${Object.values(SRC).map(s=>s[1]?`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`:`<li>${esc(s[0])}</li>`).join('')}</ul><p class="note">Moonlet summarises these in its own words. It is a guide, not medical advice.</p></div>`;
+}
+function rShots(){
+  const dob=parseYmd(S.profile.dob),now=new Date();
+  const cal=(s,due)=>{const a=ymd(due).replace(/-/g,''),b=ymd(addD(due,1)).replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Baby vaccines: '+s.when)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(s.v.join(', ')+' (IAP schedule). Confirm with your paediatrician.')};
+  $('#v-shots').innerHTML=`<h2>Vaccines</h2>
+  <div class="card"><p class="note" style="margin-top:0">Dates follow the Indian Academy of Pediatrics 2023 schedule, counted from birth. Your paediatrician may use different brands or combinations. Government centres give the national (UIP) vaccines free, on a slightly different list.</p>
+  ${SHOTS.map(s=>{const due=addD(dob,s.d),done=S.profile.shots[s.id],late=!done&&due<addD(now,-7),soon=!done&&!late&&due<addD(now,14);
+   return `<div class="shot ${done?'done':''}"><div class="when">${esc(s.when)}<div class="note">${fmtDate(due)}</div></div><div class="what">${esc(s.v.join(', '))}<div style="margin-top:4px">${done?`<span class="pill ok">Given ${esc(fmtDate(parseYmd(done)))}</span>`:late?'<span class="pill bad">Overdue</span>':soon?'<span class="pill wa">Due soon</span>':''}</div></div>
+   <div class="act">${done?`<button data-unshot="${s.id}">Undo</button>`:`<button class="p" data-shot="${s.id}">Given</button><a href="${cal(s,due)}" target="_blank" rel="noopener" class="note">Remind me</a>`}</div></div>`}).join('')}
+  <p class="src">${esc(SRC.iap[0])} · <a href="${SRC.iap[1]}" target="_blank" rel="noopener">read it</a></p></div>
+  <div class="card"><h3>After vaccines</h3><ul class="g"><li>Mild fever, fussiness and a sore spot for a day or two are common ${cite('[aap]')}.</li><li>Under 3 months with 38 °C or more: call your doctor right away ${cite('[fever]')}.</li><li>"Remind me" opens Google Calendar so you get a reminder on your phone.</li></ul></div>
+  ${familyCard()}`;
+}
+function familyCard(){
+  if(mode!=='db')return '<div class="card"><h3>Share with your partner</h3><p class="note">Open Moonlet from its Claude link while signed in to sync between phones and share a family space.</p></div>';
+  return `<div class="card"><h3>Family space</h3>${space?`<p>You're logging in a shared family space. Code: <b id="fcode">${esc(space)}</b></p><div class="row"><button data-act="copycode">Copy code</button><button data-act="leave">Leave family space</button></div><p class="note">Anyone who has this app and the code can see and add to this baby's log.</p>`:`<p class="note">Right now your log is private to you. To log together with a partner or grandparent, create a family space and send them the code. They need to be invited to this app as an Editor.</p><div class="row"><button class="p" data-act="mkfam">Create family space</button><button data-act="join">Join with a code</button></div>`}</div>`;
+}
+
+/* ================= sheets ================= */
+function sheet(html){$('#sheetbody').innerHTML=html;$('#sheet').classList.add('open');$('#sheetbody').querySelector('button,input')?.focus()}
+function closeSheet(){$('#sheet').classList.remove('open')}
+function worry(){
+  const L=a=>'<ul class="g">'+a.map(x=>'<li>'+cite(esc(x))+'</li>').join('')+'</ul>';
+  sheet(`<div class="row"><h2 style="margin:0">Is my baby OK?</h2><button data-act="close" style="flex:0 0 auto">Close</button></div>
+  <div class="red"><h3>Go to hospital or call now</h3>${L([
+   'Struggling to breathe: very fast breathing (60 or more a minute when calm), chest pulling in, grunting, or pauses [whonb]',
+   'Blue, grey or very pale lips, tongue or skin',
+   'A fit, or stiff jerking movements [whonb]',
+   'Floppy, very hard to wake, or not moving [whonb]',
+   'Not feeding at all, or feeding very poorly [whonb]',
+   'Under 3 months with a temperature of 38 °C or more [fever]',
+   'Feels cold, below 35.5 °C [whonb]',
+   'Yellow skin in the first 24 hours, or yellow palms and soles at any age [whonb]',
+   'Green vomit, or blood in vomit or poo',
+   'A rash that does not fade when you press a glass on it [nhs]',
+   'Swallowed a button battery, magnet or medicine [aap]'])}
+   <div class="call"><div><b>112</b>Emergency</div><div><b>108</b>Ambulance</div></div></div>
+  <div class="amber"><h3>Call your doctor today</h3>${L([
+   '3 to 6 months old with any fever [fever]',
+   'Fever above 40 °C, or fever lasting more than 3 days, at any age [fever]',
+   'Fewer wet nappies than usual, dry mouth, or a sunken soft spot [aap]',
+   'Cord stump red, smelly or oozing [aap]',
+   'Yellow skin that is spreading or getting deeper [aap]',
+   'Vomiting forcefully after most feeds, or diarrhoea [aap]',
+   'Not back to birth weight by 2 weeks, or not gaining weight [aap]',
+   'Looks or acts very sick, or you feel something is wrong. You know your baby best. [fever]'])}</div>
+  <div class="card"><h3>For you</h3><p>Low mood that lasts more than 2 weeks, or thoughts of harming yourself or your baby: talk to a doctor now. Tele-MANAS, India's free mental health line: <b>14416</b>.</p></div>
+  <p class="disc">Moonlet is a guide, not medical advice. When in doubt, call.</p>`);
+}
+function editSheet(e){
+  const isNew=!e;e=e||{id:uid(),type:'feed',t:Date.now(),side:'bottle',ml:90};
+  const tv=t=>{const d=new Date(t);return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+  sheet(`<div class="row"><h2 style="margin:0">${isNew?'Add entry':'Edit entry'}</h2><button data-act="close" style="flex:0 0 auto">Close</button></div>
+  <form id="ed" data-id="${esc(e.id)}">
+   <label for="e-type">Type</label><select id="e-type">${['feed','sleep','nappy'].map(x=>`<option value="${x}" ${x===e.type?'selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select>
+   <label for="e-t">Start</label><input id="e-t" type="datetime-local" value="${tv(e.t)}">
+   <div id="e-endw"><label for="e-end">End</label><input id="e-end" type="datetime-local" value="${e.end?tv(e.end):''}"></div>
+   <div id="e-feedw"><label for="e-side">Feed</label><select id="e-side">${[['L','Left breast'],['R','Right breast'],['B','Breast'],['bottle','Bottle']].map(([v,l])=>`<option value="${v}" ${v===e.side?'selected':''}>${l}</option>`).join('')}</select><label for="e-ml">Bottle ml</label><input id="e-ml" type="number" inputmode="numeric" min="0" max="500" value="${e.ml||''}"></div>
+   <div id="e-napw"><label><input type="checkbox" id="e-wet" ${e.wet?'checked':''} style="width:auto;min-height:0"> Wet</label><label><input type="checkbox" id="e-dirty" ${e.dirty?'checked':''} style="width:auto;min-height:0"> Dirty</label></div>
+   <div class="row" style="margin-top:14px">${isNew?'':'<button type="button" data-del="'+esc(e.id)+'">Delete</button>'}<button class="p" type="submit">Save</button></div>
+  </form>`);
+  const sync=()=>{const t=$('#e-type').value;$('#e-endw').classList.toggle('hid',t==='nappy');$('#e-feedw').classList.toggle('hid',t!=='feed');$('#e-napw').classList.toggle('hid',t!=='nappy')};
+  $('#e-type').onchange=sync;sync();
+}
+
+/* ================= actions ================= */
+const famCode=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(12));let s='';r.forEach((x,i)=>{s+=a[x%a.length];if(i===3||i===7)s+='-'});return s};
+async function setSpace(code,copy){
+  const old={profile:S.profile,log:{...S.log}};
+  space=code;setPaths();
+  if(copy){await db.doc(META+'/profile').set(old.profile);for(const e of Object.values(old.log))await db.doc(LOG+'/'+e.id).set(e)}
+  await db.doc('data/users/'+me+'/settings').set({space:code||''});
+  S={profile:null,log:{}};
+  try{const pf=await timeout(db.doc(META+'/profile').get(),10000);S.profile=pf.exists?cleanProfile(pf.data()):(code?null:old.profile)}catch(e){}
+  listen();$('#mode').textContent=space?'Shared family space.':'Saved privately to your account.';route();
+}
+function joinSheet(){
+  sheet(`<div class="row"><h2 style="margin:0">Join a family space</h2><button data-act="close" style="flex:0 0 auto">Close</button></div>
+  <form id="jf"><label for="j-code">Family code</label><input id="j-code" autocomplete="off" autocapitalize="none" placeholder="abcd-efgh-jkmn"><p class="note">Your own private log stays in your account; you can come back to it by leaving the family space.</p><button class="p" type="submit" style="width:100%">Join</button></form>`);
+}
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button,[data-act]');if(!b)return;
+  const a=b.dataset.act,now=Date.now();
+  if(b.id==='worry')return worry();
+  if(b.id==='joinbtn2')return joinSheet();
+  if(a==='close')return closeSheet();
+  if(a==='feed'){const fd=open('feed');if(fd){await putEntry({...fd,end:now});toast('Feed logged: '+dur((now-fd.t)/6e4))}else{feedOpen=!feedOpen;render()}return}
+  if(a==='fL'||a==='fR'){feedOpen=false;await putEntry({id:uid(),type:'feed',t:now,side:a==='fL'?'L':'R'});return}
+  if(a==='fX'){feedOpen=false;await putEntry({id:uid(),type:'feed',t:now,side:'B'});toast('Breastfeed logged');return}
+  if(a==='fB'){const ml=+$('#f-ml').value;if(!(ml>0)){toast('Type the bottle amount in ml');return}feedOpen=false;await putEntry({id:uid(),type:'feed',t:now,side:'bottle',ml});toast('Bottle logged: '+ml+' ml');return}
+  if(a==='fC'){feedOpen=false;render();return}
+  if(a==='sleep'){await putEntry({id:uid(),type:'sleep',t:now});toast('Sleep timer started');return}
+  if(a==='wake'){const sl=open('sleep');if(sl){await putEntry({...sl,end:now});toast('Slept '+dur((now-sl.t)/6e4))}return}
+  if(a==='wet'||a==='dirty'){await putEntry({id:uid(),type:'nappy',t:now,[a]:true});toast((a==='wet'?'Wet':'Dirty')+' nappy logged');return}
+  if(a==='add')return editSheet(null);
+  if(b.dataset.edit)return editSheet(S.log[b.dataset.edit]);
+  if(b.dataset.del){await delEntry(b.dataset.del);closeSheet();toast('Deleted');return}
+  if(b.dataset.g!=null){const g=+b.dataset.g;guideIdx=g===0?null:Math.max(0,Math.min(STAGES.length-1,guideIdx+g));render();return}
+  if(b.dataset.cat){ddCat=b.dataset.cat;render();return}
+  if(b.dataset.shot){S.profile.shots[b.dataset.shot]=ymd(new Date());await saveProfile();render();toast('Marked as given today');return}
+  if(b.dataset.unshot){delete S.profile.shots[b.dataset.unshot];await saveProfile();render();return}
+  if(a==='mkfam'){try{await setSpace(famCode(),true);toast('Family space created. Copy the code for your partner.')}catch(e){toast('Could not create: '+(e.message||e))}return}
+  if(a==='join')return joinSheet();
+  if(a==='leave'){try{await setSpace(null,false);toast('Back to your private log')}catch(e){toast('Could not leave: '+(e.message||e))}return}
+  if(a==='copycode'){try{await navigator.clipboard.writeText(space);toast('Code copied')}catch(e){toast('Copy failed; the code is '+space)}return}
+});
+document.addEventListener('submit',async ev=>{
+  ev.preventDefault();const f=ev.target;
+  if(f.id==='setup'){
+    const dob=$('#s-dob').value;if(!dob){toast('Add the date of birth');return}
+    S.profile={name:$('#s-name').value.trim().slice(0,30),dob,feed:$('#s-feed').value,wake:$('#s-wake').value||'07:00',shots:{}};
+    await saveProfile();location.hash='#today';route();return}
+  if(f.id==='ed'){
+    const type=$('#e-type').value,t=new Date($('#e-t').value).getTime();if(!t){toast('Pick a start time');return}
+    const e={id:f.dataset.id,type,t};
+    if(type!=='nappy'){const en=$('#e-end').value?new Date($('#e-end').value).getTime():null;if(en&&en<t){toast('End is before start');return}if(en)e.end=en}
+    if(type==='feed'){e.side=$('#e-side').value;if(e.side==='bottle')e.ml=+$('#e-ml').value||0;if(!e.end&&e.side!=='L'&&e.side!=='R')e.end=null}
+    if(type==='nappy'){e.wet=$('#e-wet').checked;e.dirty=$('#e-dirty').checked;if(!e.wet&&!e.dirty){toast('Tick wet or dirty');return}}
+    if(type==='sleep'&&!e.end&&open('sleep')&&open('sleep').id!==e.id){toast('Another sleep is already running');return}
+    await putEntry(cleanEntry(e));closeSheet();toast('Saved');return}
+  if(f.id==='jf'){
+    const c=$('#j-code').value.trim().toLowerCase();if(!/^[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/.test(c)){toast('That code doesn\'t look right');return}
+    if(mode!=='db'){toast('Sign in to Claude to join a family space');return}
+    try{const pf=await timeout(db.doc('fams/'+c+'/meta/profile').get(),10000);if(!pf.exists){toast('No family space with that code');return}await setSpace(c,false);closeSheet();toast('Joined the family space')}catch(e){toast('Could not join: '+(e.message||e))}
+  }
+});
+document.addEventListener('change',ev=>{if(ev.target.id==='p-wake'&&/^\d\d:\d\d$/.test(ev.target.value)){S.profile.wake=ev.target.value;saveProfile();rPlan()}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+addEventListener('hashchange',route);
+setInterval(()=>{if(view==='today'&&S.profile&&!$('#sheet').classList.contains('open')&&!feedOpen)render()},30000);
+boot();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

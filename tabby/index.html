@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabby – split bills with friends</title>
+<meta name="claude:search" content="Tabby is a shared bill-splitting app for trips, flatmates and dinners. Friends add expenses, choose who shared them, and the app shows balances and the fewest payments needed to settle up. Clean white and teal ledger look. Similar to an expense splitter or group IOU tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eeef);--mute:light-dark(#5b636b,#93a2a6);--teal:light-dark(#0b5d63,#4fb7bd);--line:light-dark(#e2e5e8,#24343a);--card:light-dark(#f5f8f8,#132024);--neg:light-dark(#a33a2b,#f08a77)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button.pri{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="theme-color" content="#0f8f86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+header{background:var(--teal);color:#fff;padding:20px 16px 0}
+.wrap{max-width:1000px;margin:0 auto}
+header h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:4px 0 14px;opacity:.85}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+#tabs button{flex:none;background:transparent;color:#fff;border:0;border-radius:10px 10px 0 0;opacity:.8}
+#tabs button.on{background:var(--bg);color:var(--ink);opacity:1;font-weight:600}
+#note{font-size:13px;color:var(--mute);padding:8px 16px;max-width:1000px;margin:0 auto}
+</style>
+<header><div class="wrap">
+<h1>Tabby</h1>
+<p>Add what you spent. Tabby works out who pays whom.</p>
+<nav id="tabs"></nav>
+</div></header>
+<div id="note">Connecting…</div>
+
+<style>
+main{max-width:1000px;margin:0 auto;padding:8px 16px 48px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+section h2{font-size:26px;margin:8px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 140px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:40px;background:var(--bg);cursor:pointer;font-size:15px}
+.chip input{width:18px;min-height:18px;accent-color:var(--teal)}
+.chip.amt{padding-right:4px}.chip.amt input[type=number]{width:90px;min-height:34px}
+.bal{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--neg);font-weight:600}
+.pay{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pay b{font-weight:600}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.exp small{color:var(--mute);font-size:13px}
+.exp .x{grid-row:1/3;grid-column:2;display:flex;gap:6px;align-items:center}
+.x button{min-height:36px;padding:0 10px;font-size:13px}
+.empty{color:var(--mute);padding:12px 0}
+.big{font-family:"Libre Caslon Text",Georgia,serif;font-size:40px;line-height:1}
+#dlg{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:16px;z-index:9}
+#dlg.open{display:grid}
+#dlg .card{max-width:420px;width:100%;background:var(--bg)}
+</style>
+<main id="app">
+<section>
+  <h2 id="gtitle">Add an expense</h2>
+  <form id="f" class="card">
+    <div class="row">
+      <div style="flex:2 1 200px"><label for="what">What for</label><input id="what" placeholder="Dinner at the beach shack" required maxlength="80"></div>
+      <div><label for="amt">Amount</label><input id="amt" type="number" inputmode="decimal" min="0.01" step="0.01" required></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div><label for="by">Paid by</label><select id="by"></select></div>
+      <div><label for="mode">Split</label><select id="mode"><option value="eq">Equally</option><option value="ex">Exact amounts</option></select></div>
+    </div>
+    <label style="margin-top:12px">Shared by</label>
+    <div class="chips" id="who"></div>
+    <p id="ferr" class="neg" style="margin:8px 0 0;font-size:14px"></p>
+    <div class="row" style="margin-top:12px"><button class="pri" type="submit">Add expense</button></div>
+  </form>
+  <h2 style="margin-top:28px">History</h2>
+  <div id="list"></div>
+</section>
+<aside>
+  <h2>Balances</h2>
+  <div class="card"><div id="tot"></div><div id="bals"></div></div>
+  <h2 style="margin-top:24px">Settle up</h2>
+  <div class="card"><div id="pays"></div></div>
+  <h2 style="margin-top:24px">People</h2>
+  <div class="card">
+    <div class="chips" id="ppl"></div>
+    <form id="pf" class="row" style="margin-top:12px"><div><label for="pname">Add a person</label><input id="pname" maxlength="24" placeholder="Name"></div><button type="submit" style="flex:0 0 auto">Add</button></form>
+    <div class="row" style="margin-top:12px"><div><label for="cur">Currency symbol</label><input id="cur" maxlength="4"></div><button id="delg" type="button" style="flex:0 0 auto">Delete this group</button></div>
+  </div>
+</aside>
+</main>
+<div id="dlg"><div class="card"><p id="dmsg" style="margin-top:0"></p><div class="row"><button id="dno" type="button">Cancel</button><button id="dyes" class="pri" type="button">Yes</button></div></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null, groups=[], exps=[], gid=null, readOnly=false;
+let local=false;
+const LS='tabby-local-v1';
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');groups=d.g||[];exps=d.e||[]}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({g:groups,e:exps}))}catch(e){}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* storage layer: db when available, this browser otherwise */
+async function put(col,id,obj){
+  if(local){const arr=col==='groups'?groups:exps;const i=arr.findIndex(x=>x.id===id);const o={...obj,id};i<0?arr.push(o):arr[i]=o;saveLocal();render();return}
+  try{await db.doc(col+'/'+id).set(obj)}catch(e){fail(e)}
+}
+async function del(col,id){
+  if(local){if(col==='groups')groups=groups.filter(x=>x.id!==id);else exps=exps.filter(x=>x.id!==id);saveLocal();render();return}
+  try{await db.doc(col+'/'+id).delete()}catch(e){fail(e)}
+}
+function fail(e){
+  if(e&&e.code==='invalid_argument'){readOnly=true;$('note').textContent='You can view this tab, but only people invited as contributors can add to it.'}
+  else if(e&&e.code==='quota_exceeded'){$('note').textContent='This tab is full. Delete an old group to make room.'}
+  else $('note').textContent='Could not save just now. Try again in a moment.';
+}
+
+const G=()=>groups.find(g=>g.id===gid);
+const money=n=>{const g=G();const c=(g&&g.cur)||'₹';return (n<0?'−':'')+c+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})};
+const r2=n=>Math.round(n*100)/100;
+
+function balances(g){
+  const b={};(g.people||[]).forEach(p=>b[p]=0);
+  exps.filter(e=>e.g===g.id).forEach(e=>{
+    b[e.by]=(b[e.by]||0)+e.amt;
+    for(const [p,v] of Object.entries(e.split||{}))b[p]=(b[p]||0)-v;
+  });
+  for(const k in b)b[k]=r2(b[k]);
+  return b;
+}
+/* fewest payments: greedy, biggest debtor pays biggest creditor */
+function settle(b){
+  const cr=[],dr=[];
+  for(const [p,v] of Object.entries(b)){if(v>0.004)cr.push([p,v]);else if(v<-0.004)dr.push([p,-v])}
+  cr.sort((a,c)=>c[1]-a[1]);dr.sort((a,c)=>c[1]-a[1]);
+  const out=[];let i=0,j=0;
+  while(i<dr.length&&j<cr.length){
+    const m=r2(Math.min(dr[i][1],cr[j][1]));
+    if(m>0)out.push({from:dr[i][0],to:cr[j][0],amt:m});
+    dr[i][1]=r2(dr[i][1]-m);cr[j][1]=r2(cr[j][1]-m);
+    if(dr[i][1]<=0.004)i++;if(cr[j][1]<=0.004)j++;
+  }
+  return out;
+}
+
+function renderTabs(){
+  const t=$('tabs');
+  t.innerHTML=groups.map(g=>`<button type="button" data-g="${esc(g.id)}" class="${g.id===gid?'on':''}">${esc(g.name)}</button>`).join('')+`<button type="button" data-new="1">+ New group</button>`;
+}
+function renderForm(g){
+  const ppl=g.people||[];
+  const by=$('by'),cur=by.value;
+  by.innerHTML=ppl.map(p=>`<option>${esc(p)}</option>`).join('');
+  if(ppl.includes(cur))by.value=cur;
+  const prev={};document.querySelectorAll('#who input[type=checkbox]').forEach(c=>prev[c.dataset.p]=c.checked);
+  const ex=$('mode').value==='ex';
+  $('who').innerHTML=ppl.map(p=>`<label class="chip${ex?' amt':''}"><input type="checkbox" data-p="${esc(p)}" ${prev[p]===false?'':'checked'}>${esc(p)}${ex?`<input type="number" step="0.01" min="0" inputmode="decimal" data-a="${esc(p)}" aria-label="${esc(p)} share">`:''}</label>`).join('')||'<span class="empty">Add people on the right first.</span>';
+}
+function render(){
+  renderTabs();
+  const g=G();
+  $('app').style.display=g?'':'none';
+  if(!g){$('note').textContent=(local?'Saved in this browser only. ':'')+(groups.length?'':'Start a group, e.g. “Goa trip”, with the + New group tab.');return}
+  $('gtitle').textContent='Add an expense to '+g.name;
+  if(document.activeElement!==$('cur'))$('cur').value=g.cur||'₹';
+  renderForm(g);
+  $('ppl').innerHTML=(g.people||[]).map(p=>`<span class="chip">${esc(p)}</span>`).join('')||'<span class="empty">No one yet.</span>';
+  const b=balances(g);
+  const total=exps.filter(e=>e.g===g.id&&e.kind!=='pay').reduce((s,e)=>s+e.amt,0);
+  $('tot').innerHTML=`<div style="color:var(--mute);font-size:13px">Group spend</div><div class="big">${esc(money(total))}</div>`;
+  $('bals').innerHTML=Object.entries(b).map(([p,v])=>`<div class="bal"><span>${esc(p)}</span><span class="${v>0.004?'pos':v<-0.004?'neg':''}">${v>0.004?'gets back ':v<-0.004?'owes ':'settled '}${Math.abs(v)>0.004?esc(money(Math.abs(v))):''}</span></div>`).join('');
+  const s=settle(b);
+  $('pays').innerHTML=s.length?s.map((x,i)=>`<div class="pay"><span><b>${esc(x.from)}</b> pays <b>${esc(x.to)}</b> ${esc(money(x.amt))}</span><button type="button" data-pay="${i}">Mark paid</button></div>`).join(''):'<div class="empty">Everyone is square.</div>';
+  $('pays').dataset.s=JSON.stringify(s);
+  const list=exps.filter(e=>e.g===g.id).sort((a,c)=>c.ts-a.ts);
+  $('list').innerHTML=list.length?list.map(e=>{
+    const sh=Object.keys(e.split||{});
+    const sub=e.kind==='pay'?`${e.by} paid ${sh[0]} back`:`${e.by} paid · shared by ${sh.join(', ')}`;
+    return `<div class="exp"><span>${esc(e.kind==='pay'?'Payment':e.what)}</span><small>${esc(sub)} · ${esc(new Date(e.ts).toLocaleDateString())}</small><span class="x"><b>${esc(money(e.amt))}</b><button type="button" data-del="${esc(e.id)}" aria-label="Delete">Delete</button></span></div>`}).join(''):'<div class="empty">Nothing yet. Add the first expense above.</div>';
+  if(local)$('note').textContent='Saved in this browser only — friends will not see these entries.';
+}
+
+/* dialog instead of confirm/prompt */
+let dres=null;
+function ask(msg,withInput){
+  $('dmsg').innerHTML=esc(msg)+(withInput?'<input id="dinp" maxlength="40" style="margin-top:10px">':'');
+  $('dlg').classList.add('open');setTimeout(()=>($('dinp')||$('dyes')).focus(),0);
+  return new Promise(r=>dres=r);
+}
+function close(v){$('dlg').classList.remove('open');if(dres){dres(v);dres=null}}
+$('dno').onclick=()=>close(null);
+$('dyes').onclick=()=>close($('dinp')?$('dinp').value.trim():true);
+$('dlg').addEventListener('keydown',e=>{if(e.key==='Enter')$('dyes').click();if(e.key==='Escape')close(null)});
+
+$('tabs').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.new){const n=await ask('Name the new group',true);if(!n)return;const id=uid();gid=id;await put('groups',id,{name:n,cur:'₹',people:[],ts:Date.now()});render();return}
+  gid=b.dataset.g;try{location.hash='g-'+gid}catch(_){}render();
+};
+$('mode').onchange=()=>{const g=G();if(g)renderForm(g)};
+$('pf').onsubmit=async e=>{
+  e.preventDefault();const g=G();const n=$('pname').value.trim();if(!g||!n)return;
+  if((g.people||[]).some(p=>p.toLowerCase()===n.toLowerCase()))return;
+  $('pname').value='';
+  await put('groups',g.id,{name:g.name,cur:g.cur||'₹',ts:g.ts||Date.now(),people:[...(g.people||[]),n]});
+};
+$('cur').onchange=async()=>{const g=G();if(!g)return;const c=$('cur').value.trim()||'₹';await put('groups',g.id,{name:g.name,people:g.people||[],ts:g.ts||Date.now(),cur:c})};
+$('delg').onclick=async()=>{
+  const g=G();if(!g)return;
+  if(!await ask(`Delete “${g.name}” and all its expenses? This cannot be undone.`))return;
+  for(const x of exps.filter(x=>x.g===g.id))await del('expenses',x.id);
+  await del('groups',g.id);gid=null;render();
+};
+$('f').onsubmit=async e=>{
+  e.preventDefault();$('ferr').textContent='';
+  const g=G();if(!g)return;
+  const amt=r2(parseFloat($('amt').value));const by=$('by').value;
+  if(!(amt>0)||!by){$('ferr').textContent='Enter an amount and who paid.';return}
+  const sel=[...document.querySelectorAll('#who input[type=checkbox]')].filter(c=>c.checked).map(c=>c.dataset.p);
+  if(!sel.length){$('ferr').textContent='Pick at least one person who shared it.';return}
+  const split={};
+  if($('mode').value==='eq'){
+    const each=Math.floor(amt*100/sel.length)/100;let left=r2(amt-each*sel.length);
+    sel.forEach(p=>{split[p]=each});
+    for(let i=0;left>0.004;i=(i+1)%sel.length){split[sel[i]]=r2(split[sel[i]]+0.01);left=r2(left-0.01)}
+  }else{
+    let sum=0;for(const p of sel){const v=r2(parseFloat(document.querySelector(`[data-a="${CSS.escape(p)}"]`).value)||0);split[p]=v;sum+=v}
+    if(Math.abs(r2(sum)-amt)>0.009){$('ferr').textContent=`Shares add up to ${money(r2(sum))}, not ${money(amt)}.`;return}
+  }
+  await put('expenses',uid(),{g:g.id,what:$('what').value.trim()||'Expense',amt,by,split,kind:'exp',ts:Date.now()});
+  $('what').value='';$('amt').value='';
+};
+$('pays').onclick=async e=>{
+  const b=e.target.closest('[data-pay]');if(!b)return;const g=G();
+  const x=JSON.parse($('pays').dataset.s||'[]')[+b.dataset.pay];if(!x)return;
+  if(!await ask(`Record that ${x.from} paid ${x.to} ${money(x.amt)}?`))return;
+  await put('expenses',uid(),{g:g.id,what:'Payment',amt:x.amt,by:x.from,split:{[x.to]:x.amt},kind:'pay',ts:Date.now()});
+};
+$('list').onclick=async e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(!await ask('Delete this entry?'))return;
+  await del('expenses',b.dataset.del);
+};
+
+function pick(){if(!gid||!groups.some(g=>g.id===gid)){const h=(location.hash||'').replace('#g-','');gid=(groups.find(g=>g.id===h)||groups[0]||{}).id||null}}
+
+(async()=>{
+  render();
+  let timer=setTimeout(()=>{$('note').textContent='Still connecting… your data may be out of date.'},10000);
+  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);local=true;loadLocal();pick();render();return}
+  let gotG=false,gotE=false;
+  const done=()=>{if(gotG&&gotE){clearTimeout(timer);if(!readOnly)$('note').textContent='Live: everyone with this link sees the same tab.'}};
+  db.collection('groups').onSnapshot(s=>{groups=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.ts||0)-(b.ts||0));if(!s.metadata.fromCache)gotG=true;pick();render();done()},e=>{clearTimeout(timer);$('note').textContent='Could not load the groups.'});
+  db.collection('expenses').onSnapshot(s=>{exps=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)gotE=true;render();done()},e=>{clearTimeout(timer);$('note').textContent='Could not load expenses.'});
+})();
+}
+</script>
+<script>if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

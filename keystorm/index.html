@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystorm – typing race with friends</title>
+<meta name="claude:search" content="Keystorm is a minimal typing speed test. Type common English words against a 15, 30 or 60 second timer or a set word count, see words per minute and accuracy, and post your best to a shared friends leaderboard. Dark slate screen with electric lime highlights, like a typing test or WPM challenge.">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16191d;--ink:#e7eaee;--mute:#6b737d;--lime:#c6f432;--err:#ff5d6c;--card:#1e2228;--line:#2b3038}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.05;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button.on{background:var(--lime);color:#111;border-color:var(--lime);font-weight:700}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="theme-color" content="#1e2430">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(32px,6vw,48px)}header h1 span{color:var(--lime)}
+#modes{display:flex;gap:6px;flex-wrap:wrap}
+#modes button{min-width:56px}
+</style>
+<div class="wrap">
+<header><h1>Key<span>storm</span></h1><div id="modes" role="group" aria-label="Test length"></div></header>
+</div>
+
+<style>
+#stage{max-width:1000px;margin:0 auto;padding:12px 16px 8px;position:relative}
+#live{display:flex;gap:24px;font-family:"JetBrains Mono",monospace;color:var(--lime);font-size:28px;min-height:44px}
+#live small{color:var(--mute);font-size:14px}
+#words{font-family:"JetBrains Mono",monospace;font-size:clamp(20px,3.4vw,28px);line-height:1.7;height:calc(1.7em * 3);overflow:hidden;color:var(--mute);cursor:text;margin-top:10px;position:relative;word-break:keep-all}
+.w{display:inline-block;margin-right:.6em;position:relative}
+.w.cur{color:var(--ink)}
+.l.ok{color:var(--ink)}.w.done .l.ok{color:#9aa3ad}.l.bad{color:var(--err)}.l.extra{color:#b33a46}
+.w.wrong{text-decoration:underline var(--err) 2px;text-underline-offset:6px}
+.caret{position:absolute;width:2px;background:var(--lime);height:1.2em;top:.25em;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#hid{position:absolute;opacity:0;left:0;top:0;width:1px;height:1px;border:0;padding:0}
+#hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+#hint kbd{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 6px;font-family:"JetBrains Mono",monospace}
+#focusmsg{position:absolute;inset:60px 16px 0;display:none;place-items:center;background:#16191dcc;font-size:18px;cursor:pointer}
+#stage.blur #focusmsg{display:grid}
+</style>
+<div id="stage">
+  <div id="live"><span id="lt">30</span><span id="lw"></span></div>
+  <div id="words" aria-label="Words to type"></div>
+  <input id="hid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type here">
+  <div id="focusmsg">Click or tap here to keep typing</div>
+  <p id="hint">Start typing to begin · <kbd>Tab</kbd> restart · <kbd>Esc</kbd> new words</p>
+</div>
+
+<style>
+#res{max-width:1000px;margin:0 auto;padding:8px 16px;display:none}
+#res.show{display:block}
+.stats{display:flex;gap:28px;flex-wrap:wrap;align-items:end}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:clamp(48px,9vw,80px);color:var(--lime);line-height:1}
+.stat span{color:var(--mute);font-size:14px}
+.stat.s b{font-size:32px;color:var(--ink)}
+#spark{width:100%;height:90px;margin-top:16px;display:block}
+#post{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+#post input{flex:1 1 180px;max-width:280px}
+#pmsg{color:var(--mute);font-size:14px}
+</style>
+<div id="res">
+  <div class="stats">
+    <div class="stat"><b id="rw">0</b><span>words per minute</span></div>
+    <div class="stat"><b id="ra">0%</b><span>accuracy</span></div>
+    <div class="stat s"><b id="rr">0</b><span>raw wpm</span></div>
+    <div class="stat s"><b id="rc">0/0</b><span>correct / wrong words</span></div>
+  </div>
+  <svg id="spark" aria-label="Speed over the test"></svg>
+  <div id="post"><input id="pname" maxlength="20" placeholder="Your name for the board" aria-label="Your name"><button id="pbtn" class="on" type="button">Post to the board</button><button id="again" type="button">Go again</button><span id="pmsg"></span></div>
+</div>
+
+<style>
+#board{max-width:1000px;margin:24px auto 48px;padding:0 16px}
+#board h2{font-size:26px;margin-bottom:8px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#tabs button{min-height:36px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:13px}
+td.n{font-family:"JetBrains Mono",monospace}
+tr.me td{color:var(--lime)}
+#bnote{color:var(--mute);font-size:13px}
+</style>
+<section id="board">
+  <h2>Friends leaderboard</h2>
+  <div id="tabs"></div>
+  <table><thead><tr><th>#</th><th>Name</th><th>WPM</th><th>Accuracy</th><th>When</th></tr></thead><tbody id="rows"></tbody></table>
+  <p id="bnote">Connecting…</p>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WORDS="the of and to in is you that it he was for on are as with his they at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part over new sound take only little work know place year live me back give most very after thing our just name good sentence man think say great where help through much before line right too mean old any same tell boy follow came want show also around form three small set put end does another well large must big even such because turn here why ask went men read need land different home us move try kind hand picture again change off play spell air away animal house point page letter mother answer found study still learn should world high every near add food between own below country plant last school father keep tree never start city earth eye light thought head under story saw left few while along might close something seem next hard open example begin life always those both paper together got group often run important until children side feet car mile night walk white sea began grow took river four carry state once book hear stop without second later miss idea enough eat face watch far really almost let above girl sometimes mountain cut young talk soon list song being leave family".split(' ');
+const MODES=[['t',15],['t',30],['t',60],['w',25],['w',50]];
+let mode=['t',30];
+try{const m=JSON.parse(localStorage.getItem('ks-mode'));if(m&&MODES.some(x=>x[0]===m[0]&&x[1]===m[1]))mode=m}catch(e){}
+const mkey=m=>m[0]+m[1];
+const mlabel=m=>m[0]==='t'?m[1]+'s':m[1]+' words';
+
+let list=[],typed=[],wi=0,started=0,timer=null,keys=0,good=0,ended=false,samples=[],lastSec=0;
+function gen(n){const a=[];for(let i=0;i<n;i++){let w;do{w=WORDS[Math.floor(Math.random()*WORDS.length)]}while(a.length&&w===a[a.length-1]);a.push(w)}return a}
+function reset(newWords){
+  clearInterval(timer);timer=null;started=0;ended=false;wi=0;keys=0;good=0;samples=[];lastSec=0;
+  if(newWords||!list.length)list=gen(mode[0]==='w'?mode[1]:200);
+  typed=list.map(()=> '');
+  $('res').classList.remove('show');$('stage').style.display='';
+  $('lt').textContent=mode[0]==='t'?mode[1]:'0/'+mode[1];$('lw').textContent='';
+  draw(true);$('hid').value='';focus();
+}
+function focus(){try{$('hid').focus({preventScroll:true})}catch(e){}}
+function draw(full){
+  const box=$('words');
+  if(full){box.innerHTML=list.map((w,i)=>`<span class="w" data-i="${i}">${[...w].map(ch=>`<span class="l">${ch}</span>`).join('')}</span>`).join('')+'<span class="caret" id="caret"></span>';box.scrollTop=0}
+  for(const i of [wi-1,wi,wi+1])if(i>=0&&i<list.length)drawWord(i);
+  caret();
+}
+function drawWord(i){
+  const el=$('words').querySelector(`.w[data-i="${i}"]`);if(!el)return;
+  const w=list[i],t=typed[i];
+  let h='';for(let k=0;k<Math.max(w.length,t.length);k++){
+    if(k>=w.length)h+=`<span class="l extra">${esc(t[k])}</span>`;
+    else h+=`<span class="l ${k<t.length?(t[k]===w[k]?'ok':'bad'):''}">${w[k]}</span>`}
+  el.innerHTML=h;el.classList.toggle('cur',i===wi);el.classList.toggle('done',i<wi);
+  el.classList.toggle('wrong',i<wi&&t!==w);
+}
+function caret(){
+  const box=$('words'),el=box.querySelector(`.w[data-i="${wi}"]`),c=$('caret');if(!el||!c)return;
+  const ls=el.querySelectorAll('.l');const n=typed[wi].length;
+  let x,y;
+  if(n<ls.length){x=ls[n].offsetLeft;y=ls[n].offsetTop}else{const l=ls[ls.length-1];x=l.offsetLeft+l.offsetWidth;y=l.offsetTop}
+  const top=el.offsetTop;const lh=parseFloat(getComputedStyle(box).lineHeight);
+  if(top-box.scrollTop>=lh*1.5)box.scrollTop=top-lh; /* keep current line as 2nd row */
+  c.style.left=(el.offsetLeft+x)+'px';c.style.top=(top+y+lh*0.15)+'px';
+}
+function stats(final){
+  const secs=Math.max(0.5,((final&&mode[0]==='t')?mode[1]:(performance.now()-started)/1000));
+  let chars=0,cw=0,ww=0;
+  const upto=final?wi+(typed[wi]&&typed[wi]===list[wi]?1:0):wi;
+  for(let i=0;i<upto;i++){if(typed[i]===list[i]){chars+=list[i].length+1;cw++}else if(i<wi)ww++}
+  const all=typed.slice(0,wi+1).join(' ').length;
+  return {wpm:Math.round(chars/5/(secs/60)),raw:Math.round(all/5/(secs/60)),acc:keys?Math.round(100*good/keys):100,cw,ww,secs};
+}
+function tick(){
+  const el=(performance.now()-started)/1000;
+  if(mode[0]==='t'){const left=Math.max(0,Math.ceil(mode[1]-el));$('lt').textContent=left;if(el>=mode[1])return finish()}
+  else $('lt').textContent=wi+'/'+mode[1];
+  const s=stats(false);$('lw').innerHTML=`${s.wpm}<small> wpm</small>`;
+  const sec=Math.floor(el);if(sec>lastSec){lastSec=sec;samples.push(s.wpm)}
+}
+function start(){started=performance.now();timer=setInterval(tick,200)}
+$('hid').addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();reset(false);return}
+  if(e.key==='Escape'){e.preventDefault();reset(true);return}
+  if(ended)return;
+  if(e.key==='Backspace'){
+    e.preventDefault();
+    if(typed[wi].length){typed[wi]=e.ctrlKey||e.altKey||e.metaKey?'':typed[wi].slice(0,-1)}
+    else if(wi>0&&typed[wi-1]!==list[wi-1]){wi--}
+    draw(false);return;
+  }
+  if(e.key===' '){
+    e.preventDefault();if(!typed[wi].length)return;
+    if(!started)start();
+    keys++;if(typed[wi]===list[wi])good++;
+    wi++;
+    if(mode[0]==='w'&&wi>=mode[1])return finish();
+    if(wi>=list.length-20){list=list.concat(gen(100));typed=typed.concat(list.slice(typed.length).map(()=>''));draw(true)}
+    draw(false);return;
+  }
+  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){
+    e.preventDefault();if(!started)start();
+    if(typed[wi].length>=list[wi].length+10)return;
+    keys++;if(list[wi][typed[wi].length]===e.key)good++;
+    typed[wi]+=e.key;
+    if(mode[0]==='w'&&wi===mode[1]-1&&typed[wi]===list[wi])return finish();
+    draw(false);
+  }
+});
+/* phones: soft keyboards send input events, not reliable keydown */
+$('hid').addEventListener('input',e=>{
+  const v=$('hid').value;$('hid').value='';if(!v||ended)return;
+  for(const ch of v){const ev=new KeyboardEvent('keydown',{key:ch===' '?' ':ch,cancelable:true});$('hid').dispatchEvent(ev)}
+});
+$('words').addEventListener('click',focus);
+$('focusmsg').addEventListener('click',focus);
+$('hid').addEventListener('blur',()=>{if(!ended)$('stage').classList.add('blur')});
+$('hid').addEventListener('focus',()=>$('stage').classList.remove('blur'));
+
+let last=null;
+function finish(){
+  if(ended)return;ended=true;clearInterval(timer);
+  const s=stats(true);last={...s,mode:mkey(mode)};
+  $('rw').textContent=s.wpm;$('ra').textContent=s.acc+'%';$('rr').textContent=s.raw;$('rc').textContent=s.cw+'/'+s.ww;
+  $('stage').style.display='none';$('res').classList.add('show');$('pmsg').textContent='';
+  try{$('pname').value=localStorage.getItem('ks-name')||''}catch(e){}
+  drawSpark();$('again').focus();
+}
+function drawSpark(){
+  const svg=$('spark'),W=svg.clientWidth||600,H=90,d=samples.length?samples:[0];
+  const mx=Math.max(10,...d);const pts=d.map((v,i)=>`${(i/(Math.max(1,d.length-1)))*(W-8)+4},${H-6-(v/mx)*(H-24)}`).join(' ');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<polyline points="${pts}" fill="none" stroke="#c6f432" stroke-width="2.5" stroke-linejoin="round"/><text x="4" y="12" fill="#6b737d" font-size="12">${mx} wpm</text>`;
+}
+new ResizeObserver(()=>{if(ended)drawSpark()}).observe($('spark'));
+$('again').onclick=()=>reset(true);
+addEventListener('keydown',e=>{if(ended&&e.key==='Tab'){e.preventDefault();reset(true)}});
+
+function drawModes(){
+  $('modes').innerHTML=MODES.map((m,i)=>`<button type="button" data-m="${i}" class="${mkey(m)===mkey(mode)?'on':''}">${mlabel(m)}</button>`).join('');
+}
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=MODES[+b.dataset.m];try{localStorage.setItem('ks-mode',JSON.stringify(mode))}catch(_){}drawModes();bmode=mkey(mode);drawBoard();reset(true)};
+
+/* ---------- leaderboard ---------- */
+let db=null,scores=[],bmode=mkey(mode),canWrite=true;
+const nkey=n=>n.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30)||'x';
+function drawBoard(){
+  $('tabs').innerHTML=MODES.map(m=>`<button type="button" data-b="${mkey(m)}" class="${mkey(m)===bmode?'on':''}">${mlabel(m)}</button>`).join('');
+  const me=(()=>{try{return nkey(localStorage.getItem('ks-name')||'')}catch(e){return ''}})();
+  const r=scores.filter(s=>s.mode===bmode).sort((a,b)=>b.wpm-a.wpm||b.acc-a.acc).slice(0,25);
+  $('rows').innerHTML=r.map((s,i)=>`<tr class="${nkey(s.name)===me?'me':''}"><td class="n">${i+1}</td><td>${esc(s.name)}</td><td class="n">${+s.wpm||0}</td><td class="n">${+s.acc||0}%</td><td>${esc(new Date(s.ts).toLocaleDateString())}</td></tr>`).join('')||`<tr><td colspan="5" style="color:var(--mute)">No scores for ${mlabel(MODES.find(m=>mkey(m)===bmode))} yet. Be first.</td></tr>`;
+}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;bmode=b.dataset.b;drawBoard()};
+$('pbtn').onclick=async()=>{
+  const n=$('pname').value.trim();if(!n){$('pname').focus();return}
+  if(!last)return;
+  try{localStorage.setItem('ks-name',n)}catch(e){}
+  if(!db){$('pmsg').textContent='The board needs you signed in to Claude. Your score is shown above.';return}
+  if(last.acc<75){$('pmsg').textContent='Scores under 75% accuracy are not posted. Try again!';return}
+  const id=last.mode+'_'+nkey(n);
+  const prev=scores.find(s=>s.id===id);
+  if(prev&&prev.wpm>=last.wpm){$('pmsg').textContent=`Your best here is still ${prev.wpm} wpm.`;bmode=last.mode;drawBoard();return}
+  try{await db.doc('scores/'+id).set({name:n,wpm:last.wpm,acc:last.acc,mode:last.mode,ts:Date.now()});$('pmsg').textContent=prev?'New personal best posted!':'Posted!';bmode=last.mode;drawBoard()}
+  catch(e){$('pmsg').textContent=e&&e.code==='invalid_argument'?'Only people invited as contributors can post. Ask the owner to invite you.':'Could not post just now.'}
+};
+
+drawModes();drawBoard();reset(true);
+(async()=>{
+  const t=setTimeout(()=>{$('bnote').textContent='The board is taking a while to load.'},10000);
+  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(t);$('bnote').textContent='The friends board shows when you open this signed in to Claude. The test works either way.';return}
+  db.collection('scores').onSnapshot(s=>{scores=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){clearTimeout(t);$('bnote').textContent='Best score per person per mode. Posting needs 75%+ accuracy.'}drawBoard()},()=>{clearTimeout(t);$('bnote').textContent='Could not load the board.'});
+})();
+}
+</script>
+<script>if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

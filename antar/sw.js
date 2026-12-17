@@ -1,6 +1,6 @@
-const V='antar-v8',SHELL=['./','index.html','data.js','hc.js','sadhana.js','extra.js','chart.js','buddha.js','faiths.js','anxiety.js','vendor/swisseph-browser.js','vendor/swisseph.js','vendor/swisseph.wasm','vendor/astronomy.browser.min.js','manifest.webmanifest','icon-192.png','icon-512.png','audio/bell.mp3'];
+const V='antar-v9',SHELL=['./','index.html','data.js','hc.js','sadhana.js','extra.js','chart.js','buddha.js','faiths.js','anxiety.js','vendor/swisseph-browser.js','vendor/swisseph.js','vendor/swisseph.wasm','vendor/astronomy.browser.min.js','manifest.webmanifest','icon-192.png','icon-512.png','audio/bell.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&!k.startsWith('antar-audio')).map(k=>caches.delete(k)))));self.clients.claim()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.startsWith(V.split('-v')[0]+'-v')).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
  const audio=u.pathname.includes('/audio/');
  e.respondWith(caches.match(e.request,{ignoreSearch:true,ignoreVary:true}).then(r=>{
