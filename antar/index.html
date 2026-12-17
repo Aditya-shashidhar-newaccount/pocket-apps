@@ -92,9 +92,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 </style>
 </head>
 <body>
-<header><b>Antar</b><nav id="nav"><button data-v="today" aria-current="true">Today</button><button data-v="home">Paths</button><button data-v="sank">Sankalpa</button><button data-v="chart">Chart</button><button data-v="import">Add a book</button><button data-v="sounds">Sounds</button><button data-v="about">Settings</button></nav></header>
+<header><b>Antar</b><nav id="nav"><button data-v="today" aria-current="true">Start</button><button data-v="mine">My courses</button><button data-v="home">Paths</button><button data-v="sank">Sankalpa</button><button data-v="chart">Chart</button><button data-v="import">Add a book</button><button data-v="sounds">Sounds</button><button data-v="about">Settings</button></nav></header>
 <main>
 <section id="v-today"></section>
+<section id="v-mine" class="hide"></section>
+<section id="v-vedic" class="hide"></section>
 <section id="v-home" class="hide">
  <div class="hero"><div><h1>Your inner training</h1><p class="mute">Each path unlocks one day at a time, so the practice settles before you move on. Every session begins with breath control.</p>
  <div class="row" style="justify-content:space-between;margin-top:14px"><span id="totTxt"></span><span id="totPct" class="mute"></span></div><div class="bar" style="margin:6px 0 14px"><i id="totBar"></i></div></div>
@@ -152,7 +154,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('antar.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('antar.'+k,JSON.stringify(v))}catch(e){}}};
 const inClaude=!!window.claude;
-let db=null,sample=null,tts=null,books=LS.get('books',[]),done=LS.get('done',{}),log=LS.get('log',{}),sank=LS.get('sank',[]),pins=LS.get('pins',['gd1','hcd']),guru=LS.get('guru',{}),goal='all';
+let db=null,sample=null,tts=null,books=LS.get('books',[]),done=LS.get('done',{}),log=LS.get('log',{}),sank=LS.get('sank',[]),pins=LS.get('pins',['gd1','hcd']),mine=LS.get('mine',[]),guru=LS.get('guru',{}),goal='all';
 const dkey=(d=new Date())=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const today=()=>dkey();
 const addDays=(k,n)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return dkey(d)};
@@ -189,9 +191,9 @@ function streak(ids){let s=0;for(let k=0;k<400;k++){const d=addDays(today(),-k);
 const practisedDays=()=>Object.keys(log).filter(d=>Object.keys(log[d]).length).length;
 
 /* ---------- views ---------- */
-const VIEWS=['today','home','path','lesson','sank','chart','import','sounds','about'];
+const VIEWS=['today','mine','vedic','home','path','lesson','sank','chart','import','sounds','about'];
 function show(v){for(const s of VIEWS)$('v-'+s).classList.toggle('hide',s!==v);for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.v===v||(['path','lesson'].includes(v)&&b.dataset.v==='home'));scrollTo(0,0)}
-function go(v){if(v==='today')renderToday();if(v==='home')renderHome();if(v==='sank')renderSank();if(v==='chart')renderChart();show(v)}
+function go(v){if(v==='today')renderToday();if(v==='mine')renderMine();if(v==='vedic')renderVedic();if(v==='home')renderHome();if(v==='sank')renderSank();if(v==='chart')renderChart();show(v)}
 $('nav').onclick=e=>{const v=e.target.dataset?.v;if(v)go(v)};
 document.addEventListener('click',e=>{const t=e.target;
  const p=t.closest('[data-path]');if(p){openPath(p.dataset.path);return}
@@ -212,30 +214,49 @@ function renderHome(){
 $('goals').onclick=e=>{const g=e.target.dataset?.g;if(g){goal=g;renderHome()}};
 
 /* ---------- today ---------- */
-function renderToday(){const now=new Date(),wd=WEEKDAYS[now.getDay()],G=GRAHAS[wd.g],V=VIDYAS.find(v=>v.id===wd.vidya),tk=today();
- const due=sank.filter(s=>!s.ended&&sankDue(s,tk));
- const act=ALL.filter(p=>started(p)&&nextOf(p));
+function myPaths(){const ids=[...mine,...ALL.filter(p=>started(p)&&!mine.includes(p.id)).map(p=>p.id)];return ids.map(id=>ALL.find(p=>p.id===id)).filter(Boolean)}
+function courseRow(p){const cs=course(p),d=cs.filter(x=>isDone(x.id)).length,n=nextOf(p);const daily=p.levels.flatMap(lv=>lv.daily?lv.lessons:[]);
+ const target=n||daily[0];const why=n?lockReason(n.id):'';
+ return `<div class="item" style="--pc:${esc(p.color)}"><span class="tick" style="background:${esc(p.color)};color:#141414">${n?d:'✓'}</span><div style="flex:1"><b>${esc(p.name)}</b><br><small>${n?`Day ${d+1} of ${cs.length}: ${esc(n.title)}${why?' · '+esc(why):''}`:cs.length?`Course complete${daily.length?' · daily practice: '+esc(daily[0].title):''}`:'Daily practice'}</small><div class="bar" style="margin-top:6px;height:6px"><i style="width:${cs.length?pct(d,cs.length):100}%;background:${esc(p.color)}"></i></div></div>${target?`<button class="mini${why?'':' pri'}" data-lesson="${esc(target.id)}">${why?'View':n&&d?'Continue':'Begin'}</button>`:''}<button class="mini" data-path="${p.id}" aria-label="Open ${esc(p.name)}">›</button></div>`}
+function renderToday(){const now=new Date(),tk=today();
+ const due=sank.filter(s=>!s.ended&&sankDue(s,tk));const my=myPaths();
+ const cur=my.find(p=>nextOf(p)&&!lockReason(nextOf(p).id))||my.find(p=>nextOf(p));
  const pinL=pins.map(id=>IDX[id]).filter(Boolean);
+ const starts=[['silva','Calm and control the mind','Silva Mind Control, day by day'],['vipassana','See clearly','Vipassana: breath, body scan, metta'],['gayatri','Daily Vedic practice','Sandhyavandanam and Gayatri'],['reiki','Heal with touch','Reiki, with a 21-day self-treatment'],['yoga','Go inward','So\'ham, Trataka, Yoga Nidra']].filter(([id])=>ALL.find(p=>p.id===id));
  $('v-today').innerHTML=`<p class="mute" style="margin:6px 0 4px">${now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</p>
- <div class="wk"><div class="big">${esc(wd.d)} is ${esc(G.hi)}'s day</div><p class="mute" style="margin:.3em 0">${esc(G.n)} rules ${esc(G.rules)}. Honour ${esc(wd.who)}. The Mahavidya of ${esc(G.n)} is ${esc(V.name)}.</p>
- <div class="row">${wd.paths.map(id=>ALL.find(p=>p.id===id)).filter(Boolean).map(p=>`<button class="mini" data-path="${p.id}">${esc(p.name)}</button>`).join('')}<button class="mini" data-path="mv_${V.id}">${esc(V.name)}</button><button class="mini" data-lesson="ng_${wd.g}">${esc(G.hi)} mantra</button></div></div>
- <div class="sec"><h2>Sankalpas</h2><button class="mini" data-go="sank">${sank.filter(s=>!s.ended).length?'All sankalpas':'Take a sankalpa'}</button></div>
- ${due.length?due.map(s=>sankRow(s)).join(''):`<p class="note">${sank.filter(s=>!s.ended).length?'Nothing due today. Well kept.':'A sankalpa is a vow: a practice, a count and a number of days. Take one to track it here.'}</p>`}
- <div class="sec"><h2>Daily practice</h2><span class="note">Pin any daily practice from its path</span></div>
- ${pinL.length?pinL.map(f=>{const ok=log[tk]?.[f.l.id];const st=streak([f.l.id]);return `<div class="item"><span class="tick ${ok?'ok':''}">${ok?'✓':''}</span><div><b>${esc(f.l.title)}</b><br><small>${esc(f.p.name)}${st?` · ${st}-day streak`:''}</small></div><button class="mini${ok?'':' pri'}" data-lesson="${f.l.id}">${ok?'Again':'Begin'}</button></div>`}).join(''):'<p class="note">No pinned practices yet.</p>'}
- <div class="sec"><h2>Your courses</h2><button class="mini" data-go="home">All paths</button></div>
- ${act.length?act.map(p=>{const n=nextOf(p),why=lockReason(n.id),cs=course(p),d=cs.filter(x=>isDone(x.id)).length;return `<div class="item" style="--pc:${esc(p.color)}"><span class="tick" style="background:${esc(p.color)};color:#141414">${d}</span><div><b>${esc(p.name)}</b><br><small>Day ${d+1}: ${esc(n.title)}${why?' · '+esc(why):''}</small><div class="bar" style="margin-top:6px;height:6px"><i style="width:${pct(d,cs.length)}%;background:${esc(p.color)}"></i></div></div><button class="mini${why?'':' pri'}" data-lesson="${n.id}">${why?'View':'Begin'}</button></div>`}).join(''):`<p class="note">Start a path and it will appear here, with today's lesson ready.</p><div class="row"><button class="pri" data-path="silva">Start Silva</button><button data-path="vipassana">Start Vipassana</button><button data-path="gayatri">Learn Sandhyavandanam</button><button data-path="reiki">Begin Reiki</button></div>`}
+ <div class="wk"><div class="big">${cur?'Continue your training':'Start your training'}</div>
+ ${cur?`<p class="mute" style="margin:.3em 0 .8em">${esc(cur.name)} · Day ${course(cur).filter(x=>isDone(x.id)).length+1}: ${esc(nextOf(cur).title)}</p><div class="row"><button class="pri" data-lesson="${esc(nextOf(cur).id)}">${lockReason(nextOf(cur).id)?'View today\'s lesson':'Begin today\'s lesson'}</button><button data-go="mine">My courses</button><button data-go="home">Find a new course</button></div>`
+ :`<p class="mute" style="margin:.3em 0 .8em">Pick a course. Each one opens a lesson a day and builds from breath to depth.</p>${starts.map(([id,h,sub])=>`<button class="lesson" data-path="${id}"><span class="n">›</span><div><b>${esc(h)}</b><br><small>${esc(sub)}</small></div></button>`).join('')}<div class="row" style="margin-top:8px"><button data-go="home">See all ${ALL.length} paths</button></div>`}
+ <div class="row" style="margin-top:12px"><button class="mini" data-go="vedic">🪔 Take the Vedic route to heal your planets</button></div></div>
+ ${due.length||sank.some(s=>!s.ended)?`<div class="sec"><h2>Sankalpas</h2><button class="mini" data-go="sank">All sankalpas</button></div>${due.length?due.map(s=>sankRow(s)).join(''):'<p class="note">Nothing due today. Well kept.</p>'}`:''}
+ ${pinL.length?`<div class="sec"><h2>Daily practice</h2><span class="note">Pin any daily practice from its path</span></div>${pinL.map(f=>{const ok=log[tk]?.[f.l.id];const st=streak([f.l.id]);return `<div class="item"><span class="tick ${ok?'ok':''}">${ok?'✓':''}</span><div><b>${esc(f.l.title)}</b><br><small>${esc(f.p.name)}${st?` · ${st}-day streak`:''}</small></div><button class="mini${ok?'':' pri'}" data-lesson="${f.l.id}">${ok?'Again':'Begin'}</button></div>`}).join('')}`:''}
  <p class="note" style="margin-top:22px">${practisedDays()} ${practisedDays()===1?'day':'days'} practised in total.</p>`}
+function renderMine(){const my=myPaths();const act=my.filter(p=>nextOf(p)),fin=my.filter(p=>!nextOf(p));
+ $('v-mine').innerHTML=`<h1>My courses</h1><p class="mute">Courses you have taken up. Open any lesson and its course is added here; remove one from its page.</p>
+ ${act.length?`<div class="sec"><h2>In progress</h2></div>${act.map(courseRow).join('')}`:`<p class="note">No courses yet.</p><div class="row"><button class="pri" data-go="today">Start your training</button><button data-go="home">Browse paths</button></div>`}
+ ${fin.length?`<div class="sec"><h2>Completed</h2></div>${fin.map(courseRow).join('')}`:''}
+ ${sank.some(s=>!s.ended)?`<div class="sec"><h2>Sankalpas</h2><button class="mini" data-go="sank">Open</button></div><p class="note">${sank.filter(s=>!s.ended).length} active.</p>`:''}`}
+function renderVedic(){const now=new Date(),wd=WEEKDAYS[now.getDay()],G=GRAHAS[wd.g],V=VIDYAS.find(v=>v.id===wd.vidya);const b=LS.get('birth',null);
+ $('v-vedic').innerHTML=`<button data-go="today">← Start</button><h1 style="margin-top:14px">The Vedic route to heal your planets</h1>
+ <p class="mute">Three steps: read your chart in depth, take up the practice for the planets that need support, and hold it with a sankalpa. Every session begins with breath control.</p>
+ <div class="item"><span class="tick">1</span><div style="flex:1"><b>Read your chart</b><br><small>${b?'Your chart is saved: yogas, cancellations and planet-by-planet strength.':'Enter your birth date, time and place. Uses the Swiss Ephemeris.'}</small></div><button class="mini pri" data-go="chart">${b?'Open':'Start'}</button></div>
+ <div class="item"><span class="tick">2</span><div style="flex:1"><b>Learn the Navagraha practice</b><br><small>How to worship and do japa for each planet.</small></div><button class="mini" data-path="navagraha">Open</button></div>
+ <div class="item"><span class="tick">3</span><div style="flex:1"><b>Take a sankalpa</b><br><small>A count, a number of days and reminders on the planet's weekday.</small></div><button class="mini" data-go="sank">Open</button></div>
+ <div class="sec"><h2>Today: ${esc(wd.d)}</h2></div>
+ <div class="sugg"><h3>${esc(G.hi)}'s day</h3><p style="margin:.2em 0">${esc(G.n)} rules ${esc(G.rules)}. Honour ${esc(wd.who)}. Its Mahavidya is ${esc(V.name)}.</p><div class="row" style="margin-top:6px">${wd.paths.map(id=>ALL.find(p=>p.id===id)).filter(Boolean).map(p=>`<button class="mini" data-path="${p.id}">${esc(p.name)}</button>`).join('')}<button class="mini" data-lesson="ng_${wd.g}">${esc(G.hi)} mantra</button></div></div>
+ <div class="sec"><h2>The nine planets</h2></div>
+ ${Object.entries(GRAHAS).map(([k,g])=>`<div class="item"><div style="flex:1"><b>${esc(g.n)} · ${esc(g.hi)}</b><br><small>${esc(g.rules)}${g.day!=null?' · '+esc(WEEKDAYS[g.day].d):''}</small></div>${g.paths.slice(0,1).map(id=>ALL.find(p=>p.id===id)).filter(Boolean).map(p=>`<button class="mini" data-path="${p.id}">${esc(p.name)}</button>`).join('')}<button class="mini" data-lesson="ng_${k}">Mantra</button></div>`).join('')}`}
 
 /* ---------- path ---------- */
 function openPath(id){const p=ALL.find(x=>x.id===id);if(!p)return;const cs=course(p),d=cs.filter(x=>isDone(x.id)).length;
  $('v-path').style.setProperty('--pc',p.color||'#f4a024');
- $('v-path').innerHTML=`<button data-go="home">← All paths</button><h1 style="margin-top:14px">${esc(p.name)}</h1><p class="mute">${esc(p.blurb)}</p>${p.note?`<div class="warn">${esc(p.note)}</div>`:''}
+ $('v-path').innerHTML=`<div class="row" style="justify-content:space-between"><button data-go="home">← All paths</button><button class="mini${mine.includes(p.id)?'':' pri'}" id="enrol">${mine.includes(p.id)?'✓ In My courses':'Take this course'}</button></div><h1 style="margin-top:14px">${esc(p.name)}</h1><p class="mute">${esc(p.blurb)}</p>${p.note?`<div class="warn">${esc(p.note)}</div>`:''}
  ${cs.length?`<div class="row" style="justify-content:space-between"><span>Day ${d} of ${cs.length}</span><span class="mute">${pct(d,cs.length)}%</span></div><div class="bar" style="margin:6px 0"><i style="width:${pct(d,cs.length)}%;background:var(--pc)"></i></div>`:''}
  ${pathLocked(p)?'<p class="lock" style="margin-top:12px">This course opens when you finish the Basic level of Silva Mind Control and Vipassana.</p>':''}
  ${p.levels.map(lv=>{const c=lv.lessons.filter(x=>isDone(x.id)).length;return `<div class="level"><h2>${esc(lv.name)}</h2><span class="mute">${lv.daily?'Repeat every day':lv.guru?'Initiation required':c+'/'+lv.lessons.length+(lvDone(lv)?' · complete':'')}</span></div>${lv.lessons.map(x=>{const why=lockReason(x.id),dn=dayNo(x.id),ok=lv.daily?log[today()]?.[x.id]:isDone(x.id);return `<button class="lesson${ok?' done':''}${why?' locked':''}" data-lesson="${esc(x.id)}"><span class="n">${ok?'✓':dn||'·'}</span><div><b>${esc(x.title)}</b><br><small>${estMin(x,p)} min · ${esc(x.sum)}${why?'<br>'+esc(why):''}</small></div></button>`}).join('')}`}).join('')}
  ${p.book?`<p style="margin-top:20px"><button id="delB">Remove this book's course</button></p>`:''}`;
  if(p.book)$('delB').onclick=()=>removeBook(p.id);
+ $('enrol').onclick=()=>{if(mine.includes(p.id))mine=mine.filter(x=>x!==p.id);else mine.unshift(p.id);LS.set('mine',mine);openPath(p.id)};
  show('path')}
 
 /* ---------- time estimates ---------- */
@@ -248,7 +269,7 @@ function estMin(l,p){const pre=p&&p.breath!=='none'?preSec():0;let s=pre;for(con
 
 /* ---------- lesson ---------- */
 function soundOpts(){return '<option value="">The lesson\'s own sounds</option>'+Object.entries(SOUNDS).map(([k,s])=>`<option value="${k}">${esc(s.n)}</option>`).join('')}
-function openLesson(id){const f=IDX[id];if(!f)return;const {p,lv,l}=f,why=lockReason(id),est=estMin(l,p);
+function openLesson(id){const f=IDX[id];if(!f)return;if(!mine.includes(f.p.id)){mine.unshift(f.p.id);LS.set('mine',mine)}const {p,lv,l}=f,why=lockReason(id),est=estMin(l,p);
  const cp=l.parts.find(x=>x.chant);const m=l.mantra||(cp&&{text:cp.chant.lat,dev:cp.chant.dev});const gm=guru[p.id]||{};
  const dn=dayNo(id);const okToday=log[today()]?.[id];
  $('v-lesson').style.setProperty('--pc',p.color||'#f4a024');
@@ -451,11 +472,15 @@ function showChart(c,b){const S=CHART.SIGNS,R=CHART.RASHI,G=GRAHAS;const sug=CHA
   <div class="card"><small>Moon sign (Rashi)</small><h3>${R[c.moonSign]} · ${S[c.moonSign]}</h3><p>Birth star ${esc(c.nak.name)}, pada ${c.nak.pada}. Its deity: ${esc(c.nak.deity)}.</p></div>
   <div class="card"><small>Current period</small><h3>${G[c.md.lord].n} / ${G[c.ad.lord].n}</h3><p>Mahadasha to ${fmtD(c.md.end)}, Antardasha to ${fmtD(c.ad.end)}.</p></div>
   ${c.sadeSati?`<div class="card"><small>Saturn transit</small><h3>Sade Sati</h3><p>${esc(c.sadeSati)}.</p></div>`:''}</div>
- <h2 style="margin-top:22px">Suggested practice</h2><p class="mute">From your dasha, weak or troubled planets, and the rulers of your ascendant and Moon. Start with the first; one practice done daily beats five done rarely.</p>
+ <h2 style="margin-top:22px">Suggested practice</h2><p class="mute">From your dasha, planets that stay weak after every cancellation is counted, yogas that need support, and the rulers of your ascendant and Moon. Start with the first; one practice done daily beats five done rarely.</p>
  ${sug.slice(0,5).map((s,i)=>{const g=G[s.g],v=VIDYAS.find(x=>x.id===g.vidya),ps=g.paths.map(id=>ALL.find(p=>p.id===id)).filter(Boolean);return `<div class="sugg"><h3>${i+1}. ${g.n} (${g.hi})</h3>${s.why.map(w=>`<p style="margin:.2em 0">${esc(w)}</p>`).join('')}
   <p style="margin:.5em 0 .2em"><b>Meditation:</b> ${esc(g.med)}.</p><p style="margin:.2em 0"><b>Mantra:</b> <span lang="sa" style="font-family:'Tiro Devanagari Sanskrit',serif;color:#ffd38a">${esc(g.dev)}</span> (${esc(g.lat)})${g.day!=null?`, especially on ${WEEKDAYS[g.day].d}s`:''}.</p>
   <div class="row" style="margin-top:8px">${ps.map(p=>`<button class="mini" data-path="${p.id}">${esc(p.name)}</button>`).join('')}<button class="mini" data-path="mv_${v.id}">${esc(v.name)} (Mahavidya)</button><button class="mini" data-lesson="ng_${s.g}">${esc(g.hi)} mantra</button><button class="mini pri" data-newsank='${esc(JSON.stringify({path:'navagraha',title:g.hi+' mantra, '+(g.day!=null?WEEKDAYS[g.day].d+'s':'daily'),dev:g.dev,count:108,days:g.day!=null?16:40,weekdays:g.day!=null?[g.day]:[],why:'From your birth chart'}))}'>Sankalpa</button></div></div>`}).join('')}
- <h2 style="margin-top:22px">Planets</h2><div class="tw"><table><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Star</th><th>Notes</th></tr>${c.pl.map(p=>`<tr><td>${G[p.k].n}</td><td>${R[p.sign]}</td><td>${deg(p.deg)}</td><td>${p.house??''}</td><td>${esc(p.nak.name)} ${p.nak.pada}</td><td>${[p.dig,p.retro?'retrograde':'',p.combust?'combust':''].filter(Boolean).join(', ')}</td></tr>`).join('')}</table></div>
+ <h2 style="margin-top:22px">Yogas in your chart</h2><p class="mute">Combinations read by classical rules (BPHS, Phaladeepika, Saravali). Each one says how fully it works, after combustion, debilitation and its cancellations.</p>
+ ${c.read.yogas.length?c.read.yogas.map(y=>`<div class="sugg"><h3>${esc(y.name)} <small class="mute">· ${esc(y.strength)}</small></h3><p style="margin:.2em 0">${esc(y.text)}</p></div>`).join(''):'<p class="mute">No major yogas found by these rules.</p>'}
+ <h2 style="margin-top:22px">Planet by planet</h2><p class="mute">Each planet weighed in the round: sign, friendships, navamsa, house, conjunctions, aspects, combustion and debilitation cancellation (neecha bhanga).</p>
+ ${c.pl.map(p=>{const a=c.read.planets[p.k];return `<details class="sugg"><summary><b>${G[p.k].n}</b> in ${R[p.sign]}${p.house?`, ${p.house}${p.house===1?'st':p.house===2?'nd':p.house===3?'rd':'th'} house`:''} · <span style="color:${a.score>=1?'#8fdc9a':a.score>-1?'#ffd38a':'#ff9a8a'}">${a.label}</span></summary>${a.plus.map(x=>`<p style="margin:.3em 0">+ ${esc(x)}</p>`).join('')}${a.minus.map(x=>`<p style="margin:.3em 0;color:#ffb4a8">− ${esc(x)}</p>`).join('')}</details>`}).join('')}
+ <h2 style="margin-top:22px">Planets</h2><div class="tw"><table><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Star</th><th>Notes</th></tr>${c.pl.map(p=>`<tr><td>${G[p.k].n}</td><td>${R[p.sign]}</td><td>${deg(p.deg)}</td><td>${p.house??''}</td><td>${esc(p.nak.name)} ${p.nak.pada}</td><td>${[p.dig,p.nbhanga?'cancelled':'',p.retro?'retrograde':'',p.combust?'combust':'',c.read.planets[p.k].label.toLowerCase()].filter(Boolean).join(', ')}</td></tr>`).join('')}</table></div>
  <h2 style="margin-top:22px">Vimshottari dasha</h2><div class="tw"><table><tr><th>Mahadasha</th><th>From</th><th>To</th></tr>${c.ds.filter(d=>d.end>new Date(Date.now()-5*365*864e5)).slice(0,6).map(d=>`<tr${d===c.md?' style="color:var(--acc)"':''}><td>${G[d.lord].n}</td><td>${fmtD(d.start)}</td><td>${fmtD(d.end)}</td></tr>`).join('')}</table></div>
  <h3 style="margin-top:14px">Antardashas in ${G[c.md.lord].n}</h3><div class="tw"><table>${c.md.antar.map(a=>`<tr${a===c.ad?' style="color:var(--acc)"':''}><td>${G[a.lord].n}</td><td>${fmtD(a.start)}</td><td>${fmtD(a.end)}</td></tr>`).join('')}</table></div>
  <p class="note" style="margin-top:16px">Calculated with ${esc(c.engine)} (Lahiri ayanamsa ${deg(c.ayanamsa)}, whole-sign houses). Jyotish is a traditional system, not a science; these are practice ideas, not predictions. For gemstones or major remedies, ask a qualified jyotishi.</p>`}
@@ -471,8 +496,8 @@ $('reset').onclick=()=>{if($('reset').dataset.c){done={};log={};LS.set('done',do
 async function saveFile(name,text,type){let dl=null;try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}
 if(dl){try{await dl.save({filename:name,data:text});return 'saved'}catch(e){return e&&e.code==='declined'?'declined':'failed'}}
 if(window.claude)return 'failed';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();return 'saved'}
-$('exportB').onclick=()=>{const data={v:3,done,log,sank,pins,guru:Object.fromEntries(Object.entries(guru).map(([k,v])=>[k,{ack:v.ack}])),birth:LS.get('birth',null)};saveFile('antar-backup-'+today()+'.json',JSON.stringify(data),'application/json').then(r=>{$('bkMsg').textContent=r==='saved'?'Backup saved. Guru mantras are not included.':r==='declined'?'Backup cancelled.':'Saving files is not available here. Open Antar in a browser to save a backup.'})};
-$('importB').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.done)done=d.done;if(d.log)log=d.log;if(Array.isArray(d.sank))sank=d.sank;if(Array.isArray(d.pins))pins=d.pins;if(d.birth)LS.set('birth',d.birth);LS.set('done',done);LS.set('log',log);LS.set('sank',sank);LS.set('pins',pins);$('bkMsg').textContent='Restored.'}catch(err){$('bkMsg').textContent='That file could not be read.'}};
+$('exportB').onclick=()=>{const data={v:3,done,log,sank,pins,mine,guru:Object.fromEntries(Object.entries(guru).map(([k,v])=>[k,{ack:v.ack}])),birth:LS.get('birth',null)};saveFile('antar-backup-'+today()+'.json',JSON.stringify(data),'application/json').then(r=>{$('bkMsg').textContent=r==='saved'?'Backup saved. Guru mantras are not included.':r==='declined'?'Backup cancelled.':'Saving files is not available here. Open Antar in a browser to save a backup.'})};
+$('importB').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.done)done=d.done;if(d.log)log=d.log;if(Array.isArray(d.sank))sank=d.sank;if(Array.isArray(d.mine)){mine=d.mine;LS.set('mine',mine)}if(Array.isArray(d.pins))pins=d.pins;if(d.birth)LS.set('birth',d.birth);LS.set('done',done);LS.set('log',log);LS.set('sank',sank);LS.set('pins',pins);$('bkMsg').textContent='Restored.'}catch(err){$('bkMsg').textContent='That file could not be read.'}};
 $('offline').onclick=async()=>{if(!('caches' in window)){$('offMsg').textContent='Offline download works in the installed app.';return}try{const c=await caches.open('antar-audio-v2');const fs=[...Object.values(SOUNDS).filter(s=>s.f).map(s=>'audio/'+s.f),'audio/'+BELL.f];let n=0;for(const f of fs){await c.add(f);$('offMsg').textContent=`Saved ${++n} of ${fs.length}`}$('offMsg').textContent='All sounds saved for offline use.'}catch(e){$('offMsg').textContent='Could not save sounds here. Try in the installed app.'}};
 /* book import */
 const PROMPT_CHUNK=`You are extracting meditation practice from part of a book. List every concrete meditation technique, breathing exercise, visualisation, mantra, affirmation or mind exercise described in the text below, with the book's exact steps, any mantra wording, any brain state the book names (beta, alpha, theta, delta, gamma), timings, and how often to practise. Return JSON only: {"items":[{"name":"","steps":[""],"mantra":"","state":"","schedule":"","notes":""}]}. Return {"items":[]} if there are none.`;
