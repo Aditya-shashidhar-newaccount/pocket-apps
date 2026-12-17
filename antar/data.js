@@ -23,11 +23,12 @@ window.SOUNDS = {
 window.BELL={f:'bell.mp3',c:'"Tibetan Singing Bowl (Struck)" by Truthiswithin, freesound.org/s/193022, CC0'};
 window.GOALS=[
  {id:'mind',name:'Mind control',sub:'Silva: programme your mind, habits and body'},
- {id:'focus',name:'Concentration',sub:'Dharana, yoga meditation, Om'},
+ {id:'focus',name:'Concentration',sub:'So\'ham, dharana, yoga meditation, Om'},
  {id:'aware',name:'Mindfulness',sub:'Vipassana and everyday awareness'},
  {id:'breath',name:'Breath',sub:'Pranayama'},
  {id:'daily',name:'Daily rituals',sub:'Sandhyavandanam, Hanuman Chalisa'},
  {id:'deity',name:'Mantra by deity',sub:'One path for each deity'},
+ {id:'buddhist',name:'Buddhist and Zen',sub:'The Buddha\'s mindfulness, Zen, Bodhidharma and Shaolin, Tibetan'},
  {id:'tantra',name:'Tantra',sub:'The ten Mahavidyas, Vigyan Bhairav'},
  {id:'heal',name:'Healing and Reiki',sub:'Reiki and the healing course'}
 ];

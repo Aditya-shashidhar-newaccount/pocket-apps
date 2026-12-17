@@ -148,6 +148,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <script src="data.js"></script>
 <script src="sadhana.js"></script>
 <script src="extra.js"></script>
+<script src="buddha.js"></script>
 <script src="chart.js"></script>
 <script>
 {
@@ -164,7 +165,7 @@ const pct=(a,b)=>b?Math.round(a/b*100):0;
 /* ---------- build the path list ---------- */
 function expand(p){return{...p,levels:p.levels.map(lv=>({...lv,lessons:lv.lessons.flatMap(l=>{const n=(window.REPS||{})[l.id]||1;if(n<2)return[l];return Array.from({length:n},(_,k)=>({...l,id:k?l.id+'~'+(k+1):l.id,title:l.title+` (day ${k+1} of ${n})`,base:l.id}))})}))}}
 const ORDER=['silva','vipassana','focus','yoga','aware','mantra','pranayama','gayatri','chalisa','shiva','hanuman','ganesha','saraswati','vishnu','krishna','rama','durga','lakshmi','surya','guru','navagraha','mv_kali','mv_tara','mv_sundari','mv_bhuvaneshvari','mv_bhairavi','mv_chinnamasta','mv_dhumavati','mv_bagalamukhi','mv_matangi','mv_kamala','tantra','reiki','heal'];
-let BASE=[...PATHS,PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
+let BASE=[...PATHS,SOHAM_PATH,...BUDDHA_PATHS.slice(1),PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
 BASE.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 BASE.find(p=>p.id==='navagraha').free=1;
 let ALL=[],IDX={};
@@ -222,7 +223,7 @@ function renderToday(){const now=new Date(),tk=today();
  const due=sank.filter(s=>!s.ended&&sankDue(s,tk));const my=myPaths();
  const cur=my.find(p=>nextOf(p)&&!lockReason(nextOf(p).id))||my.find(p=>nextOf(p));
  const pinL=pins.map(id=>IDX[id]).filter(Boolean);
- const starts=[['silva','Calm and control the mind','Silva Mind Control, day by day'],['vipassana','See clearly','Vipassana: breath, body scan, metta'],['gayatri','Daily Vedic practice','Sandhyavandanam and Gayatri'],['reiki','Heal with touch','Reiki, with a 21-day self-treatment'],['yoga','Go inward','So\'ham, Trataka, Yoga Nidra']].filter(([id])=>ALL.find(p=>p.id===id));
+ const starts=[['silva','Calm and control the mind','Silva Mind Control, day by day'],['vipassana','See clearly','Vipassana: breath, body scan, metta'],['soham','The breath\'s own mantra','So\'ham sadhana in seven days'],['zen','Sit like a Buddha','Zen: zazen, koans, walking'],['bodhidharma','Train like Shaolin','Bodhidharma\'s wall-gazing, standing, Eight Brocades'],['gayatri','Daily Vedic practice','Sandhyavandanam and Gayatri'],['reiki','Heal with touch','Reiki, with a 21-day self-treatment'],['yoga','Go inward','So\'ham, Trataka, Yoga Nidra']].filter(([id])=>ALL.find(p=>p.id===id));
  $('v-today').innerHTML=`<p class="mute" style="margin:6px 0 4px">${now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</p>
  <div class="wk"><div class="big">${cur?'Continue your training':'Start your training'}</div>
  ${cur?`<p class="mute" style="margin:.3em 0 .8em">${esc(cur.name)} · Day ${course(cur).filter(x=>isDone(x.id)).length+1}: ${esc(nextOf(cur).title)}</p><div class="row"><button class="pri" data-lesson="${esc(nextOf(cur).id)}">${lockReason(nextOf(cur).id)?'View today\'s lesson':'Begin today\'s lesson'}</button><button data-go="mine">My courses</button><button data-go="home">Find a new course</button></div>`
