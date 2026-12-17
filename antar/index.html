@@ -90,13 +90,19 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .mini{font-size:13px;min-height:36px;padding:0 12px}
 .sugg{border-left:4px solid var(--acc);padding-left:12px;margin:14px 0}
 .qz .opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.qz .opts button{border-radius:999px;padding:9px 14px;min-height:42px}.qz .opts button[aria-pressed=true]{background:var(--acc);color:#141414;border-color:var(--acc);font-weight:600}
+.scale{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0}.scale button{min-height:48px;font-size:18px;padding:0}
+.ob{min-height:60vh;display:flex;flex-direction:column}.ob h1{font-size:28px;line-height:1.2}.ob .opts{display:flex;flex-direction:column;gap:10px;margin:16px 0}.ob .opts button{text-align:left;padding:14px 16px;border-radius:14px;min-height:52px;font-size:16px}.ob .opts button[aria-pressed=true]{background:var(--acc);color:#141414;border-color:var(--acc);font-weight:600}
+.dots15{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:10px 0}.dots15 i{height:10px;border-radius:5px;background:var(--line)}.dots15 i.on{background:#7fd1ae}.dots15 i.now{outline:2px solid #7fd1ae}
+.calmbtn{display:flex;align-items:center;gap:10px;width:100%;background:linear-gradient(135deg,#1f4a3e,#1d3350);border:1px solid #7fd1ae55;border-radius:16px;padding:14px;margin:6px 0 12px;text-align:left}
 </style>
 </head>
 <body>
-<header><b>Antara</b><nav id="nav"><button data-v="today" aria-current="true">Start</button><button data-v="mine">My courses</button><button data-v="home">Paths</button><button data-v="sank">Sankalpa</button><button data-v="chart">Chart</button><button data-v="import">Add a book</button><button data-v="sounds">Sounds</button><button data-v="about">Settings</button></nav></header>
+<header><b>Antara</b><nav id="nav"><button data-v="today" aria-current="true">Start</button><button data-v="calm">Calm now</button><button data-v="mine">My courses</button><button data-v="home">Paths</button><button data-v="sank">Sankalpa</button><button data-v="chart">Chart</button><button data-v="import">Add a book</button><button data-v="sounds">Sounds</button><button data-v="about">Settings</button></nav></header>
 <main>
 <section id="v-today"></section>
 <section id="v-mine" class="hide"></section>
+<section id="v-calm" class="hide"></section>
+<section id="v-anx" class="hide"></section>
 <section id="v-vedic" class="hide"></section>
 <section id="v-home" class="hide">
  <div class="hero"><div><h1>Your inner training</h1><p class="mute">Each path unlocks one day at a time, so the practice settles before you move on. Every session begins with breath control.</p>
@@ -151,6 +157,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <script src="extra.js"></script>
 <script src="buddha.js"></script>
 <script src="faiths.js"></script>
+<script src="anxiety.js"></script>
 <script src="chart.js"></script>
 <script>
 {
@@ -167,7 +174,7 @@ const pct=(a,b)=>b?Math.round(a/b*100):0;
 /* ---------- build the path list ---------- */
 function expand(p){return{...p,levels:p.levels.map(lv=>({...lv,lessons:lv.lessons.flatMap(l=>{const n=(window.REPS||{})[l.id]||1;if(n<2)return[l];return Array.from({length:n},(_,k)=>({...l,id:k?l.id+'~'+(k+1):l.id,title:l.title+` (day ${k+1} of ${n})`,base:l.id}))})}))}}
 const ORDER=['silva','vipassana','focus','yoga','aware','mantra','pranayama','gayatri','chalisa','shiva','hanuman','ganesha','saraswati','vishnu','krishna','rama','durga','lakshmi','surya','guru','navagraha','mv_kali','mv_tara','mv_sundari','mv_bhuvaneshvari','mv_bhairavi','mv_chinnamasta','mv_dhumavati','mv_bagalamukhi','mv_matangi','mv_kamala','tantra','reiki','heal'];
-let BASE=[...PATHS,SOHAM_PATH,...BUDDHA_PATHS.slice(1),...FAITH_PATHS,PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
+let BASE=[STEADY_PATH,CALM_PATH,...PATHS,SOHAM_PATH,...BUDDHA_PATHS.slice(1),...FAITH_PATHS,PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
 BASE.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 BASE.find(p=>p.id==='navagraha').free=1;
 let ALL=[],IDX={};
@@ -194,9 +201,9 @@ function streak(ids){let s=0;for(let k=0;k<400;k++){const d=addDays(today(),-k);
 const practisedDays=()=>Object.keys(log).filter(d=>Object.keys(log[d]).length).length;
 
 /* ---------- views ---------- */
-const VIEWS=['today','mine','vedic','home','path','lesson','sank','chart','import','sounds','about'];
+const VIEWS=['today','calm','anx','mine','vedic','home','path','lesson','sank','chart','import','sounds','about'];
 function show(v){for(const s of VIEWS)$('v-'+s).classList.toggle('hide',s!==v);for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.v===v||(['path','lesson'].includes(v)&&b.dataset.v==='home'));scrollTo(0,0)}
-function go(v){if(v==='today')renderToday();if(v==='mine')renderMine();if(v==='vedic')renderVedic();if(v==='home')renderHome();if(v==='sank')renderSank();if(v==='chart')renderChart();show(v)}
+function go(v){if(v==='today')renderToday();if(v==='calm')renderCalm();if(v==='anx')renderAnx();if(v==='mine')renderMine();if(v==='vedic')renderVedic();if(v==='home')renderHome();if(v==='sank')renderSank();if(v==='chart')renderChart();show(v)}
 $('nav').onclick=e=>{const v=e.target.dataset?.v;if(v)go(v)};
 document.addEventListener('click',e=>{const t=e.target;
  const p=t.closest('[data-path]');if(p){openPath(p.dataset.path);return}
@@ -213,7 +220,7 @@ function renderHome(){
  const gs=[{id:'all',name:'All'},...GOALS,...(books.length?[{id:'book',name:'From your books'}]:[])];
  $('goals').innerHTML=gs.map(g=>`<button aria-pressed="${g.id===goal}" data-g="${g.id}">${esc(g.name)}</button>`).join('');
  $('goalSub').textContent=(GOALS.find(g=>g.id===goal)||{}).sub||'';
- $('paths').innerHTML=ALL.filter(p=>goal==='all'||p.goal===goal).map(pathCard).join('')}
+ $('paths').innerHTML=ALL.filter(p=>!p.hidden&&(goal==='all'||p.goal===goal)).map(pathCard).join('')}
 $('goals').onclick=e=>{const g=e.target.dataset?.g;if(g){goal=g;renderHome()}};
 
 /* ---------- today ---------- */
@@ -222,11 +229,81 @@ function courseRow(p){const cs=course(p),d=cs.filter(x=>isDone(x.id)).length,n=n
  const target=n||daily[0];const why=n?lockReason(n.id):'';
  return `<div class="item" style="--pc:${esc(p.color)}"><span class="tick" style="background:${esc(p.color)};color:#141414">${n?d:'✓'}</span><div style="flex:1"><b>${esc(p.name)}</b><br><small>${n?`Day ${d+1} of ${cs.length}: ${esc(n.title)}${why?' · '+esc(why):''}`:cs.length?`Course complete${daily.length?' · daily practice: '+esc(daily[0].title):''}`:'Daily practice'}</small><div class="bar" style="margin-top:6px;height:6px"><i style="width:${cs.length?pct(d,cs.length):100}%;background:${esc(p.color)}"></i></div></div>${target?`<button class="mini${why?'':' pri'}" data-lesson="${esc(target.id)}">${why?'View':n&&d?'Continue':'Begin'}</button>`:''}<button class="mini" data-path="${p.id}" aria-label="Open ${esc(p.name)}">›</button></div>`}
 
+
+/* ---------- anxiety: Calm now + Steady plan ---------- */
+const HELP='If you are in crisis or thinking of harming yourself, call now: India Tele-MANAS 14416 · France 3114 · UK and Ireland 116 123 · US 988 · Emergency 112.';
+let calmFeel=null,anxStep=0,anxDraft=null;
+function scaleHtml(id){return `<div class="scale" id="${id}">${[...Array(11).keys()].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div><div class="row" style="justify-content:space-between"><small class="mute">0 calm</small><small class="mute">10 worst</small></div>`}
+function renderCalm(){const P=CALM_PATH.levels[0].lessons;const list=calmFeel?P.filter(l=>l.feel.includes(calmFeel)):P;const log=LS.get('anxlog',[]);
+ $('v-calm').innerHTML=`<h1>Calm now</h1><p class="mute">How do you feel right now? Tap one, then pick a practice. Each takes 2 to 10 minutes.</p>
+ <div class="chips" style="flex-wrap:wrap">${FEELINGS.map(([k,t])=>`<button aria-pressed="${calmFeel===k}" data-feel="${k}">${esc(t)}</button>`).join('')}</div>
+ ${list.map(l=>`<button class="lesson" data-calm="${l.id}"><span class="n">${l.min}′</span><div><b>${esc(l.title)}</b><br><small>${esc(l.sum)}</small></div></button>`).join('')}
+ ${log.length?`<div class="sec"><h2>Your last check-ins</h2></div>${log.slice(-5).reverse().map(x=>`<div class="item"><div style="flex:1"><b>${esc(IDX[x.id]?.l.title||'')}</b><br><small>${new Date(x.t).toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit'})}</small></div><b>${x.b} → ${x.a??'–'}</b></div>`).join('')}`:''}
+ <div class="sec"><h2>Steady: 15-day plan</h2></div><button class="calmbtn" data-go="anx"><span style="font-size:26px">🌿</span><div><b>${LS.get('anxp',null)?'Continue your plan':'Build my anxiety plan'}</b><br><small class="mute">Three five-day stages, about ten minutes a day.</small></div></button>
+ <p class="note" style="margin-top:18px">${esc(HELP)}</p>`;
+ $('v-calm').querySelectorAll('[data-feel]').forEach(b=>b.onclick=()=>{calmFeel=calmFeel===b.dataset.feel?null:b.dataset.feel;renderCalm()});
+ $('v-calm').querySelectorAll('[data-calm]').forEach(b=>b.onclick=()=>calmFlow(b.dataset.calm))}
+function calmFlow(id,back){const f=IDX[id];if(!f)return;const el=$('v-calm');
+ el.innerHTML=`<button id="cBack">← Back</button><h1 style="margin-top:14px">${esc(f.l.title)}</h1><p class="mute">${esc(f.l.sum)}</p><div class="lesson"><b>Before you start: how tense or anxious are you right now?</b>${scaleHtml('cB')}</div>`;show('calm');
+ $('cBack').onclick=()=>back?go(back):renderCalm();
+ $('cB').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const before=+b.dataset.n;const t0=Date.now();
+  window.AFTER=(ok,s)=>{const mins=Math.max(1,Math.round((Date.now()-t0)/60000));
+   el.innerHTML=`<h1>${ok?'Well done.':'Stopped early, that\'s fine.'}</h1><div class="lesson"><b>And now? How tense are you?</b>${scaleHtml('cA')}</div>`;show('calm');
+   $('cA').onclick=e2=>{const b2=e2.target.closest('[data-n]');if(!b2)return;const after=+b2.dataset.n;const log=LS.get('anxlog',[]);log.push({t:Date.now(),id,b:before,a:after});LS.set('anxlog',log.slice(-200));
+    const d=before-after;el.innerHTML=`<div class="lesson" style="text-align:center"><div style="font-size:44px">${d>0?'🌿':'🤍'}</div><h2>From ${before} to ${after} in ${mins} minute${mins>1?'s':''}</h2><p>${d>=2?'Your body shifted. Remember this tool: it works for you.':d>0?'A little lighter. Repeat it, or try another practice.':'Not much change yet. That\'s normal. Try another practice, or a longer one like deep rest.'}</p>
+    <div class="row" style="justify-content:center"><button class="pri" data-go="${back||'calm'}">Done</button><button id="cAgain">Another practice</button></div>${after>=8?`<p class="warn" style="margin-top:12px">${esc(HELP)}</p>`:''}</div>`;
+    $('cAgain').onclick=()=>{renderCalm();show('calm')}}};
+  startSession(f.l,f.p,f.l.min,null)}}
+const OBQ=[{k:'freq',q:'How often does anxiety show up for you?',multi:0,o:[['rare','Now and then'],['weekly','A few times a week'],['daily','Most days'],['always','Most of the day']]},
+ {k:'body',q:'Where do you feel it?',sub:'Tap all that apply.',multi:1,o:[['chest','Tight chest or short breath'],['heart','Racing heart'],['stomach','Knotted stomach'],['throat','Lump in the throat'],['jaw','Tight jaw, neck or shoulders'],['mind','Racing thoughts'],['sleep','Trouble sleeping']]},
+ {k:'when',q:'When does it tend to hit?',sub:'Tap all that apply.',multi:1,o:[['morning','Mornings'],['work','Work or study'],['social','Around people'],['health','Health worries'],['night','At night'],['random','Out of nowhere']]},
+ {k:'g1',q:'Over the last two weeks, how often have you felt nervous, anxious or on edge?',multi:0,o:[['0','Not at all'],['1','Several days'],['2','More than half the days'],['3','Nearly every day']]},
+ {k:'g2',q:'Over the last two weeks, how often have you not been able to stop or control worrying?',multi:0,o:[['0','Not at all'],['1','Several days'],['2','More than half the days'],['3','Nearly every day']]},
+ {k:'want',q:'What would you love to do with more ease?',sub:'Tap all that apply.',multi:1,o:[['sleep','Sleep well'],['work','Enjoy my work'],['people','Meet people and friends'],['travel','Travel'],['family','Be present with family'],['body','Feel at home in my body']]},
+ {k:'time',q:'When will you do your 10 minutes?',multi:0,o:[['07:30','Morning'],['13:00','Lunchtime'],['19:00','Evening'],['22:00','Before bed']]}];
+function stageOf(n){return n<=5?0:n<=10?1:2}
+function renderAnx(){const el=$('v-anx');const prof=LS.get('anxp',null);
+ if(!prof||anxStep>0){anxDraft=anxDraft||{body:[],when:[],want:[]};
+  if(anxStep===0){el.innerHTML=`<div class="ob"><p class="mute">Steady · anxiety plan</p><h1>Let's build a plan that fits your anxiety.</h1><p>Seven quick questions, about a minute. Then you get a 15-day plan: tools that calm you in minutes, an early warning system, and habits that keep you steady.</p><p class="note">Your answers stay on this device.</p><div style="flex:1"></div><button class="pri" id="obGo" style="min-height:52px">Start</button>${prof?'<button id="obX" style="margin-top:8px">Cancel</button>':''}</div>`;
+   $('obGo').onclick=()=>{anxStep=1;renderAnx()};if($('obX'))$('obX').onclick=()=>{anxDraft=null;anxStep=0;LS.set('anxp',prof);renderAnx()};if(prof&&anxStep===0&&!$('obX'))return;return}
+  const Q=OBQ[anxStep-1];const val=anxDraft[Q.k];
+  el.innerHTML=`<div class="ob"><div class="bar" style="height:6px"><i style="width:${anxStep/OBQ.length*100}%;background:#7fd1ae"></i></div><p class="mute" style="margin-top:10px">${anxStep} of ${OBQ.length}</p><h1>${esc(Q.q)}</h1>${Q.sub?`<p class="mute">${esc(Q.sub)}</p>`:''}
+  <div class="opts" id="obO">${Q.o.map(([v,t])=>`<button data-o="${v}" aria-pressed="${Q.multi?(val||[]).includes(v):val===v}">${esc(t)}</button>`).join('')}</div><div style="flex:1"></div>
+  <div class="row"><button id="obB">Back</button>${Q.multi?`<button class="pri" id="obN" style="flex:1">${(val||[]).length?'Next':'Skip'}</button>`:''}</div></div>`;
+  $('obB').onclick=()=>{anxStep--;renderAnx()};
+  $('obO').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const v=b.dataset.o;
+   if(Q.multi){const a=anxDraft[Q.k]||(anxDraft[Q.k]=[]);const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);b.setAttribute('aria-pressed',i<0);$('obN').textContent=a.length?'Next':'Skip'}
+   else{anxDraft[Q.k]=v;setTimeout(()=>{anxStep++;if(anxStep>OBQ.length){finishOb()}else renderAnx()},180)}};
+  if($('obN'))$('obN').onclick=()=>{anxStep++;if(anxStep>OBQ.length)finishOb();else renderAnx()};scrollTo(0,0);return}
+ // dashboard
+ const P=STEADY_PATH,cs=course(P),n=cs.filter(x=>isDone(x.id)).length,nx=nextOf(P),why=nx?lockReason(nx.id):'';const g=(+prof.g1||0)+(+prof.g2||0);
+ const day=Math.min(15,n+(nx&&!why?1:0)||1),st=stageOf(Math.max(1,n));const ex=EXPERIMENTS['s'+(stageOf(Math.max(1,n))+1)][Math.max(0,(Math.max(1,n)-1)%5)];
+ const lab=(k,v)=>(OBQ.find(q=>q.k===k).o.find(o=>o[0]===v)||[,''])[1].toLowerCase();
+ const log=LS.get('anxlog',[]);const drops=log.filter(x=>x.a!=null).map(x=>x.b-x.a);const avg=drops.length?(drops.reduce((a,b)=>a+b,0)/drops.length):null;
+ const stages=STEADY_PATH.levels.slice(0,3);
+ el.innerHTML=`<p class="mute">Steady · your 15-day anxiety plan</p><h1>${n>=15?'Plan complete':nx?`Day ${n+1}: ${esc(nx.title)}`:'Plan complete'}</h1>
+ <div class="dots15">${cs.map((x,i)=>`<i class="${isDone(x.id)?'on':''}${i===n?' now':''}"></i>`).join('')}</div>
+ ${nx?`<p class="mute">${esc(nx.sum)}</p><div class="row"><button class="pri" data-lesson="${nx.id}" style="min-height:48px">${why?'View today\'s lesson':'Begin today · '+nx.min+' min'}</button></div>${why?`<p class="note">${esc(why)}</p>`:''}`:`<div class="row"><button class="pri" data-lesson="std">Steady daily · 10 min</button></div>`}
+ <button class="calmbtn" data-go="calm"><span style="font-size:26px">🌬️</span><div><b>Anxious right now? Calm now</b><br><small class="mute">2 to 10 minute practices, picked by how you feel</small></div></button>
+ <div class="sec"><h2>Today's experiment</h2></div><div class="sugg"><p style="margin:.2em 0">${esc(ex)}</p></div>
+ <div class="sec"><h2>Your plan</h2><button class="mini" id="obRedo">Change answers</button></div>
+ ${stages.map((lv,i)=>`<div class="item" style="${i===st?'border-color:#7fd1ae':''}"><span class="tick" style="background:${i<st||n>=15?'#7fd1ae':'transparent'};color:#141414">${i<st||n>=15?'✓':i+1}</span><div style="flex:1"><b>${esc(lv.name)}</b><br><small>${esc(['Learn tools that calm anxious feelings in minutes.','Notice the early signs and respond before it builds.','Build daily habits that keep you steady.'][i])}</small></div></div>`).join('')}
+ <div class="lesson" style="margin-top:12px"><b>Built for you</b><p style="margin:.3em 0">You feel it most in: ${esc((prof.body||[]).map(v=>lab('body',v)).join(', ')||'not specified')}. It tends to hit: ${esc((prof.when||[]).map(v=>lab('when',v)).join(', ')||'not specified')}.</p>
+ <p style="margin:.3em 0">${(prof.body||[]).some(v=>['chest','heart'].includes(v))?'Your first tool is the physiological sigh: it works fastest on a racing heart and tight chest. ':''}${(prof.body||[]).includes('mind')?'For racing thoughts, Days 9 and 10 (defusion and worry time) matter most. ':''}${(prof.body||[]).includes('sleep')||(prof.when||[]).includes('night')?'For nights, keep 4-7-8 breathing and the 10-minute deep rest in Calm now. ':''}${(prof.when||[]).includes('social')?'Around people, use orienting and if-then plans (Days 3 and 8). ':''}</p>
+ <p class="note">Anxiety check (GAD-2): ${g} of 6. ${g>=3?'A score of 3 or more suggests anxiety worth discussing with a doctor or therapist. Steady can sit alongside that support.':'A lower score. Steady is a good fit for building skills.'}</p>
+ <a class="mini" href="${anxCal(prof)}" target="_blank" rel="noopener"><button class="mini">Add a daily reminder to Google Calendar</button></a></div>
+ ${drops.length?`<div class="sec"><h2>Your progress</h2></div><p>${drops.length} calm-now check-in${drops.length>1?'s':''}. On average your tension dropped by <b>${avg.toFixed(1)}</b> points.</p>`:''}
+ <p class="note" style="margin-top:18px">${esc(STEADY_PATH.note)}</p>`;
+ $('obRedo').onclick=()=>{anxDraft={...prof};anxStep=1;renderAnx()}}
+function finishOb(){LS.set('anxp',{...anxDraft,at:Date.now()});anxStep=0;anxDraft=null;if(!mine.includes('steady')){mine.unshift('steady');LS.set('mine',mine)}renderAnx();scrollTo(0,0)}
+function anxCal(p){const [h,m]=(p.time||'19:00').split(':');const d=new Date();d.setHours(+h,+m,0,0);if(d<new Date())d.setDate(d.getDate()+1);const f=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const e=new Date(d.getTime()+600000);
+ return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Steady: 10 minutes for my nervous system',details:'Open Antara and do today\'s Steady lesson.',dates:f(d)+'/'+f(e),recur:'RRULE:FREQ=DAILY;COUNT=15'}).toString()}
+
 /* ---------- questionnaire ---------- */
 const QZ={why:[['stress','Calm stress and anxiety'],['sleep','Sleep better'],['focus','Focus and concentration'],['mind','Control my mind and habits'],['aware','Be more mindful'],['spirit','Grow spiritually'],['devotion','Devotion and prayer'],['heal','Heal body and energy'],['planets','Strengthen my planets'],['energy','Energy and discipline']],
  trad:[['hindu','Hindu / Vedic'],['buddhist','Buddhist / Zen'],['christian','Christian'],['muslim','Islamic / Sufi'],['jewish','Jewish'],['sikh','Sikh'],['secular','No religion, just methods'],['open','Open to all']],
  time:[['10','About 10 minutes'],['20','About 20 minutes'],['40','30 minutes or more']]};
-const PTAG={silva:['secular','mind stress sleep focus heal energy spirit'],focus:['secular','focus mind'],vipassana:['buddhist secular','aware stress mind spirit'],aware:['secular','aware stress'],mantra:['hindu','focus spirit'],soham:['hindu','focus spirit stress aware'],yoga:['hindu secular','focus spirit sleep'],pranayama:['hindu secular','energy stress focus'],tantra:['hindu','spirit'],heal:['secular','heal sleep'],reiki:['secular','heal stress sleep'],
+const PTAG={steady:['secular','stress sleep aware'],silva:['secular','mind stress sleep focus heal energy spirit'],focus:['secular','focus mind'],vipassana:['buddhist secular','aware stress mind spirit'],aware:['secular','aware stress'],mantra:['hindu','focus spirit'],soham:['hindu','focus spirit stress aware'],yoga:['hindu secular','focus spirit sleep'],pranayama:['hindu secular','energy stress focus'],tantra:['hindu','spirit'],heal:['secular','heal sleep'],reiki:['secular','heal stress sleep'],
  sati:['buddhist secular','aware stress mind'],zen:['buddhist','aware focus mind spirit'],bodhidharma:['buddhist','energy mind focus'],tibetan:['buddhist','aware spirit stress'],
  christian:['christian','devotion spirit stress aware'],rosary:['christian','devotion spirit'],sufi:['muslim','devotion spirit'],jewish:['jewish','devotion spirit'],sikh:['sikh','devotion spirit focus'],
  gayatri:['hindu','devotion spirit planets'],chalisa:['hindu','devotion energy planets'],navagraha:['hindu','planets devotion']};
@@ -238,7 +315,7 @@ function recommend(a){const why=new Set(a.why||[]),tr=new Set(a.trad||[]);const 
   let sc=hits.length*3;if(!hits.length&&why.size)return null;
   if(pick){if(tm)sc+=4;else if(!universal)return null}
   if(tr.has('secular')&&universal)sc+=2;
-  if(why.has('planets')&&p.id==='navagraha')sc+=3;if(p.goal==='tantra')sc-=3;if(['silva','vipassana'].includes(p.id))sc+=1;
+  if(why.has('planets')&&p.id==='navagraha')sc+=3;if(why.has('stress')&&p.id==='steady')sc+=7;if(p.goal==='tantra')sc-=3;if(['silva','vipassana'].includes(p.id))sc+=1;
   if(a.time==='10'&&['zen','tibetan','bodhidharma','reiki'].includes(p.id))sc-=1;
   return{p,sc,hits}}).filter(Boolean).sort((x,y)=>y.sc-x.sc);
  const res=[];const per={};for(const r of out){const g=r.p.goal;if((per[g]||0)>=2)continue;per[g]=(per[g]||0)+1;res.push(r);if(res.length>=6)break}return res}
@@ -262,6 +339,7 @@ function renderToday(){const now=new Date(),tk=today();
  const pinL=hideDefault?[]:pins.map(id=>IDX[id]).filter(Boolean);
  const starts=[['silva','Calm and control the mind','Silva Mind Control, day by day'],['vipassana','See clearly','Vipassana: breath, body scan, metta'],['soham','The breath\'s own mantra','So\'ham sadhana in seven days'],['zen','Sit like a Buddha','Zen: zazen, koans, walking'],['bodhidharma','Train like Shaolin','Bodhidharma\'s wall-gazing, standing, Eight Brocades'],['gayatri','Daily Vedic practice','Sandhyavandanam and Gayatri'],['reiki','Heal with touch','Reiki, with a 21-day self-treatment'],['yoga','Go inward','So\'ham, Trataka, Yoga Nidra']].filter(([id])=>ALL.find(p=>p.id===id));
  $('v-today').innerHTML=`<p class="mute" style="margin:6px 0 4px">${now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</p>
+ <button class="calmbtn" data-go="calm"><span style="font-size:26px">🌬️</span><div><b>Feeling anxious? Calm now</b><br><small class="mute">${LS.get('anxp',null)?'Quick practices, or continue your Steady plan':'Quick practices, or build a 15-day anxiety plan'}</small></div></button>
  <div class="wk"><div class="big">${cur?'Continue your training':'Start your training'}</div>
  ${cur?`<p class="mute" style="margin:.3em 0 .8em">${esc(cur.name)} · Day ${course(cur).filter(x=>isDone(x.id)).length+1}: ${esc(nextOf(cur).title)}</p><div class="row"><button class="pri" data-lesson="${esc(nextOf(cur).id)}">${lockReason(nextOf(cur).id)?'View today\'s lesson':'Begin today\'s lesson'}</button><button data-go="mine">My courses</button><button data-go="home">Find a new course</button></div>`
  :(quizOpen||!LS.get('quiz',null))?quizCard():recoBlock(true)+`<div class="row" style="margin-top:8px"><button data-go="home">See all ${ALL.length} paths</button></div>`+(0?`<p class="mute" style="margin:.3em 0 .8em">Pick a course. Each one opens a lesson a day and builds from breath to depth.</p>${starts.map(([id,h,sub])=>`<button class="lesson" data-path="${id}"><span class="n">›</span><div><b>${esc(h)}</b><br><small>${esc(sub)}</small></div></button>`).join('')}<div class="row" style="margin-top:8px"><button data-go="home">See all ${ALL.length} paths</button></div>`:'')}
@@ -447,7 +525,7 @@ function end(complete){if(!S)return;const s=S;const ranEnough=elapsed(s)>=s.tota
   const reps=s.count+s.assumed,recits=s.l.parts.reduce((a,x)=>a+(x.recite&&x.recite.lines.length>40?x.recite.times||1:0),0);
   for(const k of sank)if(!k.ended&&k.path===s.p.id){const add=k.unit==='recitations'?recits||1:k.unit==='sessions'?1:k.unit==='minutes'?Math.round(elapsed(s)/60):reps;if(add>0){k.log[today()]=(k.log[today()]||0)+add}}LS.set('sank',sank)}
  else if(s.count){for(const k of sank)if(!k.ended&&k.path===s.p.id&&k.unit==='repetitions'){k.log[today()]=(k.log[today()]||0)+s.count}LS.set('sank',sank)}
- openLesson(s.l.id)}
+ if(window.AFTER){const f=window.AFTER;window.AFTER=null;f(!!(complete||ranEnough),s)}else openLesson(s.l.id)}
 
 /* ---------- sankalpa ---------- */
 function sankDays(s){/* list of the due dates of this sankalpa */const out=[];let d=s.start;for(let i=0;out.length<s.days&&i<2000;i++){const wd=new Date(d+'T12:00:00').getDay();if(!s.weekdays.length||s.weekdays.includes(wd))out.push(d);d=addDays(d,1)}return out}

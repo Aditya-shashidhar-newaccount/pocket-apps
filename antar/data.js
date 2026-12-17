@@ -22,6 +22,7 @@ window.SOUNDS = {
 };
 window.BELL={f:'bell.mp3',c:'"Tibetan Singing Bowl (Struck)" by Truthiswithin, freesound.org/s/193022, CC0'};
 window.GOALS=[
+ {id:'anxiety',name:'Anxiety',sub:'Steady: a 15-day plan, and Calm now'},
  {id:'mind',name:'Mind control',sub:'Silva: programme your mind, habits and body'},
  {id:'focus',name:'Concentration',sub:'So\'ham, dharana, yoga meditation, Om'},
  {id:'aware',name:'Mindfulness',sub:'Vipassana and everyday awareness'},
