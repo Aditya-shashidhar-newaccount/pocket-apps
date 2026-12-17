@@ -53,6 +53,8 @@ input{font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:2px 
 .note{font-size:14px;color:var(--mute)}
 #sug{display:grid;gap:4px;margin-top:4px}#sug button{justify-content:flex-start;text-align:left;font-weight:400;border-width:1px;min-height:40px}
 @media(max-width:560px){.route{grid-template-columns:1fr}.arrow{transform:rotate(90deg);margin:6px auto}}
+#peek{position:fixed;left:10px;right:10px;bottom:12px;background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px;display:none;align-items:center;gap:10px;z-index:9;box-shadow:0 6px 20px #0004}#peek span{flex:1;font-size:15px}#peek b{font-family:'Source Serif 4',serif}#peek button{min-height:40px}
+#art a.sel{outline:2px solid var(--red);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -75,6 +77,7 @@ input{font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:2px 
  <div class="row" style="margin-top:6px"><input id="find" placeholder="Find link…" aria-label="Find a link on this page"><button id="back">Back (+1)</button><button id="quit">Give up</button></div>
  <div id="trail"></div></div>
  <div class="wrap"><div id="art"></div></div>
+ <div id="peek" role="status"><span>Goes to <b id="peekT"></b></span><button id="peekGo" class="pri">Go</button><button id="peekX">Stay</button></div>
 </section>
 <div id="win" role="dialog" aria-label="Race finished"><div class="box"><h2 id="wH">You made it!</h2><p id="wP"></p><p id="wPath" class="note"></p><div class="row"><button class="pri" id="wShare">Copy result</button><button id="wHome">Home</button></div><p id="wMsg" class="note"></p></div></div>
 <script>
@@ -111,8 +114,10 @@ async function start(s,t,label){
  await load(s,false);
 }
 async function load(title,count){
+ hidePeek();const seq=(G.seq=(G.seq||0)+1);G.busy=true;
  $('art').innerHTML='<p class="load">Loading…</p>';$('find').value='';
- let data;try{data=await j(API+'?action=parse&page='+encodeURIComponent(title)+'&prop=text|displaytitle&redirects=1&disableeditsection=1&disablelimitreport=1&format=json&formatversion=2&origin=*')}catch(e){$('art').innerHTML='<p class="load">Could not load this article. Check your connection and tap Back.</p>';return}
+ let data;try{data=await j(API+'?action=parse&page='+encodeURIComponent(title)+'&prop=text|displaytitle&redirects=1&disableeditsection=1&disablelimitreport=1&format=json&formatversion=2&origin=*')}catch(e){if(!G)return;G.busy=false;if(seq===G.seq)$('art').innerHTML='<p class="load">Could not load this article. Check your connection and tap Back.</p>';return}
+ if(!G)return;G.busy=false;if(seq!==G.seq)return;
  if(data.error){$('art').innerHTML='<p class="load">That article does not exist.</p>';return}
  const t=data.parse.title;
  if(count){G.clicks++;$('clicks').textContent=G.clicks}
@@ -140,11 +145,19 @@ function render(title,html){
  $('art').replaceChildren(out);
 }
 function renderTrail(){$('trail').innerHTML=G.path.map(p=>`<span>${esc(p)}</span>`).join('')}
-$('art').addEventListener('click',e=>{const a=e.target.closest('a[data-to]');if(!a)return;e.preventDefault();if(!G||G.done)return;G.stack.push(G.cur);load(a.dataset.to,true)});
-$('back').onclick=()=>{if(!G||!G.stack.length)return;const p=G.stack.pop();load(p,true)};
+let peekA=null;
+function hidePeek(){$('peek').style.display='none';peekA?.classList.remove('sel');peekA=null}
+function go(a){hidePeek();if(!G||G.done||G.busy)return;G.stack.push(G.cur);load(a.dataset.to,true)}
+// A link's words can differ from where it goes ("music" may lead to "Music of India"). Show the real destination first; the target link and plain links go straight away.
+$('art').addEventListener('click',e=>{const a=e.target.closest('a[data-to]');if(!a)return;e.preventDefault();if(!G||G.done||G.busy)return;
+ const same=norm(a.textContent)===norm(a.dataset.to)||a.classList.contains('goal');
+ if(same||peekA===a){go(a);return}
+ hidePeek();peekA=a;a.classList.add('sel');$('peekT').textContent=a.dataset.to;$('peek').style.display='flex'});
+$('peekGo').onclick=()=>{if(peekA)go(peekA)};$('peekX').onclick=hidePeek;
+$('back').onclick=()=>{if(!G||G.busy||!G.stack.length)return;const p=G.stack.pop();load(p,true)};
 $('find').oninput=e=>{const q=e.target.value.trim().toLowerCase();let first=null;$('art').querySelectorAll('a[data-to]').forEach(a=>{const hit=q.length>1&&(a.textContent.toLowerCase().includes(q)||a.dataset.to.toLowerCase().includes(q));a.classList.toggle('hit',hit);if(hit&&!first)first=a});first?.scrollIntoView({block:'center',behavior:'smooth'})};
 $('quit').onclick=()=>{home()};
-function home(){clearInterval(timer);G=null;$('game').style.display='none';$('win').style.display='none';$('home').style.display='block';renderBests()}
+function home(){hidePeek();clearInterval(timer);G=null;$('game').style.display='none';$('win').style.display='none';$('home').style.display='block';renderBests()}
 function win(){G.done=true;clearInterval(timer);const ms=Date.now()-G.t0;
  $('wP').textContent=`${G.path[0]} → ${G.t} in ${G.clicks} clicks and ${fmt(ms)}.`;$('wPath').textContent='Route: '+G.path.join(' › ');
  const b=LS.get('bests',[]);b.unshift({s:G.path[0],t:G.t,c:G.clicks,ms,d:Date.now()});b.sort((x,y)=>x.c-y.c||x.ms-y.ms);LS.set('bests',b.slice(0,30));
