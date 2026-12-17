@@ -89,6 +89,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .jp{font-family:'Noto Serif JP',serif;color:#ffd38a;font-size:28px}
 .mini{font-size:13px;min-height:36px;padding:0 12px}
 .sugg{border-left:4px solid var(--acc);padding-left:12px;margin:14px 0}
+.qz .opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.qz .opts button{border-radius:999px;padding:9px 14px;min-height:42px}.qz .opts button[aria-pressed=true]{background:var(--acc);color:#141414;border-color:var(--acc);font-weight:600}
 </style>
 </head>
 <body>
@@ -149,6 +150,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <script src="sadhana.js"></script>
 <script src="extra.js"></script>
 <script src="buddha.js"></script>
+<script src="faiths.js"></script>
 <script src="chart.js"></script>
 <script>
 {
@@ -165,7 +167,7 @@ const pct=(a,b)=>b?Math.round(a/b*100):0;
 /* ---------- build the path list ---------- */
 function expand(p){return{...p,levels:p.levels.map(lv=>({...lv,lessons:lv.lessons.flatMap(l=>{const n=(window.REPS||{})[l.id]||1;if(n<2)return[l];return Array.from({length:n},(_,k)=>({...l,id:k?l.id+'~'+(k+1):l.id,title:l.title+` (day ${k+1} of ${n})`,base:l.id}))})}))}}
 const ORDER=['silva','vipassana','focus','yoga','aware','mantra','pranayama','gayatri','chalisa','shiva','hanuman','ganesha','saraswati','vishnu','krishna','rama','durga','lakshmi','surya','guru','navagraha','mv_kali','mv_tara','mv_sundari','mv_bhuvaneshvari','mv_bhairavi','mv_chinnamasta','mv_dhumavati','mv_bagalamukhi','mv_matangi','mv_kamala','tantra','reiki','heal'];
-let BASE=[...PATHS,SOHAM_PATH,...BUDDHA_PATHS.slice(1),PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
+let BASE=[...PATHS,SOHAM_PATH,...BUDDHA_PATHS.slice(1),...FAITH_PATHS,PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
 BASE.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 BASE.find(p=>p.id==='navagraha').free=1;
 let ALL=[],IDX={};
@@ -219,19 +221,50 @@ function myPaths(){const ids=[...mine,...ALL.filter(p=>started(p)&&!mine.include
 function courseRow(p){const cs=course(p),d=cs.filter(x=>isDone(x.id)).length,n=nextOf(p);const daily=p.levels.flatMap(lv=>lv.daily?lv.lessons:[]);
  const target=n||daily[0];const why=n?lockReason(n.id):'';
  return `<div class="item" style="--pc:${esc(p.color)}"><span class="tick" style="background:${esc(p.color)};color:#141414">${n?d:'✓'}</span><div style="flex:1"><b>${esc(p.name)}</b><br><small>${n?`Day ${d+1} of ${cs.length}: ${esc(n.title)}${why?' · '+esc(why):''}`:cs.length?`Course complete${daily.length?' · daily practice: '+esc(daily[0].title):''}`:'Daily practice'}</small><div class="bar" style="margin-top:6px;height:6px"><i style="width:${cs.length?pct(d,cs.length):100}%;background:${esc(p.color)}"></i></div></div>${target?`<button class="mini${why?'':' pri'}" data-lesson="${esc(target.id)}">${why?'View':n&&d?'Continue':'Begin'}</button>`:''}<button class="mini" data-path="${p.id}" aria-label="Open ${esc(p.name)}">›</button></div>`}
+
+/* ---------- questionnaire ---------- */
+const QZ={why:[['stress','Calm stress and anxiety'],['sleep','Sleep better'],['focus','Focus and concentration'],['mind','Control my mind and habits'],['aware','Be more mindful'],['spirit','Grow spiritually'],['devotion','Devotion and prayer'],['heal','Heal body and energy'],['planets','Strengthen my planets'],['energy','Energy and discipline']],
+ trad:[['hindu','Hindu / Vedic'],['buddhist','Buddhist / Zen'],['christian','Christian'],['muslim','Islamic / Sufi'],['jewish','Jewish'],['sikh','Sikh'],['secular','No religion, just methods'],['open','Open to all']],
+ time:[['10','About 10 minutes'],['20','About 20 minutes'],['40','30 minutes or more']]};
+const PTAG={silva:['secular','mind stress sleep focus heal'],focus:['secular','focus mind'],vipassana:['buddhist secular','aware stress mind'],aware:['secular','aware stress'],mantra:['hindu','focus spirit'],soham:['hindu','focus spirit stress aware'],yoga:['hindu secular','focus spirit sleep'],pranayama:['hindu secular','energy stress focus'],tantra:['hindu','spirit'],heal:['secular','heal sleep'],reiki:['secular','heal stress sleep'],
+ sati:['buddhist secular','aware stress mind'],zen:['buddhist','aware focus mind spirit'],bodhidharma:['buddhist','energy mind focus'],tibetan:['buddhist','aware spirit stress'],
+ christian:['christian','devotion spirit stress aware'],rosary:['christian','devotion spirit'],sufi:['muslim','devotion spirit'],jewish:['jewish','devotion spirit'],sikh:['sikh','devotion spirit focus'],
+ gayatri:['hindu','devotion spirit planets'],chalisa:['hindu','devotion energy planets'],navagraha:['hindu','planets devotion']};
+function ptag(p){if(PTAG[p.id])return PTAG[p.id];if(p.goal==='deity')return['hindu','devotion spirit planets'];if(p.goal==='tantra')return['hindu','spirit'];if(p.goal==='daily')return['hindu','devotion spirit'];return['secular','']}
+function recommend(a){const why=new Set(a.why||[]),tr=new Set(a.trad||[]);const anyTrad=tr.size&&!tr.has('open');
+ return ALL.filter(p=>!p.book&&!pathLocked(p)).map(p=>{const [t,w]=ptag(p);const ts=t.split(' '),ws=w.split(' ').filter(Boolean);const hits=ws.filter(x=>why.has(x));let sc=hits.length*2;
+  const tm=ts.some(x=>tr.has(x));if(anyTrad){if(tm)sc+=3;else sc-=6}else sc+=tm?1:0;
+  if(why.has('planets')&&p.id==='navagraha')sc+=3;if(p.goal==='tantra')sc-=2;if(a.time==='10'&&['zen','tibetan','bodhidharma'].includes(p.id))sc-=1;
+  return{p,sc,hits}}).filter(x=>x.sc>0).sort((x,y)=>y.sc-x.sc).slice(0,4)}
+let qzDraft=null;
+function quizCard(){const a=qzDraft||LS.get('quiz',null)||{why:[],trad:[],time:'20'};qzDraft=a;
+ const grp=(k,multi)=>`<div class="opts" data-q="${k}" data-multi="${multi?1:''}">${QZ[k].map(([v,t])=>`<button aria-pressed="${multi?(a[k]||[]).includes(v):a[k]===v}" data-v="${v}">${esc(t)}</button>`).join('')}</div>`;
+ return `<div class="qz"><div class="big">What brings you to Antar?</div><p class="mute" style="margin:.2em 0">Tap all that apply.</p>${grp('why',1)}
+ <b>Which traditions feel like home?</b><p class="mute" style="margin:.2em 0">Tap any.</p>${grp('trad',1)}<b>How much time a day?</b>${grp('time',0)}
+ <div class="row"><button class="pri" id="qzGo">Show my practices</button>${LS.get('quiz',null)?'<button id="qzCancel">Cancel</button>':''}</div></div>`}
+function bindQuiz(){const box=$('v-today');box.querySelectorAll('.qz .opts').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=g.dataset.q,v=b.dataset.v;
+  if(g.dataset.multi){const arr=qzDraft[k]||(qzDraft[k]=[]);const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);b.setAttribute('aria-pressed',i<0)}else{qzDraft[k]=v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+ if($('qzGo'))$('qzGo').onclick=()=>{LS.set('quiz',qzDraft);qzDraft=null;quizOpen=false;renderToday()};if($('qzCancel'))$('qzCancel').onclick=()=>{qzDraft=null;quizOpen=false;renderToday()}}
+let quizOpen=false;
+function recoBlock(hero){const a=LS.get('quiz',null);if(!a)return'';const r=recommend(a);const lab=Object.fromEntries(QZ.why);
+ return `${hero?`<p class="mute" style="margin:.3em 0 .6em">Recommended for you, from your answers. <button class="mini" id="qzRedo">Change answers</button></p>`:`<div class="sec"><h2>Recommended for you</h2><button class="mini" id="qzRedo">Change answers</button></div>`}${r.length?r.map(({p,hits})=>`<button class="lesson" data-path="${p.id}" style="--pc:${esc(p.color)}"><span class="n" style="background:${esc(p.color)};color:#141414">›</span><div><b>${esc(p.name)}</b><br><small>${hits.length?'For: '+hits.map(h=>esc(lab[h].toLowerCase())).join(', '):esc((p.blurb||'').slice(0,90))}</small></div></button>`).join(''):'<p class="note">Nothing matched those answers. Try ticking "Open to all".</p>'}`}
+
 function renderToday(){const now=new Date(),tk=today();
  const due=sank.filter(s=>!s.ended&&sankDue(s,tk));const my=myPaths();
  const cur=my.find(p=>nextOf(p)&&!lockReason(nextOf(p).id))||my.find(p=>nextOf(p));
- const pinL=pins.map(id=>IDX[id]).filter(Boolean);
+ const qa=LS.get('quiz',null),hideDefault=localStorage.getItem('antar.pins')==null&&qa&&(qa.trad||[]).length&&!qa.trad.some(t=>['hindu','open'].includes(t));
+ const pinL=hideDefault?[]:pins.map(id=>IDX[id]).filter(Boolean);
  const starts=[['silva','Calm and control the mind','Silva Mind Control, day by day'],['vipassana','See clearly','Vipassana: breath, body scan, metta'],['soham','The breath\'s own mantra','So\'ham sadhana in seven days'],['zen','Sit like a Buddha','Zen: zazen, koans, walking'],['bodhidharma','Train like Shaolin','Bodhidharma\'s wall-gazing, standing, Eight Brocades'],['gayatri','Daily Vedic practice','Sandhyavandanam and Gayatri'],['reiki','Heal with touch','Reiki, with a 21-day self-treatment'],['yoga','Go inward','So\'ham, Trataka, Yoga Nidra']].filter(([id])=>ALL.find(p=>p.id===id));
  $('v-today').innerHTML=`<p class="mute" style="margin:6px 0 4px">${now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</p>
  <div class="wk"><div class="big">${cur?'Continue your training':'Start your training'}</div>
  ${cur?`<p class="mute" style="margin:.3em 0 .8em">${esc(cur.name)} · Day ${course(cur).filter(x=>isDone(x.id)).length+1}: ${esc(nextOf(cur).title)}</p><div class="row"><button class="pri" data-lesson="${esc(nextOf(cur).id)}">${lockReason(nextOf(cur).id)?'View today\'s lesson':'Begin today\'s lesson'}</button><button data-go="mine">My courses</button><button data-go="home">Find a new course</button></div>`
- :`<p class="mute" style="margin:.3em 0 .8em">Pick a course. Each one opens a lesson a day and builds from breath to depth.</p>${starts.map(([id,h,sub])=>`<button class="lesson" data-path="${id}"><span class="n">›</span><div><b>${esc(h)}</b><br><small>${esc(sub)}</small></div></button>`).join('')}<div class="row" style="margin-top:8px"><button data-go="home">See all ${ALL.length} paths</button></div>`}
+ :(quizOpen||!LS.get('quiz',null))?quizCard():recoBlock(true)+`<div class="row" style="margin-top:8px"><button data-go="home">See all ${ALL.length} paths</button></div>`+(0?`<p class="mute" style="margin:.3em 0 .8em">Pick a course. Each one opens a lesson a day and builds from breath to depth.</p>${starts.map(([id,h,sub])=>`<button class="lesson" data-path="${id}"><span class="n">›</span><div><b>${esc(h)}</b><br><small>${esc(sub)}</small></div></button>`).join('')}<div class="row" style="margin-top:8px"><button data-go="home">See all ${ALL.length} paths</button></div>`:'')}
  <div class="row" style="margin-top:12px"><button class="mini" data-go="vedic">🪔 Take the Vedic route to heal your planets</button></div></div>
+ ${cur&&quizOpen?`<div class="wk">${quizCard()}</div>`:''}${cur&&!quizOpen?recoBlock():''}
  ${due.length||sank.some(s=>!s.ended)?`<div class="sec"><h2>Sankalpas</h2><button class="mini" data-go="sank">All sankalpas</button></div>${due.length?due.map(s=>sankRow(s)).join(''):'<p class="note">Nothing due today. Well kept.</p>'}`:''}
  ${pinL.length?`<div class="sec"><h2>Daily practice</h2><span class="note">Pin any daily practice from its path</span></div>${pinL.map(f=>{const ok=log[tk]?.[f.l.id];const st=streak([f.l.id]);return `<div class="item"><span class="tick ${ok?'ok':''}">${ok?'✓':''}</span><div><b>${esc(f.l.title)}</b><br><small>${esc(f.p.name)}${st?` · ${st}-day streak`:''}</small></div><button class="mini${ok?'':' pri'}" data-lesson="${f.l.id}">${ok?'Again':'Begin'}</button></div>`}).join('')}`:''}
- <p class="note" style="margin-top:22px">${practisedDays()} ${practisedDays()===1?'day':'days'} practised in total.</p>`}
+ ${cur||LS.get('quiz',null)?'':'<p class="note">Or skip the questions: <button class="mini" data-go="home">browse all paths</button></p>'}
+ <p class="note" style="margin-top:22px">${practisedDays()} ${practisedDays()===1?'day':'days'} practised in total.</p>`;bindQuiz();if($('qzRedo'))$('qzRedo').onclick=()=>{quizOpen=true;renderToday()}}
 function renderMine(){const my=myPaths();const act=my.filter(p=>nextOf(p)),fin=my.filter(p=>!nextOf(p));
  $('v-mine').innerHTML=`<h1>My courses</h1><p class="mute">Courses you have taken up. Open any lesson and its course is added here; remove one from its page.</p>
  ${act.length?`<div class="sec"><h2>In progress</h2></div>${act.map(courseRow).join('')}`:`<p class="note">No courses yet.</p><div class="row"><button class="pri" data-go="today">Start your training</button><button data-go="home">Browse paths</button></div>`}
@@ -497,8 +530,8 @@ $('reset').onclick=()=>{if($('reset').dataset.c){done={};log={};LS.set('done',do
 async function saveFile(name,text,type){let dl=null;try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}
 if(dl){try{await dl.save({filename:name,data:text});return 'saved'}catch(e){return e&&e.code==='declined'?'declined':'failed'}}
 if(window.claude)return 'failed';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();return 'saved'}
-$('exportB').onclick=()=>{const data={v:3,done,log,sank,pins,mine,guru:Object.fromEntries(Object.entries(guru).map(([k,v])=>[k,{ack:v.ack}])),birth:LS.get('birth',null)};saveFile('antar-backup-'+today()+'.json',JSON.stringify(data),'application/json').then(r=>{$('bkMsg').textContent=r==='saved'?'Backup saved. Guru mantras are not included.':r==='declined'?'Backup cancelled.':'Saving files is not available here. Open Antar in a browser to save a backup.'})};
-$('importB').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.done)done=d.done;if(d.log)log=d.log;if(Array.isArray(d.sank))sank=d.sank;if(Array.isArray(d.mine)){mine=d.mine;LS.set('mine',mine)}if(Array.isArray(d.pins))pins=d.pins;if(d.birth)LS.set('birth',d.birth);LS.set('done',done);LS.set('log',log);LS.set('sank',sank);LS.set('pins',pins);$('bkMsg').textContent='Restored.'}catch(err){$('bkMsg').textContent='That file could not be read.'}};
+$('exportB').onclick=()=>{const data={v:3,done,log,sank,pins,mine,quiz:LS.get('quiz',null),guru:Object.fromEntries(Object.entries(guru).map(([k,v])=>[k,{ack:v.ack}])),birth:LS.get('birth',null)};saveFile('antar-backup-'+today()+'.json',JSON.stringify(data),'application/json').then(r=>{$('bkMsg').textContent=r==='saved'?'Backup saved. Guru mantras are not included.':r==='declined'?'Backup cancelled.':'Saving files is not available here. Open Antar in a browser to save a backup.'})};
+$('importB').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.done)done=d.done;if(d.log)log=d.log;if(Array.isArray(d.sank))sank=d.sank;if(d.quiz)LS.set('quiz',d.quiz);if(Array.isArray(d.mine)){mine=d.mine;LS.set('mine',mine)}if(Array.isArray(d.pins))pins=d.pins;if(d.birth)LS.set('birth',d.birth);LS.set('done',done);LS.set('log',log);LS.set('sank',sank);LS.set('pins',pins);$('bkMsg').textContent='Restored.'}catch(err){$('bkMsg').textContent='That file could not be read.'}};
 $('offline').onclick=async()=>{if(!('caches' in window)){$('offMsg').textContent='Offline download works in the installed app.';return}try{const c=await caches.open('antar-audio-v2');const fs=[...Object.values(SOUNDS).filter(s=>s.f).map(s=>'audio/'+s.f),'audio/'+BELL.f];let n=0;for(const f of fs){await c.add(f);$('offMsg').textContent=`Saved ${++n} of ${fs.length}`}$('offMsg').textContent='All sounds saved for offline use.'}catch(e){$('offMsg').textContent='Could not save sounds here. Try in the installed app.'}};
 /* book import */
 const PROMPT_CHUNK=`You are extracting meditation practice from part of a book. List every concrete meditation technique, breathing exercise, visualisation, mantra, affirmation or mind exercise described in the text below, with the book's exact steps, any mantra wording, any brain state the book names (beta, alpha, theta, delta, gamma), timings, and how often to practise. Return JSON only: {"items":[{"name":"","steps":[""],"mantra":"","state":"","schedule":"","notes":""}]}. Return {"items":[]} if there are none.`;

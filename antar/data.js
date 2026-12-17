@@ -29,6 +29,7 @@ window.GOALS=[
  {id:'daily',name:'Daily rituals',sub:'Sandhyavandanam, Hanuman Chalisa'},
  {id:'deity',name:'Mantra by deity',sub:'One path for each deity'},
  {id:'buddhist',name:'Buddhist and Zen',sub:'The Buddha\'s mindfulness, Zen, Bodhidharma and Shaolin, Tibetan'},
+ {id:'faith',name:'Christian and other faiths',sub:'Christian prayer, the Rosary, Sufi dhikr, Jewish meditation, Sikh Naam Simran'},
  {id:'tantra',name:'Tantra',sub:'The ten Mahavidyas, Vigyan Bhairav'},
  {id:'heal',name:'Healing and Reiki',sub:'Reiki and the healing course'}
 ];
