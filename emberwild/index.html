@@ -64,6 +64,17 @@ body.touch #bBox{display:block}
 .act b{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .act small{display:flex;gap:4px;font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums}
 .act.no{opacity:.45}.act.lock{filter:grayscale(1)}
+#parley .card{text-align:left;display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}#paB{flex:1 1 auto;max-height:none;min-height:120px}
+.pa-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.pa-hd h3{margin:0}#paM{white-space:nowrap;color:var(--gold)}#paM b{letter-spacing:2px}
+.pa-up{background:rgba(255,215,90,.1);border:1px solid rgba(255,215,90,.35);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}.pa-up b:first-child{display:block;color:var(--gold)}
+.pa-in{color:var(--ink);margin:6px 0}.pa-w{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}.pa-w ul{margin:4px 0 0 18px;padding:0}
+.pa-l{background:rgba(255,255,255,.07);border-radius:12px 12px 12px 4px;padding:7px 10px;margin:6px 30px 6px 0}.pa-l.me{background:rgba(46,196,182,.18);border-radius:12px 12px 4px 12px;margin:6px 0 6px 30px;text-align:right}
+.pa-l i.up{color:#7dff9a;font-style:normal}.pa-l i.dn{color:#ff8a7a;font-style:normal}
+#paO{display:flex;flex-direction:column;gap:6px;margin-top:8px}.pa-o{text-align:left}.upa{display:inline-block;font-size:11px;font-weight:800;border-radius:8px;padding:1px 7px;margin-bottom:3px;background:rgba(255,255,255,.12)}
+.u-sama{background:rgba(120,200,255,.25)}.u-dana{background:rgba(255,215,90,.25)}.u-bheda{background:rgba(200,130,255,.25)}.u-danda{background:rgba(255,100,80,.28)}
+.pa-end{border-radius:12px;padding:8px 10px;margin:8px 0}.pa-end.yes{background:rgba(63,210,139,.18)}.pa-end.mid{background:rgba(255,255,255,.08)}.pa-end.no{background:rgba(255,90,70,.18)}.pa-end p,.pa-h p{margin:4px 0}
+.pa-h{background:rgba(255,215,90,.1);border-left:3px solid var(--gold);border-radius:8px;padding:8px 10px;margin:8px 0}
+#endH{text-align:left;max-height:30vh;overflow:auto;margin:8px 0;font-size:13px}#endH .eh{background:rgba(255,215,90,.08);border-radius:10px;padding:7px 9px;margin:5px 0}
 .act.warn{background:rgba(190,50,40,.75);opacity:1}
 #toasts{position:fixed;top:calc(56px + var(--sa-t));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,460px)}
 .toast{background:rgba(16,22,28,.85);border:1px solid var(--line);padding:8px 14px;border-radius:12px;font-weight:600;text-align:center;transition:opacity .5s,transform .5s;animation:tin .25s}
@@ -323,6 +334,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
 
 <div id="land" class="modal"><div class="card glass"><h3 id="lnT"></h3><div id="lnB" class="scroll"></div><button id="lnGo" class="big">Start</button></div></div>
 <div id="choice" class="modal"><div class="card glass"><h3 id="chT"></h3><p id="chX"></p><div id="chO"></div></div></div>
+<div id="parley" class="modal"><div class="card glass wide"><div class="pa-hd"><div><h3 id="paT"></h3><small id="paS" class="mut"></small></div><div id="paM"></div></div><div id="paB" class="scroll"></div><div id="paO"></div></div></div>
 <div id="loreM" class="modal"><div class="card glass"><div class="yr" style="color:var(--gold);font-weight:800;font-size:12px">📜 HISTORY CARD</div><h3 id="loT"></h3><p id="loF" style="color:var(--ink)"></p><b id="loQ"></b><div id="loO"></div></div></div>
 
 
@@ -355,6 +367,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
   <div class="card glass">
     <h2 id="endT">Victory</h2>
     <div id="endS" style="color:var(--mut)"></div>
+    <div id="endH"></div>
     <div id="endStats"></div>
     <button id="again" class="big">Play again</button>
     <button id="toTitle" class="ghost">Title screen</button>
