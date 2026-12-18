@@ -146,6 +146,10 @@ select option{color:#111}
   #quick{top:calc(50px + var(--sa-t));right:calc(116px + var(--sa-r));flex-direction:row}
 }
 #bBody ul{text-align:left;display:inline-block;margin:4px auto;padding-left:18px}
+.nar{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 4px}.nar span{font-size:30px}.nar b{color:var(--gold,#ffd75a);font-size:14px;letter-spacing:.04em}
+.sttext{font-size:17px;line-height:1.55;min-height:6.5em;padding:6px 8px;font-family:Georgia,'Times New Roman',serif;color:#f3ead7}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:#ffd75a}
+.medal{margin-left:6px}
 </style>
 </head>
 <body>
@@ -215,6 +219,15 @@ select option{color:#111}
   <h2 id="cvT" style="margin:0"></h2><div id="cvS" class="civinfo"></div>
   <div class="scroll" id="cvList"></div>
   <button class="ghost" data-back="camps">Back</button>
+</div></div>
+
+<div id="story" class="screen"><div class="card glass wide">
+  <div class="yr" id="stY"></div>
+  <div class="nar"><span id="stI">📜</span><b id="stN"></b></div>
+  <div id="stT" class="sttext"></div>
+  <div id="stDots" class="dots"></div>
+  <button id="stNext" class="big">Next</button>
+  <button id="stSkip" class="ghost">Skip story</button>
 </div></div>
 
 <div id="brief" class="screen"><div class="card glass wide">
