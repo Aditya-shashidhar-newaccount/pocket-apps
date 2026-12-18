@@ -37,6 +37,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #quick button{width:48px;height:48px;border-radius:14px;font-size:20px;position:relative}
 #quick button.on{outline:2px solid var(--gold)}
 #quick button.dim{opacity:.55}
+#quick #bAtk{display:none;background:rgba(200,45,35,.85);animation:atkp 1s infinite alternate}#quick #bAtk.show{display:block}#quick #bAtk small{background:#fff;color:#b22}
+@keyframes atkp{from{box-shadow:0 0 0 0 rgba(255,80,60,.7)}to{box-shadow:0 0 0 8px rgba(255,80,60,0)}}
 #quick button small{position:absolute;right:-4px;top:-4px;background:var(--gold);color:#1a1a1a;font-size:11px;font-weight:800;border-radius:9px;padding:1px 5px}
 #bBox{display:none}
 body.touch #bBox{display:block}
@@ -62,6 +64,7 @@ body.touch #bBox{display:block}
 .act b{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .act small{display:flex;gap:4px;font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums}
 .act.no{opacity:.45}.act.lock{filter:grayscale(1)}
+.act.warn{background:rgba(190,50,40,.75);opacity:1}
 #toasts{position:fixed;top:calc(56px + var(--sa-t));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,460px)}
 .toast{background:rgba(16,22,28,.85);border:1px solid var(--line);padding:8px 14px;border-radius:12px;font-weight:600;text-align:center;transition:opacity .5s,transform .5s;animation:tin .25s}
 .toast.tap{pointer-events:auto;cursor:pointer}.toast.out{opacity:0;transform:translateY(-6px)}
@@ -70,6 +73,8 @@ body.touch #bBox{display:block}
 .screen.show{display:grid}
 #title{background:radial-gradient(120% 90% at 50% 10%,rgba(16,23,29,.15),rgba(16,23,29,.85))}
 .card{max-width:440px;width:100%;padding:26px 22px;border-radius:24px;text-align:center}
+.screen>.card{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.screen>.card.wide{display:flex;flex-direction:column}.screen>.card.wide>*{flex-shrink:0}.screen>.card.wide>.scroll{flex:1 1 auto;min-height:140px;max-height:none}
 .logo{font-size:44px;font-weight:900;letter-spacing:-.02em;margin:0;background:linear-gradient(120deg,#ffd27a,#ff7b45 45%,#2ec4b6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tag{color:var(--mut);margin:4px 0 18px}
 .vs{display:flex;justify-content:center;gap:8px;align-items:center;font-weight:700;margin-bottom:16px;font-size:13px}
@@ -229,6 +234,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
 <div id="quest" class="glass"></div>
 <div id="miniWrap" class="glass"><canvas id="mini"></canvas></div>
 <div id="quick">
+  <button id="bAtk" class="glass" title="Go to where you are being attacked (H)">⚔️<small>!</small></button>
   <button id="bIdle" class="glass" title="Next idle villager (.)">👷<small id="idleN">0</small></button>
   <button id="bArmy" class="glass" title="Select all soldiers (Q)">⚔️</button>
   <button id="bHome" class="glass" title="Go to your Capital (Space)">🏰</button>
@@ -258,7 +264,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
     <div id="how"><ul>
       <li><b>Select:</b> tap a unit or building. Double-tap a unit to grab all of that kind on screen. On a computer, drag a box.</li>
       <li><b>Command:</b> with units selected, tap the ground to move, a tree, bush or stone to gather, or an enemy to attack. On a computer, right-click.</li>
-      <li><b>Look around:</b> drag to pan, pinch or scroll to zoom, tap the round map to jump.</li>
+      <li><b>Look around:</b> on a phone, drag to pan and pinch to zoom. On a laptop, two-finger scroll moves the map (or arrow keys / WASD, or push the mouse to the screen edge), pinch or the mouse wheel zooms. Tap the round map to jump.</li>
       <li><b>Economy:</b> Villagers carry goods to your Capital or a Storehouse. Houses raise population. Farms give steady grain.</li>
       <li><b>Ages:</b> advance at the Capital: Kingdom Age unlocks horses, elephants, axemen, rams and towers. Empire Age unlocks catapults, horse archers and the Great Temple.</li>
       <li><b>Counters:</b> Swordsmen beat horses and elephants, Archers beat Swordsmen, Axemen and Horsemen beat Archers, Rams and Catapults wreck buildings, Rishis heal.</li>
