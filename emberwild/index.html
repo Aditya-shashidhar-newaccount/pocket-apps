@@ -205,6 +205,7 @@ body.desk #toasts{top:calc(64px + var(--sa-t))}
 .diprow .dh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.diprow .dh small{color:var(--mut);width:100%}
 .diprow .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
 .diprow .da{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.diprow .pill{font-size:13px;padding:8px 11px}.pill:disabled{opacity:.4}
+.diprow.hl{outline:2px solid var(--gold)}.kinfo{font-size:13px;color:var(--ink);margin:6px 0;display:grid;gap:3px}.kinfo b{display:inline}
 .diplog{margin:12px 0;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);font-size:13px;display:flex;flex-direction:column;gap:4px}.diplog .me{color:#a9c4ff}.diplog .mut{color:var(--mut)}
 input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:10px;padding:9px 11px;flex:1;min-width:0;user-select:text;-webkit-user-select:text}
 .crd.on{outline:1px solid var(--gold)}
@@ -221,7 +222,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
   <div class="chip glass" id="popC" title="People: tap to learn about Houses"><i>👥</i><span id="pop">0/0</span></div>
   <div class="sp"></div>
   <div class="meta"><span id="era">Janapada Age</span> · <span id="clock">0:00</span></div>
-  <button id="bDip" class="glass" aria-label="Diplomacy" title="Diplomacy and chat">🤝</button>
+  <button id="bDip" class="glass" aria-label="Kingdoms" title="Kingdoms: info, envoys, gifts, alliances, war">👑</button>
   <button id="bMenu" class="glass" aria-label="Menu">⏸</button>
 </div>
 
@@ -320,7 +321,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
 
 
 <div id="dip" class="modal"><div class="card glass wide">
-  <h3>🤝 Diplomacy</h3>
+  <h3>👑 Kingdoms</h3>
   <div id="dipBody" class="scroll"></div>
   <button id="dipClose" class="big">Back to the battle</button>
 </div></div>
