@@ -1,0 +1,10 @@
+Emberwild: Ages of Bharat - art credits (all CC0 / public domain)
+
+- Characters and character animations: KayKit Adventurers and Character Animations by Kay Lousberg (kaylousberg.com), CC0.
+- Buildings, walls, nature, props: KayKit Medieval Hexagon Pack by Kay Lousberg, CC0.
+- Horses (Horse, Horse_White, animated): Quaternius, Ultimate Animated Animals, CC0 (quaternius.com).
+- Battering ram, catapult, palms: Kenney Castle Kit and Pirate Kit, CC0 (kenney.nl).
+- War elephant body: "mammoth" sculpt from github.com/oosawak/cc0-monsters (Grab3D), CC0. It was made with AI assistance;
+  the game simplifies it, recolours it grey and adds a howdah.
+- Sounds: generated in the browser at play time (no sound files).
+- Assets were fetched via github.com/series-ai/jam-ready-assets (a CC0 collection) and the original repositories.

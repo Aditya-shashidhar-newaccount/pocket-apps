@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<title>Emberwild</title>
+<title>Emberwild: Ages of Bharat</title>
 <style>
 :root{--ink:#f4efe4;--mut:#b9b2a4;--glass:rgba(16,22,28,.72);--line:rgba(255,255,255,.12);--teal:#3d7bff;--ember:#e4572e;--gold:#f2c14e;--sa-t:env(safe-area-inset-top);--sa-b:env(safe-area-inset-bottom);--sa-l:env(safe-area-inset-left);--sa-r:env(safe-area-inset-right)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -47,7 +47,7 @@ body.touch #bBox{display:block}
 #info .sub.warn{color:#ffb4a6}
 #info .hint{margin:0}
 .fac{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:8px;text-transform:uppercase;letter-spacing:.04em}
-.fac.f0{background:rgba(61,123,255,.28);color:#a9c4ff}.fac.f1{background:rgba(228,87,46,.25);color:#ffb19c}
+.fac.f0{background:rgba(61,123,255,.28);color:#a9c4ff}.fac.f1{background:rgba(228,87,46,.25);color:#ffb19c}.fac.f2{background:rgba(120,190,255,.2);color:#cfe6ff}
 .hp{height:6px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}.hp div{height:100%;background:linear-gradient(90deg,#3fd28b,#9cff7a)}
 .queue{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}.qi{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.08);position:relative;overflow:hidden;font-size:17px}.qi span{position:absolute;left:0;bottom:0;height:3px;background:var(--gold)}
 .groups{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.grp{padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:700}
@@ -92,6 +92,32 @@ body.touch #bBox{display:block}
 #endStats b{display:block;font-size:16px;color:var(--ink)}
 #menu .card button{display:block}
 .credit{font-size:11px;color:var(--mut);margin-top:12px}
+
+#quest{pointer-events:auto;cursor:pointer;max-width:min(320px,58vw)}
+#quest .o{display:flex;gap:6px;align-items:flex-start;color:var(--ink)}#quest .o.d{color:var(--mut);text-decoration:line-through}#quest .o em{font-style:normal;color:var(--gold);font-weight:800;margin-left:auto;padding-left:6px;white-space:nowrap}
+#quest.min .o:not(:first-of-type),#quest.min span{display:none}
+#say{position:fixed;left:50%;bottom:calc(10px + var(--sa-b));transform:translateX(-50%);width:min(560px,92vw);display:none;gap:10px;align-items:center;padding:10px 14px;border-radius:16px;z-index:5;cursor:pointer}
+#say.show{display:flex;animation:tin .25s}#say .pic{font-size:30px}#say b{display:block;color:var(--gold);font-size:12.5px}#say p{margin:1px 0 0;font-size:14px}
+body.panelup #say{bottom:calc(46vh + 14px)}
+.modal{position:fixed;inset:0;display:none;place-items:center;padding:16px;z-index:20;background:rgba(5,8,12,.55)}
+.modal.show{display:grid}
+.modal .card{max-height:92vh;overflow:auto;text-align:left}
+.modal h3{margin:0 0 6px;font-size:21px}.modal p{color:var(--mut);margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.08);margin-top:8px;border:1px solid rgba(255,255,255,.08)}
+.opt b{display:block}.opt small{color:var(--mut)}.opt.good{background:rgba(63,210,139,.22)}.opt.bad{background:rgba(255,93,93,.2)}
+.scroll{max-height:62vh;overflow:auto;margin:8px -4px;padding:0 4px}
+.wide{max-width:680px}
+.crd{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);margin-top:8px;border:1px solid rgba(255,255,255,.07)}
+.crd .ic{font-size:24px;width:34px;text-align:center}.crd b{display:block}.crd small{color:var(--mut)}.crd .st{margin-left:auto;color:var(--gold);font-weight:800;font-size:12px;white-space:nowrap}
+.crd.lock{opacity:.45}.crd.skip{opacity:.4;text-decoration:line-through}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.row label{color:var(--mut);font-size:12px;min-width:84px}
+select{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:10px;padding:7px 9px;flex:1;min-width:0}
+select option{color:#111}
+.pill{padding:7px 11px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:700}.pill.on{background:var(--gold);color:#1d1606}
+.civinfo{font-size:12px;color:var(--mut);margin:-2px 0 6px}
+#brief .yr{color:var(--gold);font-weight:800;font-size:12.5px}#brief ul{margin:6px 0 12px;padding-left:18px;color:var(--ink)}#brief li{margin:3px 0}
+.chron{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);margin-top:8px}.chron b{display:block}.chron small{color:var(--mut)}
+#mbtn{display:none}#mbtn.show{display:block;width:auto!important;padding:0 10px;font-size:13px!important;font-weight:800}
 @media (max-width:760px){
   #info{flex-basis:40%}
   #acts{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
@@ -119,6 +145,7 @@ body.touch #bBox{display:block}
   #miniWrap,#mini{width:96px;height:96px}
   #quick{top:calc(50px + var(--sa-t));right:calc(116px + var(--sa-r));flex-direction:row}
 }
+#bBody ul{text-align:left;display:inline-block;margin:4px auto;padding-left:18px}
 </style>
 </head>
 <body>
@@ -131,17 +158,18 @@ body.touch #bBox{display:block}
   <div class="chip glass" title="Stone"><i>🪨</i><span id="rs">0</span></div>
   <div class="chip glass" title="Population"><i>👥</i><span id="pop">0/0</span></div>
   <div class="sp"></div>
-  <div class="meta"><span id="era">Dawn</span> era · <span id="clock">0:00</span></div>
+  <div class="meta"><span id="era">Janapada Age</span> · <span id="clock">0:00</span></div>
   <button id="bMenu" class="glass" aria-label="Menu">⏸</button>
 </div>
 
 <div id="quest" class="glass"></div>
 <div id="miniWrap" class="glass"><canvas id="mini"></canvas></div>
 <div id="quick">
-  <button id="bIdle" class="glass" title="Next idle worker (.)">👷<small id="idleN">0</small></button>
+  <button id="bIdle" class="glass" title="Next idle villager (.)">👷<small id="idleN">0</small></button>
   <button id="bArmy" class="glass" title="Select all soldiers (Q)">⚔️</button>
-  <button id="bHome" class="glass" title="Go to your Hall (Space)">🏰</button>
+  <button id="bHome" class="glass" title="Go to your Capital (Space)">🏰</button>
   <button id="bBox" class="glass" title="Drag to select a group">▢</button>
+  <button id="mbtn" class="glass"></button>
 </div>
 
 <div id="panel" class="glass empty">
@@ -151,27 +179,66 @@ body.touch #bBox{display:block}
 </div>
 <div id="toasts"></div>
 
+<div id="say" class="glass"><div class="pic"></div><div><b></b><p></p></div></div>
+
 <div id="title" class="screen show">
   <div class="card glass">
     <h1 class="logo">Emberwild</h1>
-    <p class="tag">Grow a village, raise an army, take the wild.</p>
-    <div class="vs"><span class="a">Thornreach Wardens</span>vs<span class="b">Cinder Covenant</span></div>
-    <div class="seg"><button data-diff="easy">Gentle</button><button data-diff="normal">Fair</button><button data-diff="hard">Fierce</button></div>
-    <button id="play" class="big">Play</button>
+    <p class="tag">Ages of Bharat · build, battle and change history</p>
+    <button id="play" class="big">Campaigns</button>
+    <button id="custom" class="ghost">⚔️ Custom battle</button>
+    <button id="chronBtn" class="ghost">📜 Chronicle</button>
     <button id="howBtn" class="ghost">How to play</button>
     <div id="how"><ul>
       <li><b>Select:</b> tap a unit or building. Double-tap a unit to grab all of that kind on screen. On a computer, drag a box.</li>
       <li><b>Command:</b> with units selected, tap the ground to move, a tree, bush or stone to gather, or an enemy to attack. On a computer, right-click.</li>
       <li><b>Look around:</b> drag to pan, pinch or scroll to zoom, tap the round map to jump.</li>
-      <li><b>Economy:</b> Workers carry goods to your Castle or a Storehouse. Houses raise your population. Farms give steady grain once bushes run out.</li>
-      <li><b>Army:</b> Knights beat Berserkers, Berserkers beat Rangers, Rangers beat Knights. Mages blast groups. Research the Bronze Era at your Castle for Berserkers, Mages and Watchtowers.</li>
-      <li><b>Win</b> by destroying the Cinder Covenant's Castle. Lose if yours falls. The goal card at the top left guides you.</li>
+      <li><b>Economy:</b> Villagers carry goods to your Capital or a Storehouse. Houses raise population. Farms give steady grain.</li>
+      <li><b>Ages:</b> advance at the Capital: Kingdom Age unlocks horses, elephants, axemen, rams and towers. Empire Age unlocks catapults, horse archers and the Great Temple.</li>
+      <li><b>Counters:</b> Swordsmen beat horses and elephants, Archers beat Swordsmen, Axemen and Horsemen beat Archers, Rams and Catapults wreck buildings, Rishis heal.</li>
+      <li><b>Campaigns:</b> follow the goals card at the top left. Walk any unit to a glowing 📜 to read a piece of history and answer a question for a reward.</li>
     </ul></div>
     <div id="rec"></div>
     <div id="rot">Tip: turn your phone sideways for the best view.</div>
-    <div class="credit">An original game. Engine ideas inspired by the open-source openage project. 3D characters and buildings: KayKit by Kay Lousberg (CC0).</div>
+    <div class="credit">An original game. Engine ideas inspired by the open-source openage project. 3D art (all CC0): KayKit by Kay Lousberg, animals by Quaternius, siege and palms by Kenney, elephant adapted from a Grab3D mammoth.</div>
   </div>
 </div>
+
+<div id="camps" class="screen"><div class="card glass wide">
+  <h2 style="margin:0">Campaigns</h2>
+  <div class="row"><label>Difficulty</label><div class="seg" style="margin:0"><button data-diff="easy">Gentle</button><button data-diff="normal">Fair</button><button data-diff="hard">Fierce</button></div></div>
+  <div class="scroll" id="campList"></div>
+  <button class="ghost" data-back="title">Back</button>
+</div></div>
+
+<div id="campView" class="screen"><div class="card glass wide">
+  <h2 id="cvT" style="margin:0"></h2><div id="cvS" class="civinfo"></div>
+  <div class="scroll" id="cvList"></div>
+  <button class="ghost" data-back="camps">Back</button>
+</div></div>
+
+<div id="brief" class="screen"><div class="card glass wide">
+  <div class="yr" id="bY"></div><h2 id="bT" style="margin:2px 0 6px"></h2>
+  <div class="scroll" id="bBody"></div>
+  <button id="bGo" class="big">Begin</button>
+  <button class="ghost" data-back="campView">Back</button>
+</div></div>
+
+<div id="customS" class="screen"><div class="card glass wide">
+  <h2 style="margin:0 0 4px">Custom battle</h2>
+  <div class="scroll" id="cuBody"></div>
+  <button id="cuGo" class="big">Start battle</button>
+  <button class="ghost" data-back="title">Back</button>
+</div></div>
+
+<div id="chron" class="screen"><div class="card glass wide">
+  <h2 style="margin:0">Chronicle</h2><div class="civinfo">History cards you have found in campaigns.</div>
+  <div class="scroll" id="chList"></div>
+  <button class="ghost" data-back="title">Back</button>
+</div></div>
+
+<div id="choice" class="modal"><div class="card glass"><h3 id="chT"></h3><p id="chX"></p><div id="chO"></div></div></div>
+<div id="loreM" class="modal"><div class="card glass"><div class="yr" style="color:var(--gold);font-weight:800;font-size:12px">📜 HISTORY CARD</div><h3 id="loT"></h3><p id="loF" style="color:var(--ink)"></p><b id="loQ"></b><div id="loO"></div></div></div>
 
 <div id="menu" class="screen">
   <div class="card glass">
@@ -180,7 +247,7 @@ body.touch #bBox{display:block}
     <button id="snd" class="ghost">Sound</button>
     <button id="qual" class="ghost">Graphics</button>
     <button id="spd" class="ghost">Game speed</button>
-    <button id="restart" class="ghost">Restart match</button>
+    <button id="restart" class="ghost">Restart</button>
     <button id="quit" class="ghost">Quit to title</button>
     <div class="credit">Install: open this page on your phone and choose Add to Home Screen.</div>
   </div>
