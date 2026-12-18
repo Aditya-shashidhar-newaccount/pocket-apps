@@ -115,6 +115,9 @@ select{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px 
 select option{color:#111}
 .pill{padding:7px 11px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:700}.pill.on{background:var(--gold);color:#1d1606}
 .civinfo{font-size:12px;color:var(--mut);margin:-2px 0 6px}
+img.poster{display:block;width:calc(100% + 44px);max-width:none;margin:-26px -22px 12px;aspect-ratio:12/5;max-height:34vh;object-fit:cover;border-radius:24px 24px 0 0}
+#bBody>b{display:block;margin-top:6px}
+@media (max-height:460px){img.poster{max-height:24vh;margin-bottom:6px}}
 #brief .yr{color:var(--gold);font-weight:800;font-size:12.5px}#brief ul{margin:6px 0 12px;padding-left:18px;color:var(--ink)}#brief li{margin:3px 0}
 .chron{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);margin-top:8px}.chron b{display:block}.chron small{color:var(--mut)}
 #mbtn{display:none}#mbtn.show{display:block;width:auto!important;padding:0 10px;font-size:13px!important;font-weight:800}
@@ -150,6 +153,55 @@ select option{color:#111}
 .sttext{font-size:17px;line-height:1.55;min-height:6.5em;padding:6px 8px;font-family:Georgia,'Times New Roman',serif;color:#f3ead7}
 .dots{display:flex;gap:6px;justify-content:center;margin:6px 0}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:#ffd75a}
 .medal{margin-left:6px}
+
+/* ---------- v5 layout: bigger on phones, AoE-style bar on laptops ---------- */
+.act.tab{min-height:44px;flex-direction:row;gap:6px;background:rgba(255,255,255,.04)}.act.tab i{font-size:17px}.act.tab.on{background:rgba(242,193,78,.25);border-color:rgba(242,193,78,.6)}
+#xhair{position:fixed;left:50%;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;display:none;z-index:4}
+#xhair.show{display:block}#xhair:before,#xhair:after{content:'';position:absolute;background:#fff;box-shadow:0 0 4px #000}
+#xhair:before{left:22px;top:0;width:2px;height:46px}#xhair:after{top:22px;left:0;height:2px;width:46px}
+body.touch #bBox{display:none}
+body.touch{font-size:15px}
+body.touch #top .chip{padding:7px 12px;font-size:16px;min-width:70px;border-radius:14px}
+body.touch #top .meta{font-size:13px}
+body.touch #bMenu{width:44px;height:44px;font-size:20px}
+body.touch #quick button{width:56px;height:56px;font-size:24px;border-radius:16px}
+body.touch #quest{font-size:13.5px;max-width:min(340px,50vw)}
+body.touch #panel{padding:10px 12px;max-height:52vh}
+body.touch #info{flex-basis:210px}
+body.touch #info .nm{font-size:16px}body.touch #info .sub{font-size:13px}
+body.touch #acts{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+body.touch .act{min-height:72px;border-radius:14px}body.touch .act i{font-size:28px}body.touch .act b{font-size:12.5px}body.touch .act small{font-size:11px}
+body.touch .act.tab{min-height:48px}
+@media (max-height:460px){
+  body.touch #miniWrap{width:118px;height:118px;top:calc(58px + var(--sa-t))}body.touch #mini{width:118px;height:118px}
+  body.touch #quick{top:calc(184px + var(--sa-t));gap:7px}
+  body.touch #quick button{width:52px;height:52px}
+  body.touch #info{flex-basis:180px}
+  body.touch #clock{display:none}
+}
+/* laptops and desktops: a fixed command bar along the bottom, minimap in the corner */
+body.desk{font-size:15px}
+body.desk #panel,body.desk #panel.empty{display:flex;left:calc(12px + var(--sa-l));right:calc(240px + var(--sa-r));bottom:calc(12px + var(--sa-b));height:184px;max-height:none}
+body.desk #panel.empty #acts{display:none}body.desk #panel.empty{height:auto;right:auto;max-width:420px;padding:8px 12px}
+body.desk #info{flex-basis:280px}body.desk #info .nm{font-size:17px}
+body.desk #acts{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+body.desk .act{min-height:76px}body.desk .act i{font-size:28px}body.desk .act b{font-size:12.5px}body.desk .act small{font-size:11px}
+body.desk #miniWrap{top:auto;bottom:calc(12px + var(--sa-b));right:calc(12px + var(--sa-r));width:216px;height:216px;border-radius:18px}
+body.desk #mini{width:216px;height:216px}
+body.desk #quick{top:auto;bottom:calc(240px + var(--sa-b));right:calc(12px + var(--sa-r));flex-direction:row}
+body.desk #quick button{width:52px;height:52px;font-size:22px}
+body.desk #top .chip{font-size:16px;padding:8px 14px}
+body.desk #say{bottom:calc(210px + var(--sa-b))}
+body.desk #toasts{top:calc(64px + var(--sa-t))}
+
+#bDip{pointer-events:auto;width:38px;height:38px;border-radius:12px;font-size:18px}body.touch #bDip{width:44px;height:44px;font-size:20px}
+.diprow{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);margin-top:8px}
+.diprow .dh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.diprow .dh small{color:var(--mut);width:100%}
+.diprow .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.diprow .da{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.diprow .pill{font-size:13px;padding:8px 11px}.pill:disabled{opacity:.4}
+.diplog{margin:12px 0;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);font-size:13px;display:flex;flex-direction:column;gap:4px}.diplog .me{color:#a9c4ff}.diplog .mut{color:var(--mut)}
+input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:10px;padding:9px 11px;flex:1;min-width:0;user-select:text;-webkit-user-select:text}
+.crd.on{outline:1px solid var(--gold)}
 </style>
 </head>
 <body>
@@ -163,6 +215,7 @@ select option{color:#111}
   <div class="chip glass" title="Population"><i>👥</i><span id="pop">0/0</span></div>
   <div class="sp"></div>
   <div class="meta"><span id="era">Janapada Age</span> · <span id="clock">0:00</span></div>
+  <button id="bDip" class="glass" aria-label="Diplomacy" title="Diplomacy and chat">🤝</button>
   <button id="bMenu" class="glass" aria-label="Menu">⏸</button>
 </div>
 
@@ -176,6 +229,7 @@ select option{color:#111}
   <button id="mbtn" class="glass"></button>
 </div>
 
+<div id="xhair"></div>
 <div id="panel" class="glass empty">
   <div id="info"></div>
   <button id="bDesel" aria-label="Clear selection">✕</button>
@@ -189,6 +243,7 @@ select option{color:#111}
   <div class="card glass">
     <h1 class="logo">Emberwild</h1>
     <p class="tag">Ages of Bharat · build, battle and change history</p>
+    <button id="pfBtn" class="pill" style="margin:-6px auto 12px;display:block">👤 Player</button>
     <button id="play" class="big">Campaigns</button>
     <button id="custom" class="ghost">⚔️ Custom battle</button>
     <button id="chronBtn" class="ghost">📜 Chronicle</button>
@@ -222,6 +277,7 @@ select option{color:#111}
 </div></div>
 
 <div id="story" class="screen"><div class="card glass wide">
+  <img id="stImg" class="poster" alt="">
   <div class="yr" id="stY"></div>
   <div class="nar"><span id="stI">📜</span><b id="stN"></b></div>
   <div id="stT" class="sttext"></div>
@@ -231,6 +287,7 @@ select option{color:#111}
 </div></div>
 
 <div id="brief" class="screen"><div class="card glass wide">
+  <img id="bImg" class="poster" alt="">
   <div class="yr" id="bY"></div><h2 id="bT" style="margin:2px 0 6px"></h2>
   <div class="scroll" id="bBody"></div>
   <button id="bGo" class="big">Begin</button>
@@ -253,6 +310,19 @@ select option{color:#111}
 <div id="choice" class="modal"><div class="card glass"><h3 id="chT"></h3><p id="chX"></p><div id="chO"></div></div></div>
 <div id="loreM" class="modal"><div class="card glass"><div class="yr" style="color:var(--gold);font-weight:800;font-size:12px">📜 HISTORY CARD</div><h3 id="loT"></h3><p id="loF" style="color:var(--ink)"></p><b id="loQ"></b><div id="loO"></div></div></div>
 
+
+<div id="dip" class="modal"><div class="card glass wide">
+  <h3>🤝 Diplomacy</h3>
+  <div id="dipBody" class="scroll"></div>
+  <button id="dipClose" class="big">Back to the battle</button>
+</div></div>
+<div id="prof" class="modal"><div class="card glass">
+  <h3>👤 Players</h3>
+  <p>Each player keeps their own campaign progress and medals on this device.</p>
+  <div id="pfList" class="scroll"></div>
+  <div class="row"><input id="pfName" maxlength="20" placeholder="New player name" autocomplete="off"><button id="pfAdd" class="pill on">Add player</button></div>
+  <button id="pfClose" class="ghost">Done</button>
+</div></div>
 <div id="menu" class="screen">
   <div class="card glass">
     <h2 style="margin:0 0 12px">Paused</h2>
