@@ -23,7 +23,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #top{position:fixed;top:calc(8px + var(--sa-t));left:calc(8px + var(--sa-l));right:calc(8px + var(--sa-r));display:flex;gap:6px;align-items:center;pointer-events:none}
 #top .chip{pointer-events:auto;display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:12px;font-weight:700;font-variant-numeric:tabular-nums;min-width:62px}
 #top .chip i{font-style:normal}
-#top .chip.full{color:#ffb4a6}
+#top .chip.full{color:#fff;background:rgba(200,60,40,.75);animation:popP 1.2s infinite}#top .chip.near{color:#ffd27a}@keyframes popP{50%{box-shadow:0 0 0 4px rgba(255,120,90,.35)}}
+#popC{cursor:pointer}.act.hint{outline:2px solid var(--gold)}
 #top .sp{flex:1}
 #top .meta{font-weight:600;color:var(--mut);font-size:12px}
 #quest{position:fixed;left:calc(8px + var(--sa-l));top:calc(54px + var(--sa-t));max-width:min(300px,56vw);padding:8px 12px;border-radius:14px;font-size:12.5px;display:flex;flex-direction:column;gap:2px;pointer-events:none}
@@ -109,6 +110,11 @@ body.panelup #say{bottom:calc(46vh + 14px)}
 .wide{max-width:680px}
 .crd{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);margin-top:8px;border:1px solid rgba(255,255,255,.07)}
 .crd .ic{font-size:24px;width:34px;text-align:center}.crd b{display:block}.crd small{color:var(--mut)}.crd .st{margin-left:auto;color:var(--gold);font-weight:800;font-size:12px;white-space:nowrap}
+.crd.pic{flex-wrap:wrap;padding:0;overflow:hidden;gap:0}.crd.pic .cimg{width:100%;aspect-ratio:12/4.2;object-fit:cover;display:block;background:linear-gradient(90deg,#2a3a2a,#3a3a2a)}
+.crd.pic .ctx{flex:1;padding:10px 12px}.crd.pic em{display:block;font-style:normal;color:var(--ink);font-size:13px;margin-top:3px;opacity:.9}.crd.pic .st{padding:10px 12px;align-self:flex-start}
+#cvS{max-height:28vh;overflow:auto;text-align:left}
+#lnB{max-height:62vh;overflow:auto;text-align:left}#lnB p{color:var(--ink);margin:6px 0}#lnB .mut{color:var(--mut)}
+.hrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07);margin-top:6px}.hrow>span:first-child{font-size:22px}.hrow small{display:block;color:var(--mut)}.hrow i.foe{font-style:normal;font-size:11px;color:#ffb4a6;margin-left:4px}
 .crd.lock{opacity:.45}.crd.skip{opacity:.4;text-decoration:line-through}
 .row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.row label{color:var(--mut);font-size:12px;min-width:84px}
 select{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:10px;padding:7px 9px;flex:1;min-width:0}
@@ -212,7 +218,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
   <div class="chip glass" title="Grain"><i>🌾</i><span id="rg">0</span></div>
   <div class="chip glass" title="Timber"><i>🪵</i><span id="rt">0</span></div>
   <div class="chip glass" title="Stone"><i>🪨</i><span id="rs">0</span></div>
-  <div class="chip glass" title="Population"><i>👥</i><span id="pop">0/0</span></div>
+  <div class="chip glass" id="popC" title="People: tap to learn about Houses"><i>👥</i><span id="pop">0/0</span></div>
   <div class="sp"></div>
   <div class="meta"><span id="era">Janapada Age</span> · <span id="clock">0:00</span></div>
   <button id="bDip" class="glass" aria-label="Diplomacy" title="Diplomacy and chat">🤝</button>
@@ -271,6 +277,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
 </div></div>
 
 <div id="campView" class="screen"><div class="card glass wide">
+  <img id="cvImg" class="poster" alt="">
   <h2 id="cvT" style="margin:0"></h2><div id="cvS" class="civinfo"></div>
   <div class="scroll" id="cvList"></div>
   <button class="ghost" data-back="camps">Back</button>
@@ -307,6 +314,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
   <button class="ghost" data-back="title">Back</button>
 </div></div>
 
+<div id="land" class="modal"><div class="card glass"><h3 id="lnT"></h3><div id="lnB" class="scroll"></div><button id="lnGo" class="big">Start</button></div></div>
 <div id="choice" class="modal"><div class="card glass"><h3 id="chT"></h3><p id="chX"></p><div id="chO"></div></div></div>
 <div id="loreM" class="modal"><div class="card glass"><div class="yr" style="color:var(--gold);font-weight:800;font-size:12px">📜 HISTORY CARD</div><h3 id="loT"></h3><p id="loF" style="color:var(--ink)"></p><b id="loQ"></b><div id="loO"></div></div></div>
 
