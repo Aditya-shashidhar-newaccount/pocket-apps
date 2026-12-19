@@ -101,6 +101,7 @@ select,input[type=text],input[type=search]{font:inherit;border:1px solid var(--l
 .circuit h3{font-size:17px}
 .hint{background:#fff7e8;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin-bottom:10px}
 .homeline{background:#fff;border-left:3px solid #c8952b;padding:6px 10px;border-radius:6px;font-weight:600}
+.appcard{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;color:inherit;text-decoration:none}.appcard span{font-size:28px}.appcard p{margin:2px 0 0;font-size:13px;color:#7a6a5a}
 .short{background:#fff7ea;border:1px solid #efd9b0;border-radius:14px;padding:12px 14px;margin:12px 0}
 .short b{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#9a5a1c}.short p{margin:6px 0 4px;font-size:16px;line-height:1.55}
 .linkbtn{background:none;border:0;color:var(--accent,#c2561a);font-weight:600;padding:0;font-size:14px}
@@ -528,7 +529,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet(); close
 // ----- read aloud
 let spQueue=[], spRate=LS.get("rate",1), spPaused=false;
 function pickVoice(){const vs=speechSynthesis.getVoices(); return vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))}
+const NT=window.TirthaTTS||null; let ntPoll=null;
 function speak(text,label){
+  if(NT){ const parts=text.replace(/\s+/g," ").match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[text]; const ch=[]; let cur=""; parts.forEach(x=>{ if((cur+x).length>220&&cur){ch.push(cur);cur=x} else cur+=x}); if(cur) ch.push(cur);
+    NT.speak(ch.map(c=>c.trim()).join("\n"), spRate); spPaused=false;
+    $("#spText").textContent="Reading: "+label; $("#speakbar").style.display="flex"; $("#spPause").textContent="⏸"; $("#spSpeed").textContent=spRate+"×";
+    clearInterval(ntPoll); let seen=false; ntPoll=setInterval(()=>{ const on=NT.isSpeaking(); if(on) seen=true; else if(seen&&!spPaused){ clearInterval(ntPoll); $("#speakbar").style.display="none" } },800); return }
   if(!("speechSynthesis" in window)){alert("Your browser can't read aloud."); return}
   speechSynthesis.cancel(); spPaused=false;
   spQueue=text.replace(/\s+/g," ").match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[text];
@@ -550,8 +556,9 @@ function speakTemple(t){
   { const st=(ARCH_TOUR[styleOf(t)]||ARCH_TOUR.Nagara).map(k=>ARCH_STEP[k]).filter(Boolean); s+=` A walk through the temple. `+st.map((x,k)=>`Step ${k+1}, ${x[1]}. ${x[2]} Look for: ${x[3]}`).join(" ")+" "; }
   speak(s,t.n);
 }
-$("#spStop").onclick=()=>{speechSynthesis.cancel(); $("#speakbar").style.display="none"};
-$("#spPause").onclick=()=>{ if(spPaused){speechSynthesis.resume(); spPaused=false; $("#spPause").textContent="⏸"} else {speechSynthesis.pause(); spPaused=true; $("#spPause").textContent="▶"} };
+$("#spStop").onclick=()=>{ if(NT){NT.stop(); clearInterval(ntPoll)} else speechSynthesis.cancel(); $("#speakbar").style.display="none"};
+$("#spPause").onclick=()=>{ if(NT){ if(spPaused){NT.resume(); spPaused=false; $("#spPause").textContent="⏸"} else {NT.pause(); spPaused=true; $("#spPause").textContent="▶"} return }
+  if(spPaused){speechSynthesis.resume(); spPaused=false; $("#spPause").textContent="⏸"} else {speechSynthesis.pause(); spPaused=true; $("#spPause").textContent="▶"} };
 $("#spSpeed").onclick=()=>{spRate=spRate===1?1.25:spRate===1.25?0.85:1; LS.set("rate",spRate); $("#spSpeed").textContent=spRate+"×"; if(curT) speakTemple(curT)};
 if("speechSynthesis" in window) speechSynthesis.onvoiceschanged=()=>{};
 
@@ -743,6 +750,7 @@ function renderHome(){
    <div class="hsec"><h3>What are you praying for?</h3><div class="hscroll">${INTENTS.map(i=>`<button class="pray" data-int="${i.k}"><span class="ic">${i.ic}</span>${esc(i.l)}</button>`).join("")}</div></div>
    ${mine.length?`<div class="hsec"><h3>For you <button class="linkbtn" id="editPref">Change</button></h3><div class="hscroll">${mine.map(miniCard).join("")}</div></div>`:""}
    ${recent.length?`<div class="hsec"><h3>Recently viewed</h3><div class="hscroll">${recent.map(miniCard).join("")}</div></div>`:""}
+   ${/TirthaApp/.test(navigator.userAgent)||!/Android/i.test(navigator.userAgent)?"":`<a class="appcard" href="Tirtha.apk" download><span>📲</span><div><b>Get the Android app</b><p>Install Tirtha like a normal app: opens without the browser and reads aloud with your phone's voice.</p></div></a>`}
    <div class="hsec"><h3>Explore by deity</h3><div class="dgrid">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="dcell" data-dshow="${esc(d)}">${dface(d)}${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}<span class="note" style="font-size:10.5px">${cnt(d)}</span></button>`).join("")}</div></div>
    <div class="hsec"><h3>Stories from your books <button class="linkbtn" id="allBooks">See all</button></h3><div class="hscroll">${books.map(miniCard).join("")}</div></div>
    <div class="hsec"><h3>Browse by state</h3><div class="hscroll" style="flex-wrap:wrap">${[...new Set(T.map(t=>t.s))].sort().map(st=>`<button class="chip" data-hst="${esc(st)}">${esc(st)}</button>`).join("")}</div></div>

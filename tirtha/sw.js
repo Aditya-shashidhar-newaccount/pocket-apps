@@ -1,4 +1,4 @@
-const V='tirtha-v5';
+const V='tirtha-v6';
 const SHELL=['./','index.html','content.js','visit.js','guide.js','forms.js','temples.json','book_stories.json','manifest.json','icon-192.png',
 'lib/leaflet.css','lib/leaflet.js',
 'lib/MarkerCluster.css','lib/leaflet.markercluster.js'];
