@@ -225,6 +225,57 @@ body.desk #toasts{top:calc(64px + var(--sa-t))}
 .diplog{margin:12px 0;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);font-size:13px;display:flex;flex-direction:column;gap:4px}.diplog .me{color:#a9c4ff}.diplog .mut{color:var(--mut)}
 input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:10px;padding:9px 11px;flex:1;min-width:0;user-select:text;-webkit-user-select:text}
 .crd.on{outline:1px solid var(--gold)}
+
+/* ---------- v14 phone landscape: game-style HUD, the map gets the screen ---------- */
+body.phone{font-size:13px}
+body.phone #top{top:calc(4px + var(--sa-t));left:calc(6px + var(--sa-l));right:calc(6px + var(--sa-r));gap:4px;height:30px}
+body.phone #top .chip{background:rgba(10,14,18,.62);border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:3px 8px;min-width:0;font-size:13.5px;border-radius:9px;height:28px;gap:4px}
+body.phone #top .chip i{font-size:14px}
+body.phone #top .meta{display:none}
+body.phone #bDip,body.phone #bMenu,body.phone #bFull{width:32px;height:30px;font-size:16px;border-radius:9px;box-shadow:none}
+#bFull{display:none;pointer-events:auto}body.phone #bFull{display:block}body.phone.fs #bFull{display:none}
+body.phone #quest{top:calc(38px + var(--sa-t));left:calc(6px + var(--sa-l));max-width:min(300px,42vw);padding:4px 9px;border-radius:10px;font-size:11.5px;gap:1px;background:rgba(10,14,18,.6);box-shadow:none}
+body.phone #quest b{font-size:11.5px}
+body.phone #quest.min{max-width:min(230px,34vw)}
+body.phone #quest.min .o{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}body.phone #quest.min .o.nx{display:block}body.phone #quest b small{color:var(--mut);font-weight:700}body.phone #quest.min b:after{content:' ▾';color:var(--mut)}
+body.phone #quest.min .o em{display:none}
+body.phone #miniWrap{top:auto;bottom:calc(6px + var(--sa-b));right:calc(6px + var(--sa-r));width:96px;height:96px;border-radius:14px;box-shadow:none}
+body.phone #mini{width:96px;height:96px}
+body.phone #quick{top:calc(40px + var(--sa-t));right:calc(6px + var(--sa-r));flex-direction:column;gap:5px}
+body.phone #quick button{width:42px;height:42px;font-size:19px;border-radius:12px;box-shadow:none}
+body.phone #quick button small{font-size:10px;right:-3px;top:-3px}
+body.phone #bBox{display:none}
+body.phone #panel{left:calc(6px + var(--sa-l));right:calc(110px + var(--sa-r));bottom:calc(6px + var(--sa-b));padding:5px 6px;gap:6px;border-radius:14px;max-height:none;height:72px;align-items:center;box-shadow:none}
+body.phone #info{flex:0 0 118px;padding-right:22px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+body.phone #info .nm{font-size:12.5px;gap:4px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+body.phone #info .nm .fac{display:none}
+body.phone #info .sub{display:none}
+body.phone #info .sub.warn{display:block;font-size:10.5px}
+body.phone #info .hp{margin-top:4px;height:5px}
+body.phone #info .queue{margin-top:4px}body.phone .qi{width:22px;height:22px;font-size:12px}
+body.phone #info .groups{display:none}
+body.phone #bDesel{width:22px;height:22px;top:0}
+body.phone #acts{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:5px;align-items:center;height:100%;scrollbar-width:none}
+body.phone #acts::-webkit-scrollbar{display:none}
+body.phone .act,body.phone .act.tab{flex:0 0 58px;width:58px;height:60px;min-height:0;padding:3px 2px;border-radius:12px;gap:0}
+body.phone .act i,body.phone .act.tab i{font-size:27px;line-height:1.05}
+body.phone .act b{display:none}
+body.phone .act small{font-size:9.5px;gap:2px}
+body.phone .act.tab{flex-direction:column;background:rgba(255,255,255,.04)}
+#actLbl{position:fixed;display:none;z-index:6;pointer-events:none;padding:4px 10px;border-radius:10px;background:rgba(10,14,18,.88);border:1px solid var(--line);font-weight:700;font-size:12.5px;white-space:nowrap;transform:translateX(-50%)}
+#actLbl.show{display:block;animation:tin .15s}#actLbl small{color:var(--mut);font-weight:600;margin-left:6px}
+body.phone #say{left:50%;top:calc(38px + var(--sa-t));bottom:auto;width:min(440px,46vw);padding:6px 10px;gap:8px;border-radius:12px}
+body.phone #say .pic{font-size:22px}body.phone #say b{font-size:11px}body.phone #say p{font-size:12.5px;line-height:1.3}
+body.phone.panelup #say{bottom:auto}
+body.phone #toasts{top:auto;bottom:calc(84px + var(--sa-b));width:min(460px,52vw);gap:4px}
+body.phone .toast{padding:5px 11px;font-size:12px;border-radius:10px}
+body.phone .modal{padding:8px}
+body.phone .modal .card,body.phone .screen>.card{padding:14px 16px;border-radius:18px;max-height:calc(100dvh - 16px)}
+body.phone .modal h3{font-size:17px}body.phone .modal p{margin:4px 0 8px;font-size:13px}
+body.phone .opt{padding:8px 11px;margin-top:6px}
+body.phone #xhair{display:none!important}
+#instBtn{background:rgba(63,210,139,.2);border:1px solid rgba(63,210,139,.45)}body.fs #instBtn{display:none}
+#instHelp{display:none;text-align:left;font-size:13px;color:var(--ink);background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin-top:8px}#instHelp.show{display:block}#instHelp ol{margin:4px 0;padding-left:18px}
 </style>
 </head>
 <body>
@@ -239,6 +290,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
   <div class="sp"></div>
   <div class="meta"><span id="era">Janapada Age</span> · <span id="clock">0:00</span></div>
   <button id="bDip" class="glass" aria-label="Kingdoms" title="Kingdoms: info, envoys, gifts, alliances, war">👑</button>
+  <button id="bFull" class="glass" aria-label="Full screen" title="Full screen">⛶</button>
   <button id="bMenu" class="glass" aria-label="Menu">⏸</button>
 </div>
 
@@ -260,6 +312,7 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
   <div id="acts"></div>
 </div>
 <div id="toasts"></div>
+<div id="actLbl"></div>
 
 <div id="say" class="glass"><div class="pic"></div><div><b></b><p></p></div></div>
 
@@ -271,6 +324,8 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
     <button id="play" class="big">Campaigns</button>
     <button id="custom" class="ghost">⚔️ Custom battle</button>
     <button id="chronBtn" class="ghost">📜 Chronicle</button>
+    <button id="instBtn" class="ghost inst">📲 Install as a game (no browser)</button>
+    <div id="instHelp"></div>
     <button id="howBtn" class="ghost">How to play</button>
     <div id="how"><ul>
       <li><b>Select:</b> tap a unit or building. Double-tap a unit to grab all of that kind on screen. On a computer, drag a box.</li>
@@ -358,9 +413,10 @@ input#pfName{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);borde
     <button id="snd" class="ghost">Sound</button>
     <button id="qual" class="ghost">Graphics</button>
     <button id="spd" class="ghost">Game speed</button>
+    <button id="layoutB" class="ghost">Layout</button>
     <button id="restart" class="ghost">Restart</button>
     <button id="quit" class="ghost">Quit to title</button>
-    <div class="credit">Install: open this page on your phone and choose Add to Home Screen.</div>
+    <div class="credit">Tip: install it from the title screen (📲) and it opens full screen like a normal game.</div>
   </div>
 </div>
 
