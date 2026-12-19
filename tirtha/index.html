@@ -103,6 +103,67 @@ select,input[type=text],input[type=search]{font:inherit;border:1px solid var(--l
 .routepanel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
 .sugg{background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:4px;max-height:200px;overflow:auto}
 .sugg div{padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+
+#home{position:absolute;inset:0;overflow:auto;background:var(--paper);z-index:870;padding-bottom:100px}
+.hhero{background:linear-gradient(160deg,#7a2e12 0%,#b2441a 55%,#d9661f 100%);color:#fff;padding:18px 16px 46px;position:relative}
+.hhero h2{font-size:26px;line-height:1.15}
+.hhero p{margin:6px 0 0;opacity:.9;font-size:14.5px}
+.hsearch{margin:-26px 14px 0;position:relative;z-index:2;display:flex;background:#fff;border-radius:16px;box-shadow:0 6px 20px rgba(80,30,5,.18);padding:4px}
+.hsearch input{flex:1;border:0;padding:13px 12px;font-size:16px;border-radius:12px;min-width:0;outline:none}
+.hsearch button{border:0;background:var(--deep);color:#fff;border-radius:12px;padding:0 16px;font-weight:600}
+.hsec{padding:18px 14px 2px}
+.hsec>h3{font-size:18px;margin:0 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.hsec>h3 a,.linkbtn{font-family:system-ui;font-size:13px;color:var(--saffron);font-weight:600;background:none;border:0;padding:0}
+.intents{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.intent{border:0;border-radius:16px;padding:14px;text-align:left;color:#fff;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.intent .ic{font-size:26px}.intent b{font-size:15.5px}.intent span{font-size:12px;opacity:.9}
+.feat{border:0;border-radius:18px;overflow:hidden;background:#fff;width:100%;text-align:left;padding:0;box-shadow:0 2px 12px rgba(0,0,0,.08);border:1px solid var(--line)}
+.feat .fi{height:170px;background:#d9c6aa center/cover;position:relative}
+.feat .fi .lab{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;padding:4px 9px;border-radius:999px}
+.feat .fb{padding:12px 14px}.feat h4{font-family:Georgia,serif;font-size:19px;margin:0}
+.hscroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.hscroll::-webkit-scrollbar{display:none}
+.pray{flex:none;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:92px}
+.pray .ic{font-size:24px}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(min-width:700px){.dgrid{grid-template-columns:repeat(8,1fr)}.intents{grid-template-columns:repeat(4,1fr)}}
+.dcell{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 4px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;line-height:1.2}
+.dcell .ic{font-size:24px}
+.mini{flex:none;width:150px;border:1px solid var(--line);background:#fff;border-radius:14px;overflow:hidden;padding:0;text-align:left}
+.mini .mi{height:90px;background:#e9dcc8 center/cover;display:flex;align-items:center;justify-content:center;font-size:32px}
+.mini b{display:block;font-size:13px;padding:7px 9px 0;line-height:1.25}.mini span{display:block;font-size:11.5px;color:var(--soft);padding:2px 9px 9px}
+/* onboarding */
+#onb{position:fixed;inset:0;z-index:3000;background:linear-gradient(170deg,#5a200c,#a63d16 60%,#d9661f);color:#fff;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 22px)}
+#onb .step{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:520px;margin:0 auto;width:100%}
+#onb h2{font-size:30px;line-height:1.15;margin-bottom:10px}
+#onb p{font-size:16px;line-height:1.55;opacity:.95;margin:6px 0}
+#onb .big{font-size:64px;margin-bottom:10px}
+#onb .choices{display:grid;gap:10px;margin-top:16px}
+#onb .choice{border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:16px;padding:14px;text-align:left;font-size:15.5px;display:flex;gap:12px;align-items:center}
+#onb .choice.on{background:#fff;color:var(--deep);border-color:#fff}
+#onb .choice .ic{font-size:26px}
+#onb .dpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+#onb .dpick button{border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:14px;padding:10px 2px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#onb .dpick button.on{background:#fff;color:var(--deep)}
+#onb .dpick .ic{font-size:24px}
+#onb .nav{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto;width:100%}
+#onb .dots{display:flex;gap:6px}#onb .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}#onb .dots i.on{background:#fff;width:22px;border-radius:4px}
+#onb .go{background:#fff;color:var(--deep);border:0;border-radius:999px;padding:13px 22px;font-weight:700;font-size:15px}
+#onb .skip{background:none;border:0;color:#fff;opacity:.8;font-size:14px}
+/* temple page */
+.jump{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px}
+.visit{background:linear-gradient(180deg,#fff7ea,#fff);border:1px solid #efd6a8;border-radius:16px;padding:14px;margin:14px 0}
+.visit h3{margin-top:0!important}
+.vrow{display:flex;gap:10px;margin:10px 0;align-items:flex-start}
+.vrow .vi{font-size:20px;flex:none;width:28px;text-align:center}
+.vrow b{display:block;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+.vrow p,.vrow li{font-size:15px;line-height:1.55;margin:2px 0}
+.vrow ul{margin:2px 0;padding-left:18px}
+.mantra{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:6px 0;display:flex;gap:8px;align-items:flex-start}
+.mantra .m{font-weight:600;font-size:15px;line-height:1.4}
+.mantra .mm{font-size:13px;color:var(--soft);margin-top:2px;line-height:1.45}
+.mantra button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;width:34px;height:34px}
 </style>
 </head>
 <body>
@@ -120,6 +181,7 @@ select,input[type=text],input[type=search]{font:inherit;border:1px solid var(--l
  </div>
  <div class="chipbar" id="quick"></div>
  <div id="main">
+  <div id="home"></div>
   <div id="map"></div>
   <div id="list"></div>
   <div id="count">Loading temples…</div>
@@ -129,8 +191,9 @@ select,input[type=text],input[type=search]{font:inherit;border:1px solid var(--l
   </div>
  </div>
  <nav id="tabs">
-  <button data-tab="explore" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20l-6-3V4l6 3 6-3 6 3v13l-6-3-6 3zM9 7v13M15 4v13"/></svg>Explore</button>
-  <button data-tab="route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 17V9a4 4 0 014-4h6M18 7v8a4 4 0 01-4 4H8"/></svg>Route</button>
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
+  <button data-tab="explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20l-6-3V4l6 3 6-3 6 3v13l-6-3-6 3zM9 7v13M15 4v13"/></svg>Map</button>
+  <button data-tab="route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 17V9a4 4 0 014-4h6M18 7v8a4 4 0 01-4 4H8"/></svg>Trip</button>
   <button data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16M8 7h7"/></svg>Learn</button>
   <button data-tab="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
  </nav>
@@ -139,11 +202,13 @@ select,input[type=text],input[type=search]{font:inherit;border:1px solid var(--l
 <div id="sheet"><div class="bg"></div><div class="panel" id="panel"></div></div>
 <div id="fsheet" style="position:fixed;inset:0;z-index:2100;display:none"><div class="bg" style="position:absolute;inset:0;background:rgba(30,15,5,.4)"></div><div class="fpanel" id="fpanel"></div></div>
 <div class="tour" id="tour"></div>
+<div id="onb"></div>
 <div class="speakbar" id="speakbar"><button id="spPause">⏸</button><div class="t" id="spText">Reading…</div><button id="spSpeed">1×</button><button id="spStop">✕</button></div>
 
 <script src="lib/leaflet.js"></script>
 <script src="lib/leaflet.markercluster.js"></script>
 <script src="content.js"></script>
+<script src="visit.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -151,7 +216,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem("tirtha."+k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem("tirtha."+k,JSON.stringify(v))};
 const DCOL={"Shiva":"#3b5ba5","Vishnu":"#1f6f6a","Krishna":"#2d8fd5","Rama":"#2f7d32","Hanuman":"#e0601b","Ganesha":"#c2185b","Murugan":"#b71c1c","Devi / Shakti":"#d81b60","Surya":"#f5a400","Brahma":"#8d6e63","Navagraha":"#455a64","Ayyappan":"#5d4037","Jain Tirthankara":"#7b1fa2","Buddha":"#ef6c00","Sikh Gurus":"#0277bd","Folk / village deity":"#6d4c41"};
 const DICON={"Shiva":"🔱","Vishnu":"🪷","Krishna":"🪈","Rama":"🏹","Hanuman":"🐒","Ganesha":"🐘","Murugan":"🦚","Devi / Shakti":"🌺","Surya":"☀️","Brahma":"🦢","Navagraha":"🪐","Ayyappan":"🐅","Jain Tirthankara":"☸","Buddha":"☸️","Sikh Gurus":"☬","Folk / village deity":"🪔"};
-let D, T=[], BOOK={}, map, cluster, view="map", tab="explore", routeLine=null, routeSet=null;
+let D, T=[], BOOK={}, map, cluster, view="map", tab="home", routeLine=null, routeSet=null;
 const F={deity:new Set(),state:new Set(),rel:new Set(),city:"",tier:2,circuit:"",heritage:false,q:""};
 const saved=new Set(LS.get("saved",[])), visited=new Set(LS.get("visited",[]));
 
@@ -159,10 +224,11 @@ async function load(){
   const [d,b]=await Promise.all([fetch("temples.json").then(r=>r.json()),fetch("book_stories.json").then(r=>r.json())]);
   D=d; BOOK=b;
   T=d.t.map((r,i)=>({i,n:r[0],la:r[1],lo:r[2],s:d.states[r[3]],di:r[4],town:r[5],de:r[6].map(x=>d.deities[x]),r:d.rel[r[7]],y:r[8],st:r[9],hz:r[10],img:r[11],w:r[12],ds:r[13],tier:r[14],bd:[...new Set(r[15])],id:r[16],book:!!b[r[16]]}));
-  T.forEach(t=>{t.key=(t.n+" "+t.town+" "+t.di+" "+t.s+" "+t.de.join(" ")+" "+t.ds).toLowerCase(); if(t.book) t.tier=3});
+  T.forEach(t=>{byId[t.id]=t; t.key=(t.n+" "+t.town+" "+t.di+" "+t.s+" "+t.de.join(" ")+" "+t.ds).toLowerCase(); if(t.book) t.tier=3});
   initMap(); buildQuick(); apply();
   const h=location.hash.match(/t=([^&]+)/); if(h){const t=T.find(x=>x.id===decodeURIComponent(h[1])); if(t) openTemple(t)}
-  if(!LS.get("seenTour",false)) showTour(0);
+  switchTab("home");
+  if(!LS.get("onboarded",false)) showOnb(0);
 }
 function initMap(){
   map=L.map("map",{zoomControl:false,preferCanvas:true,worldCopyJump:false}).setView([22.5,80],5);
@@ -297,9 +363,27 @@ function significance(t){
   if(t.tier===3&&t.w) out.push("Documented in detail on Wikipedia");
   return out;
 }
+
+function visitHTML(t){
+  const d=t.de[0]; const v=DEITY_VISIT[d]; const tv=TEMPLE_VISIT[t.id]||{};
+  if(!v && !tv.seek) return "";
+  const who=tv.who||(v?v.who:"");
+  const seek=tv.seek||(v?v.seek:"");
+  const chants=[]; if(tv.chant) chants.push([tv.chant,"Traditional chant at this temple."]); if(v) chants.push(...v.chant.slice(0,tv.chant?1:2));
+  const watch=[...(tv.watch||[]),...(v?v.watch.slice(0,tv.watch?1:3):[])];
+  return `<div class="visit" id="s-visit"><h3>🧭 Visit guide</h3>
+   ${who?`<div class="vrow"><span class="vi">🙋</span><div><b>Who comes here</b><p>${esc(who)}</p></div></div>`:""}
+   ${seek?`<div class="vrow"><span class="vi">🙏</span><div><b>What devotees pray for</b><p>${esc(seek)}</p></div></div>`:""}
+   ${chants.length?`<div class="vrow"><span class="vi">📿</span><div style="flex:1"><b>What to chant</b>${chants.map(mantraHTML).join("")}</div></div>`:""}
+   ${v?`<div class="vrow"><span class="vi">🌼</span><div><b>Usual offerings</b><p>${esc(v.offer)}</p></div></div>`:""}
+   ${watch.length?`<div class="vrow"><span class="vi">👀</span><div><b>Don't miss</b><ul>${watch.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div></div>`:""}
+   ${(tv.tip||v?.etiquette)?`<div class="vrow"><span class="vi">💡</span><div><b>Good to know</b><p>${esc([tv.tip,v?.etiquette].filter(Boolean).join(" "))}</p></div></div>`:""}
+   <p class="note" style="margin:6px 0 0">Based on widely published temple traditions. What devotees pray for reflects belief, not a promise. Check timings and dress rules locally.</p></div>`;
+}
 let curT=null;
 async function openTemple(t){
   curT=t; history.replaceState(null,"","#t="+encodeURIComponent(t.id));
+  {const r=LS.get("recent",[]).filter(x=>x!==t.id); r.unshift(t.id); LS.set("recent",r.slice(0,15));}
   const dg=t.de.map(d=>[d,DEITY_GUIDE[d]]).filter(x=>x[1]); const sk=styleOf(t), sg=STYLE_GUIDE[sk];
   const place=[t.town,t.di,t.s].filter((x,i,a)=>x&&a.indexOf(x)===i).join(", ");
   const sig=significance(t); const book=BOOK[t.id]||[];
@@ -310,6 +394,7 @@ async function openTemple(t){
      <button class="close" id="xClose" aria-label="Close">✕</button>
      <div class="credit" id="credit">${t.img?`Photo: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(t.img.split("/").pop().replace(/%[0-9A-F]{2}/gi,m=>decodeURIComponent(m)))}">Wikimedia Commons</a> (see author &amp; licence)`:""}</div>
    </div>
+   <div class="jump" id="jump">${visitHTML(t)?'<button data-j="s-visit">🧭 Visit guide</button>':""}<button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
    <div class="sec">
      <h2>${esc(t.n)}</h2>
      <div class="meta" style="font-size:14px">${esc(place)}</div>
@@ -321,13 +406,17 @@ async function openTemple(t){
        <button class="btn ${visited.has(t.id)?"on":""}" id="visitBtn">${visited.has(t.id)?"✓ Visited":"Mark visited"}</button>
        <button class="btn" id="shareBtn">Share</button>
      </div>
+     ${visitHTML(t)}
+     <div id="s-story"></div>
      ${sig.length?`<h3>Why it matters (on public record)</h3><ul style="margin:4px 0;padding-left:20px;line-height:1.6">${sig.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
      ${book.map(b=>`<div class="story"><h3 style="margin-top:0">📖 ${esc(b.t)}</h3><p>${esc(b.s)}</p><div class="src">Retold from <i>${esc(b.src)}</i>${b.src.startsWith("Mystical")?" (these are devotees' beliefs, not verified facts)":""}</div></div>`).join("")}
      <div id="wiki">${t.w?'<p class="loading">Loading the full story…</p>':(t.ds?`<p>${esc(t.ds.charAt(0).toUpperCase()+t.ds.slice(1))}.</p>`:"")}</div>
      ${!t.w&&!book.length?`<div class="hint">This temple is on the open map, but no detailed public write-up of its own exists yet. Below is the story of its deity and the architecture of its region, so you know what to look for when you visit.</div>`:""}
+     <div id="s-deity"></div>
      ${dg.map(([d,g])=>`<details ${!t.w&&!book.length?"open":""}><summary>${DICON[d]||""} About ${esc(d)}</summary><p>${esc(g.who)}</p><p><b>The story.</b> ${esc(g.story)}</p><p><b>How to recognise.</b> ${esc(g.look)}</p><p><b>Festivals.</b> ${esc(g.festivals)}</p><p><b>Tip.</b> ${esc(g.tip)}</p></details>`).join("")}
+     <div id="s-arch"></div>
      ${sg?`<details ${!t.w&&!book.length?"open":""}><summary>🏛 Architecture: ${esc(sg.name)}</summary><p>${esc(sg.text)}</p><p><b>What to look for.</b> ${esc(sg.look)}</p></details>`:""}
-     <dl class="facts">
+     <dl class="facts" id="s-facts">
        <dt>Location</dt><dd>${esc(place)}<br><span class="note">${t.la.toFixed(4)}, ${t.lo.toFixed(4)}</span></dd>
        ${t.de.length?`<dt>Deity</dt><dd>${esc(t.de.join(", "))}</dd>`:""}
        <dt>Faith</dt><dd>${esc(t.r)}</dd>
@@ -339,6 +428,7 @@ async function openTemple(t){
    </div>`;
   $("#sheet").style.display="block"; $("#panel").scrollTop=0;
   $("#xClose").onclick=closeSheet;
+  $$("#jump [data-j]").forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.j); if(!el) return; const nx=el.nextElementSibling; if(nx&&nx.tagName==="DETAILS") nx.open=true; $("#panel").scrollTo({top:el.offsetTop-50,behavior:"smooth"})});
   $("#saveBtn").onclick=e=>{saved.has(t.id)?saved.delete(t.id):saved.add(t.id); LS.set("saved",[...saved]); e.target.classList.toggle("on"); e.target.textContent=saved.has(t.id)?"★ Saved":"☆ Save"};
   $("#visitBtn").onclick=e=>{visited.has(t.id)?visited.delete(t.id):visited.add(t.id); LS.set("visited",[...visited]); e.target.classList.toggle("on"); e.target.textContent=visited.has(t.id)?"✓ Visited":"Mark visited"};
   $("#shareBtn").onclick=async()=>{const url=location.href.split("#")[0]+"#t="+encodeURIComponent(t.id); try{ if(navigator.share) await navigator.share({title:t.n,text:`${t.n}, ${place}`,url}); else {await navigator.clipboard.writeText(url); $("#shareBtn").textContent="Link copied"} }catch(e){}};
@@ -379,6 +469,7 @@ function speakTemple(t){
   const place=[t.town,t.s].filter(Boolean).join(", ");
   let s=`${t.n}. ${place}. `;
   (BOOK[t.id]||[]).forEach(b=>s+=`${b.t}. ${b.s} `);
+  {const vv=DEITY_VISIT[t.de[0]], tv=TEMPLE_VISIT[t.id]||{}; const seek=tv.seek||vv?.seek; if(seek) s+=`What devotees pray for here. ${seek} `; const w=(tv.watch||vv?.watch||[]).slice(0,3); if(w.length) s+=`Don't miss: ${w.join(" ")} `;}
   if(t._wiki){ t._wiki.secs.slice(0,0); const box=$("#wiki"); s+=[...box.querySelectorAll("h3,p:not(.note)")].map(e=>e.textContent).join(". ")+" "; }
   else if(t.ds) s+=t.ds+". ";
   if(!t.w&&!(BOOK[t.id]||[]).length){ const g=DEITY_GUIDE[t.de[0]]; if(g) s+=`About ${t.de[0]}. ${g.who} ${g.story} `; const sg=STYLE_GUIDE[styleOf(t)]; if(sg) s+=`${sg.name}. ${sg.text}`; }
@@ -402,10 +493,17 @@ function hav(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Mat
 $$("#tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 function switchTab(k){
   tab=k; $$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));
-  if(k==="explore"){ setView(view); if(view==="map") $("#list").style.display="none"; return }
-  setView("list");
+  const mapUI=k==="explore";
+  $("#home").style.display=k==="home"?"block":"none";
+  $("#searchbar").style.display=mapUI?"flex":"none"; $("#quick").style.display=mapUI?"flex":"none";
+  $("#viewtoggle").style.display=mapUI?"flex":"none";
+  if(k==="home"){ renderHome(); $("#count").style.display="none"; $("#list").style.display="none"; return }
+  if(k==="explore"){ setView(view); return }
+  setView("list"); $("#count").style.display="none";
   if(k==="route") renderRoute(); if(k==="learn") renderLearn(); if(k==="saved") renderSaved();
+  $("#list").scrollTop=0;
 }
+
 // ----- route
 const RT=LS.get("route",{from:null,to:null,km:15});
 async function geocode(q){
@@ -483,12 +581,96 @@ const TOUR=[["Welcome to Tirtha","A map of over 12,000 temples across India. Eac
 function showTour(i){ if(i>=TOUR.length){ $("#tour").style.display="none"; LS.set("seenTour",true); return }
   $("#tour").innerHTML=`<h3>${TOUR[i][0]}</h3><p>${TOUR[i][1]}</p><div class="actions" style="justify-content:space-between"><button class="btn" id="tSkip">Skip</button><button class="btn primary" id="tNext">${i===TOUR.length-1?"Start exploring":"Next"} (${i+1}/${TOUR.length})</button></div>`;
   $("#tour").style.display="block"; $("#tNext").onclick=()=>showTour(i+1); $("#tSkip").onclick=()=>showTour(99); }
-$("#helpBtn").onclick=()=>showTour(0);
+$("#helpBtn").onclick=()=>showOnb(0);
 // ----- install
 let deferred; window.addEventListener("beforeinstallprompt",e=>{e.preventDefault(); deferred=e; $("#installBtn").style.display="block"});
 $("#installBtn").onclick=async()=>{ if(deferred){deferred.prompt(); deferred=null; $("#installBtn").style.display="none"} };
 if(/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone){ $("#installBtn").style.display="block"; $("#installBtn").onclick=()=>alert("To install: tap the Share button in Safari, then “Add to Home Screen”."); }
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+// ----- intents: what people pray for
+const INTENTS=[
+ {k:"health",ic:"🌿",l:"Health & healing",de:["Shiva","Surya","Hanuman"],q:"",ids:["Q3537334","Q1089897","Q3533841"],why:"Shiva as Vaidyanath (lord of physicians), Surya for vitality, and Dhanvantari and Vaitheeswaran temples are traditionally visited for healing."},
+ {k:"marriage",ic:"💍",l:"Marriage & family",de:["Devi / Shakti","Vishnu","Murugan"],ids:["Q1424358","Q7586539","Q12980473","Q2738610"],why:"Meenakshi–Sundareswarar, Andal and Kamakshi temples are where families traditionally pray for a good marriage and harmony."},
+ {k:"children",ic:"👶",l:"Children",de:["Krishna","Devi / Shakti"],ids:["Q2666459","Q3629418","Q1092799"],why:"Guruvayur (child Krishna), Kamakhya and Grishneshwar are traditionally visited by couples praying for children and their wellbeing."},
+ {k:"study",ic:"📚",l:"Studies & exams",de:["Ganesha","Devi / Shakti"],ids:["Q3595863","Q7785520","bk:vidyashankara"],why:"Saraswati, Hayagriva (Thiruvanthipuram), Mookambika and Ganesha are prayed to for learning and exams."},
+ {k:"start",ic:"🌱",l:"New beginnings",de:["Ganesha"],ids:["Q13115097","Q6912006","Q5101323"],why:"Ganesha is prayed to before any new job, business, journey or home."},
+ {k:"courage",ic:"🛡️",l:"Courage & protection",de:["Hanuman","Murugan","Devi / Shakti"],ids:["Q6125155","Q7418686","Q7785263","Q1061529"],why:"Hanuman, Murugan and Durga are traditionally prayed to for courage and protection."},
+ {k:"wealth",ic:"🪙",l:"Prosperity",de:["Vishnu"],ids:["Q9375937","Q3595240","Q1473969"],why:"Tirumala Venkateswara and Mahalakshmi are traditionally visited for prosperity and success."},
+ {k:"planets",ic:"🪐",l:"Planet troubles",de:["Navagraha"],ids:["Q7809358","Q11149940","Q3537334","Q3766931"],why:"The nine planet temples of Tamil Nadu, Thirunallar (Saturn) and Srikalahasti (Rahu–Ketu) are visited to ease difficult phases in a horoscope."},
+ {k:"peace",ic:"🕊️",l:"Peace & liberation",de:["Shiva","Buddha"],ids:["Q3675","Q866014","Q4513","bk:arunachaleswarar"],why:"Kashi, Kedarnath, Bodh Gaya and Tiruvannamalai are the classic places for seekers of peace and liberation."}
+];
+const byId={}; 
+function openIntent(k){const it=INTENTS.find(x=>x.k===k); const picks=it.ids.map(id=>byId[id]).filter(Boolean);
+  setView("list"); switchTab("learn");
+  $("#list").innerHTML=`<button class="linkbtn" id="back">‹ Back</button><h2 style="font-size:22px;margin:8px 2px">${it.ic} ${esc(it.l)}</h2><div class="hint">${esc(it.why)} These are traditions and beliefs held by devotees.</div>
+   <h3 style="margin:12px 2px 8px">Best-known temples for this</h3>${picks.map(t=>card(t)).join("")}
+   <h3 style="margin:16px 2px 8px">Deities prayed to</h3>${it.de.map(d=>{const v=DEITY_VISIT[d]; return `<details open><summary>${DICON[d]||""} ${esc(d)}</summary><p>${esc(v.seek)}</p>${v.chant.slice(0,1).map(c=>mantraHTML(c)).join("")}<div class="actions"><button class="btn" data-dshow="${esc(d)}">Show all ${esc(d)} temples on the map</button></div></details>`}).join("")}`;
+  $("#back").onclick=()=>switchTab("home"); wireDShow(); $("#list").scrollTop=0;}
+function mantraHTML(c){return `<div class="mantra"><div style="flex:1"><div class="m">${esc(c[0])}</div><div class="mm">${esc(c[1])}</div></div><button data-say="${esc(c[0].split(":").pop())}" aria-label="Hear it">🔊</button></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]"); if(b){e.stopPropagation(); speak(b.dataset.say,"Mantra")}});
+function wireDShow(){$$("[data-dshow]").forEach(b=>b.onclick=()=>{routeSet=null; if(routeLine){map.removeLayer(routeLine);routeLine=null} F.deity=new Set([b.dataset.dshow]); F.tier=2; F.q=""; $("#q").value=""; F.circuit=""; F.state.clear(); F.city=""; switchTab("explore"); setView("map"); apply(true)})}
+function goSearch(q){F.q=q; $("#q").value=q; switchTab("explore"); setView("list"); apply(true)}
+function photoBg(t,w){const u=imgUrl(t,w); return u?`background-image:url('${u}')`:`background:linear-gradient(135deg,${DCOL[t.de[0]]||"#a2683c"},#3a1c0c)`}
+function miniCard(t){return `<button class="mini card-like" data-i="${t.i}"><div class="mi" style="background-image:${t.img?`url('${imgUrl(t,250)}'),`:""}linear-gradient(135deg,${DCOL[t.de[0]]||"#a2683c"},#3a1c0c)">${t.img?"":DICON[t.de[0]]||"🛕"}</div><b>${esc(t.n)}</b><span>${esc(t.town||t.s)}</span></button>`}
+document.addEventListener("click",e=>{const c=e.target.closest(".card-like[data-i]"); if(c) openTemple(T[+c.dataset.i])});
+function renderHome(){
+  const pref=LS.get("prefs",{goal:"",deities:[]});
+  const famous=T.filter(t=>t.book||t.bd.length); const sod=famous[Math.floor(Date.now()/864e5)%famous.length];
+  const recent=LS.get("recent",[]).map(id=>byId[id]).filter(Boolean).slice(0,10);
+  const mine=pref.deities.length?T.filter(t=>t.tier===3&&t.de.some(d=>pref.deities.includes(d))).sort((a,b)=>(b.bd.length+(b.book?1:0))-(a.bd.length+(a.book?1:0))).slice(0,12):[];
+  const books=T.filter(t=>t.book).slice(0,20);
+  const hr=new Date().getHours(); const greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+  const cnt=d=>T.filter(t=>t.de.includes(d)&&t.tier>=2).length;
+  $("#home").innerHTML=`
+   <div class="hhero"><h2>${greet} 🙏</h2><p>Discover ${T.length.toLocaleString()} temples of India: their legends, their gods, and how to visit.</p></div>
+   <form class="hsearch" id="hs"><input id="hq" type="search" placeholder="Temple, town or deity, e.g. Madurai" autocomplete="off"><button>Search</button></form>
+   <div class="hsec"><h3>Start here</h3><div class="intents">
+     <button class="intent" style="background:#1f6f6a" id="iNear"><span class="ic">📍</span><div><b>Temples near me</b><br><span>What's close by right now</span></div></button>
+     <button class="intent" style="background:#7a2e12" id="iTrip"><span class="ic">🛣️</span><div><b>Plan a trip</b><br><span>Temples along your road</span></div></button>
+     <button class="intent" style="background:#b8860b" id="iJour"><span class="ic">🕉️</span><div><b>Famous journeys</b><br><span>Jyotirlingas, Char Dham…</span></div></button>
+     <button class="intent" style="background:#3b5ba5" id="iMap"><span class="ic">🗺️</span><div><b>Browse the map</b><br><span>Filter by deity or state</span></div></button>
+   </div></div>
+   <div class="hsec"><h3>Temple of the day</h3>
+     <button class="feat card-like" data-i="${sod.i}"><div class="fi" style="${photoBg(sod,960)}"><span class="lab">${esc(sod.bd[0]||(sod.book?"From your books":"Featured"))}</span></div>
+     <div class="fb"><h4>${esc(sod.n)}</h4><div class="meta">${esc([sod.town,sod.s].filter(Boolean).join(", "))}</div><p class="note" style="margin:6px 0 0">${esc((BOOK[sod.id]?.[0]?.s||sod.ds||"").slice(0,150))}…</p></div></button></div>
+   <div class="hsec"><h3>What are you praying for?</h3><div class="hscroll">${INTENTS.map(i=>`<button class="pray" data-int="${i.k}"><span class="ic">${i.ic}</span>${esc(i.l)}</button>`).join("")}</div></div>
+   ${mine.length?`<div class="hsec"><h3>For you <button class="linkbtn" id="editPref">Change</button></h3><div class="hscroll">${mine.map(miniCard).join("")}</div></div>`:""}
+   ${recent.length?`<div class="hsec"><h3>Recently viewed</h3><div class="hscroll">${recent.map(miniCard).join("")}</div></div>`:""}
+   <div class="hsec"><h3>Explore by deity</h3><div class="dgrid">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="dcell" data-dshow="${esc(d)}"><span class="ic">${DICON[d]}</span>${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}<span class="note" style="font-size:10.5px">${cnt(d)}</span></button>`).join("")}</div></div>
+   <div class="hsec"><h3>Stories from your books <button class="linkbtn" id="allBooks">See all</button></h3><div class="hscroll">${books.map(miniCard).join("")}</div></div>
+   <div class="hsec"><h3>Browse by state</h3><div class="hscroll" style="flex-wrap:wrap">${[...new Set(T.map(t=>t.s))].sort().map(st=>`<button class="chip" data-hst="${esc(st)}">${esc(st)}</button>`).join("")}</div></div>
+   <div class="hsec"><p class="note">Tap any temple for its story, a visit guide (who goes, what to chant, what devotees pray for, what to look for), and 🔊 read-aloud. <button class="linkbtn" id="replay">Show the welcome again</button></p></div>`;
+  $("#hs").onsubmit=e=>{e.preventDefault(); const v=$("#hq").value.trim(); if(v) goSearch(v)};
+  $("#iNear").onclick=()=>{switchTab("explore"); $("#nearBtn").click()};
+  $("#iTrip").onclick=()=>switchTab("route"); $("#iMap").onclick=()=>{switchTab("explore"); setView("map")};
+  $("#iJour").onclick=()=>switchTab("learn");
+  $$("[data-int]").forEach(b=>b.onclick=()=>openIntent(b.dataset.int));
+  $$("[data-hst]").forEach(b=>b.onclick=()=>{F.state=new Set([b.dataset.hst]); F.deity.clear(); F.circuit=""; F.city=""; F.q=""; $("#q").value=""; switchTab("explore"); setView("map"); apply(true)});
+  const ep=$("#editPref"); if(ep) ep.onclick=()=>showOnb(2);
+  $("#allBooks").onclick=()=>{F.q=""; $("#q").value=""; F.deity.clear(); F.state.clear(); F.circuit="book"; F.tier=1; switchTab("explore"); setView("list"); apply(true)};
+  $("#replay").onclick=()=>showOnb(0);
+  wireDShow();
+}
+// ----- onboarding
+const ONB_GOALS=[["pilgrim","🛕","Plan a pilgrimage or temple trip"],["learn","📖","Learn the stories and meaning"],["near","📍","Find temples near me"],["explore","✨","Just exploring"]];
+let onbPref=LS.get("prefs",{goal:"",deities:[]});
+function showOnb(step){
+  const el=$("#onb"); el.style.display="flex";
+  const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===step?"on":""}"></i>`).join("")}</div>`;
+  let body="", next="Next";
+  if(step===0) body=`<div class="big">🛕</div><h2>Welcome to Tirtha</h2><p>Over ${T.length.toLocaleString()} temples of India on one map, with the legends behind them, how they were built, and how to visit.</p><p style="opacity:.8">Free, no sign-up. Works on your phone like an app.</p>`;
+  if(step===1) body=`<h2>What brings you here?</h2><p>We'll set up your home screen.</p><div class="choices">${ONB_GOALS.map(g=>`<button class="choice ${onbPref.goal===g[0]?"on":""}" data-goal="${g[0]}"><span class="ic">${g[1]}</span>${g[2]}</button>`).join("")}</div>`;
+  if(step===2) body=`<h2>Any deities close to your heart?</h2><p>Pick as many as you like, or skip.</p><div class="dpick">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="${onbPref.deities.includes(d)?"on":""}" data-pd="${esc(d)}"><span class="ic">${DICON[d]}</span>${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}</button>`).join("")}</div>`;
+  if(step===3){ body=`<div class="big">🙏</div><h2>You're all set</h2><p><b>Home</b> has ideas to start with. <b>Map</b> shows every temple: gold-ringed dots have full stories. Tap any temple for its story and visit guide, and press 🔊 to hear it.</p><p><b>Trip</b> finds temples along a road. <b>Learn</b> has famous journeys and guides to each deity.</p>`; next="Start exploring"; }
+  el.innerHTML=`<div class="step">${body}</div><div class="nav"><button class="skip" id="oSkip">${step<3?"Skip":""}</button>${dots}<button class="go" id="oNext">${next}</button></div>`;
+  $$("#onb [data-goal]").forEach(b=>b.onclick=()=>{onbPref.goal=b.dataset.goal; $$("#onb [data-goal]").forEach(x=>x.classList.toggle("on",x===b))});
+  $$("#onb [data-pd]").forEach(b=>b.onclick=()=>{const d=b.dataset.pd; const i=onbPref.deities.indexOf(d); i<0?onbPref.deities.push(d):onbPref.deities.splice(i,1); b.classList.toggle("on")});
+  const finish=()=>{el.style.display="none"; LS.set("onboarded",true); LS.set("prefs",onbPref);
+    if(onbPref.goal==="near"){switchTab("explore"); $("#nearBtn").click()} else if(onbPref.goal==="pilgrim") switchTab("route"); else if(onbPref.goal==="learn") switchTab("learn"); else switchTab("home"); if(onbPref.goal==="explore") switchTab("home");};
+  $("#oNext").onclick=()=>step<3?showOnb(step+1):finish();
+  $("#oSkip").onclick=finish;
+}
 load().catch(e=>{$("#count").style.display=view==="list"?"none":"block"; $("#count").textContent="Couldn't load temples: "+e.message});
 </script>
 </body>
