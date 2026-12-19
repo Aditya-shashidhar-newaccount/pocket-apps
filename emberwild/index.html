@@ -362,6 +362,11 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
 @media (max-height:430px){.tl-grid{gap:8px}.tile{padding:8px 12px}.tile small{display:none}.tile i{font-size:20px}.big.cont{padding:9px 16px}.ttl .credit{display:none}.rc .rt em{display:none}.rc .rt{padding:6px 10px 8px}.fs-top .seg button{padding:6px 9px;font-size:12px}.back{width:36px;height:36px}.dh{margin:2px 0 4px 48px;font-size:11.5px}}
 @media (orientation:portrait){.ttl{grid-template-columns:1fr;grid-template-rows:auto auto auto;align-content:center}.tl-l{text-align:center}.tl-l .tag2{margin-left:auto;margin-right:auto}
   .rail{--n:2}#campList,.cv-r .rail{--r:2}.cv,.br{flex-direction:column}.cv-l{flex:0 0 auto}#cvS{max-height:18vh}.cv-r .rail{--n:2}.br-l{flex:0 0 34%}}
+
+#joyC{cursor:pointer;pointer-events:auto}#joyC.bad{background:rgba(255,93,93,.35)}
+.jrows{display:grid;gap:3px;margin:8px 0 12px}.jrows div{display:flex;justify-content:space-between;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-size:13.5px}.jrows .pos{color:#7fe0a8}.jrows .neg{color:#ff9a8a}.jrows .tot{background:rgba(242,193,78,.15)}
+.seg.tx{justify-content:flex-start;margin:6px 0}
+#woB .opt small{display:block;margin-top:3px}#woB .opt i{font-style:normal;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -372,6 +377,7 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
   <div class="chip glass" title="Grain"><i>🌾</i><span id="rg">0</span></div>
   <div class="chip glass" title="Timber"><i>🪵</i><span id="rt">0</span></div>
   <div class="chip glass" title="Stone"><i>🪨</i><span id="rs">0</span></div>
+  <div class="chip glass" id="joyC" title="Happiness: tap to see why, and set taxes"><span id="joy">🙂 60</span></div>
   <div class="chip glass" id="popC" title="People: tap to learn about Houses"><i>👥</i><span id="pop">0/0</span></div>
   <div class="sp"></div>
   <div class="meta"><span id="era">Janapada Age</span> · <span id="clock">0:00</span></div>
@@ -466,7 +472,7 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
 
 <div id="guide" class="screen full"><div class="fsw">
   <div class="fs-top"><button class="back" id="gBack" aria-label="Back">‹</button><h2>Guide</h2>
-    <div class="seg"><button data-g="start" class="on">First steps</button><button data-g="blds">Buildings</button><button data-g="units">Army</button><button data-g="ctrl">Controls</button></div></div>
+    <div class="seg"><button data-g="start" class="on">First steps</button><button data-g="blds">Buildings</button><button data-g="life">Kingdom life</button><button data-g="units">Army</button><button data-g="ctrl">Controls</button></div></div>
   <div class="scroll gbody" id="gBody"></div>
 </div></div>
 
@@ -483,6 +489,9 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
   <button class="ghost" data-back="title">Back</button>
 </div></div>
 
+<div id="worship" class="modal"><div class="card glass wide"><h3 id="woT"></h3><div id="woB" class="scroll"></div><button id="woClose" class="ghost">Close</button></div></div>
+<div id="joyM" class="modal"><div class="card glass"><h3 id="joT"></h3><div id="joB" class="scroll"></div><button id="joClose" class="big">Back</button></div></div>
+<div id="invM" class="modal"><div class="card glass"><div class="yr" style="color:var(--gold);font-weight:800;font-size:12px">⚒️ NEW INVENTION</div><h3 id="invT"></h3><p id="invB" style="color:var(--ink)"></p><p id="invH"></p><button id="invGo" class="big">Continue</button></div></div>
 <div id="land" class="modal"><div class="card glass"><h3 id="lnT"></h3><div id="lnB" class="scroll"></div><button id="lnGo" class="big">Start</button></div></div>
 <div id="choice" class="modal"><div class="card glass"><h3 id="chT"></h3><p id="chX"></p><div id="chO"></div></div></div>
 <div id="parley" class="modal"><div class="card glass wide"><div class="pa-hd"><div><h3 id="paT"></h3><small id="paS" class="mut"></small></div><div id="paM"></div></div><div id="paB" class="scroll"></div><div id="paO"></div></div></div>
