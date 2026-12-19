@@ -100,6 +100,7 @@ select,input[type=text],input[type=search]{font:inherit;border:1px solid var(--l
 .circuit{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px;width:100%;text-align:left}
 .circuit h3{font-size:17px}
 .hint{background:#fff7e8;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin-bottom:10px}
+.rmodes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .routepanel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
 .sugg{background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:4px;max-height:200px;overflow:auto}
 .sugg div{padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
@@ -128,6 +129,10 @@ select,input[type=text],input[type=search]{font:inherit;border:1px solid var(--l
 @media(min-width:700px){.dgrid{grid-template-columns:repeat(8,1fr)}.intents{grid-template-columns:repeat(4,1fr)}}
 .dcell{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 4px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;line-height:1.2}
 .dcell .ic{font-size:24px}
+.df{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid #e9c98a;background:#f3e6d3}
+.dfs{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 20%;vertical-align:middle;margin-right:4px}
+.dfc{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:50% 20%;vertical-align:middle}
+.dpick .df{width:48px;height:48px}
 .mini{flex:none;width:150px;border:1px solid var(--line);background:#fff;border-radius:14px;overflow:hidden;padding:0;text-align:left}
 .mini .mi{height:90px;background:#e9dcc8 center/cover;display:flex;align-items:center;justify-content:center;font-size:32px}
 .mini b{display:block;font-size:13px;padding:7px 9px 0;line-height:1.25}.mini span{display:block;font-size:11.5px;color:var(--soft);padding:2px 9px 9px}
@@ -215,6 +220,16 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem("tirtha."+k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem("tirtha."+k,JSON.stringify(v))};
 const DCOL={"Shiva":"#3b5ba5","Vishnu":"#1f6f6a","Krishna":"#2d8fd5","Rama":"#2f7d32","Hanuman":"#e0601b","Ganesha":"#c2185b","Murugan":"#b71c1c","Devi / Shakti":"#d81b60","Surya":"#f5a400","Brahma":"#8d6e63","Navagraha":"#455a64","Ayyappan":"#5d4037","Jain Tirthankara":"#7b1fa2","Buddha":"#ef6c00","Sikh Gurus":"#0277bd","Folk / village deity":"#6d4c41"};
+const DIMG={"Shiva": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Shiva_meditating_Rishikesh.jpg/250px-Shiva_meditating_Rishikesh.jpg", "Vishnu": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Vishnu_from_Gita_Govinda.jpg/250px-Vishnu_from_Gita_Govinda.jpg", "Krishna": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Krishna_Holds_Up_Mount_Govardhan_%28MET_70694%29_cropped.png/250px-Krishna_Holds_Up_Mount_Govardhan_%28MET_70694%29_cropped.png", "Rama": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/An_early_20th_century_Hindu_deity_Rama_painting.jpg/250px-An_early_20th_century_Hindu_deity_Rama_painting.jpg", "Hanuman": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Hanuman_HYC_20181014.jpg/250px-Hanuman_HYC_20181014.jpg", "Ganesha": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Ganesha_Basohli_miniature_circa_1730_Dubost_p73.jpg/250px-Ganesha_Basohli_miniature_circa_1730_Dubost_p73.jpg", "Murugan": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Gombak_Selangor_Batu-Caves-01.jpg/250px-Gombak_Selangor_Batu-Caves-01.jpg", "Devi / Shakti": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Lakshmi_by_Raja_Ravi_Varma.jpg/250px-Lakshmi_by_Raja_Ravi_Varma.jpg", "Surya": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Surya_Narayana.jpg/250px-Surya_Narayana.jpg", "Brahma": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Brahma_1820.jpg/250px-Brahma_1820.jpg", "Navagraha": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Navgrah_idols_at_Maa_Durga_Sai_Baba_Temple_in_Orlando.jpg/250px-Navgrah_idols_at_Maa_Durga_Sai_Baba_Temple_in_Orlando.jpg", "Ayyappan": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Ayyappa_Swamy_bazaar_art%2C_c.1950%27s.jpg/250px-Ayyappa_Swamy_bazaar_art%2C_c.1950%27s.jpg", "Jain Tirthankara": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Mahavir.jpg/250px-Mahavir.jpg", "Buddha": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Buddha_in_Sarnath_Museum_%28Dhammajak_Mutra%29.jpg/250px-Buddha_in_Sarnath_Museum_%28Dhammajak_Mutra%29.jpg", "Sikh Gurus": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Mural_painting_of_Guru_Nanak_from_Gurdwara_Baba_Atal_Rai.jpg/250px-Mural_painting_of_Guru_Nanak_from_Gurdwara_Baba_Atal_Rai.jpg"};
+function dface(d,cls="df"){const u=DIMG[d]; return u?`<img class="${cls}" src="${u}" alt="${esc(d)}" loading="lazy" data-d="${esc(d)}" onerror="dfail(this)">`:`<span class="ic">${DICON[d]||"🛕"}</span>`}
+const DWIKI={"Shiva":"Shiva","Vishnu":"Vishnu","Krishna":"Krishna","Rama":"Rama","Hanuman":"Hanuman","Ganesha":"Ganesha","Murugan":"Kartikeya","Devi / Shakti":"Lakshmi","Surya":"Surya","Brahma":"Brahma","Navagraha":"Navagraha","Ayyappan":"Ayyappan","Jain Tirthankara":"Mahavira","Buddha":"Gautama Buddha","Sikh Gurus":"Guru Nanak"};
+let dwikiP=null;
+function dfail(el){const d=el.dataset.d; const emoji=()=>{el.outerHTML=`<span class="ic">${DICON[d]||"🛕"}</span>`};
+  if(el.dataset.tried){emoji();return} el.dataset.tried=1;
+  const cache=LS.get("dimg",{}); if(cache[d]){el.src=cache[d];return}
+  dwikiP=dwikiP||fetch("https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=250&pilicense=free&format=json&formatversion=2&origin=*&titles="+encodeURIComponent(Object.values(DWIKI).join("|"))).then(r=>r.json()).then(j=>{const m={}; for(const pg of j.query.pages) if(pg.thumbnail) m[pg.title]=pg.thumbnail.source; return m}).catch(()=>({}));
+  dwikiP.then(m=>{const u=m[DWIKI[d]]; if(u){const c=LS.get("dimg",{}); c[d]=u; LS.set("dimg",c); el.src=u} else emoji()});
+}
 const DICON={"Shiva":"🔱","Vishnu":"🪷","Krishna":"🪈","Rama":"🏹","Hanuman":"🐒","Ganesha":"🐘","Murugan":"🦚","Devi / Shakti":"🌺","Surya":"☀️","Brahma":"🦢","Navagraha":"🪐","Ayyappan":"🐅","Jain Tirthankara":"☸","Buddha":"☸️","Sikh Gurus":"☬","Folk / village deity":"🪔"};
 let D, T=[], BOOK={}, map, cluster, view="map", tab="home", routeLine=null, routeSet=null;
 const F={deity:new Set(),state:new Set(),rel:new Set(),city:"",tier:2,circuit:"",heritage:false,q:""};
@@ -240,6 +255,7 @@ function initMap(){
 function pinIcon(t){const c=DCOL[t.de[0]]||"#8a6a50"; const s=t.tier===3?16:t.tier===2?13:10;
   return L.divIcon({className:"",html:`<div class="pin" style="background:${c};width:${s}px;height:${s}px;${t.tier===3?'box-shadow:0 0 0 2px #c8952b':''}"></div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]})}
 function matches(t){
+  if(routeSet) return routeSet.has(t.i);
   if(t.tier<F.tier && !(F.circuit)) return false;
   if(F.deity.size && !t.de.some(d=>F.deity.has(d))) return false;
   if(F.state.size && !F.state.has(t.s)) return false;
@@ -248,7 +264,6 @@ function matches(t){
   if(F.city){const c=F.city.toLowerCase(); if(!(t.town||"").toLowerCase().includes(c) && !(t.di||"").toLowerCase().includes(c) && !t.n.toLowerCase().includes(c)) return false}
   if(F.circuit){ if(F.circuit==="book"){ if(!t.book) return false } else if(!t.bd.includes(F.circuit)) return false }
   if(F.q){ const words=F.q.toLowerCase().split(/\s+/).filter(Boolean); if(!words.every(w=>t.key.includes(w))) return false }
-  if(routeSet && !routeSet.has(t.i)) return false;
   return true;
 }
 let current=[];
@@ -259,7 +274,7 @@ function apply(fit){
   cluster.clearLayers();
   const ms=current.map(t=>{const m=L.marker([t.la,t.lo],{icon:pinIcon(t)}); m.on("click",()=>openTemple(t)); m.bindTooltip(t.n,{direction:"top",offset:[0,-6]}); return m});
   cluster.addLayers(ms);
-  $("#count").style.display=view==="list"?"none":"block"; $("#count").textContent=`${current.length.toLocaleString()} temples`+(F.tier>1&&!F.circuit?` · ${F.tier===3?"with full stories":"notable"}`:"");
+  $("#count").style.display=view==="list"?"none":"block"; $("#count").textContent=`${current.length.toLocaleString()} temples`+(routeSet?" on your route":F.tier>1&&!F.circuit?` · ${F.tier===3?"with full stories":"notable"}`:"");
   if(fit && current.length){ const b=L.latLngBounds(current.map(t=>[t.la,t.lo])); map.fitBounds(b.pad(.1),{maxZoom:12}) }
   if(view==="list"&&tab==="explore") renderList();
   renderQuickState();
@@ -413,7 +428,7 @@ async function openTemple(t){
      <div id="wiki">${t.w?'<p class="loading">Loading the full story…</p>':(t.ds?`<p>${esc(t.ds.charAt(0).toUpperCase()+t.ds.slice(1))}.</p>`:"")}</div>
      ${!t.w&&!book.length?`<div class="hint">This temple is on the open map, but no detailed public write-up of its own exists yet. Below is the story of its deity and the architecture of its region, so you know what to look for when you visit.</div>`:""}
      <div id="s-deity"></div>
-     ${dg.map(([d,g])=>`<details ${!t.w&&!book.length?"open":""}><summary>${DICON[d]||""} About ${esc(d)}</summary><p>${esc(g.who)}</p><p><b>The story.</b> ${esc(g.story)}</p><p><b>How to recognise.</b> ${esc(g.look)}</p><p><b>Festivals.</b> ${esc(g.festivals)}</p><p><b>Tip.</b> ${esc(g.tip)}</p></details>`).join("")}
+     ${dg.map(([d,g])=>`<details ${!t.w&&!book.length?"open":""}><summary>${dface(d,"dfs")} About ${esc(d)}</summary><p>${esc(g.who)}</p><p><b>The story.</b> ${esc(g.story)}</p><p><b>How to recognise.</b> ${esc(g.look)}</p><p><b>Festivals.</b> ${esc(g.festivals)}</p><p><b>Tip.</b> ${esc(g.tip)}</p></details>`).join("")}
      <div id="s-arch"></div>
      ${sg?`<details ${!t.w&&!book.length?"open":""}><summary>🏛 Architecture: ${esc(sg.name)}</summary><p>${esc(sg.text)}</p><p><b>What to look for.</b> ${esc(sg.look)}</p></details>`:""}
      <dl class="facts" id="s-facts">
@@ -505,7 +520,26 @@ function switchTab(k){
 }
 
 // ----- route
-const RT=LS.get("route",{from:null,to:null,km:15});
+const RT=Object.assign({from:null,to:null,km:15,mode:"top",gods:[],max:12},LS.get("route",{}));
+let routeAll=null;
+const RMODES=[["top","⭐ Must-see","The most famous temples on the way: big pilgrim sites, famous circuits, book stories, UNESCO and ASI monuments."],
+ ["unique","🏛 Old & unique","Ancient, protected or unusual temples: very old dates, cave and rock-cut shrines, rare styles."],
+ ["gods","🙏 My gods","Only the deities you pick below, best-known first."],
+ ["all","All temples","Every temple within reach of the road. Can be hundreds."]];
+function fame(t){let f=(t.book?5:0)+t.bd.length*4+(TEMPLE_VISIT[t.id]?5:0)+(t.hz===3?6:t.hz*2)+(t.tier===3?2:0)+(t.img?1:0); const y=typeof t.y==="number"?t.y:+(String(t.y||"").match(/-?\d{3,4}/)||[])[0]; if(y&&y<1000) f+=2; else if(y&&y<1500) f+=1; return f}
+function uniq(t){let u=0; const y=typeof t.y==="number"?t.y:+(String(t.y||"").match(/-?\d{3,4}/)||[])[0];
+  if(y&&y<700) u+=5; else if(y&&y<1100) u+=4; else if(y&&y<1400) u+=2;
+  if(t.hz>=2) u+=3; if(t.hz===3) u+=2; if(/cave|rock[- ]cut|monolith|guha|gumpha|leni|ratha/i.test(t.n+" "+(t.st||""))) u+=4;
+  if(t.book) u+=2; if(t.st&&!/dravid|nagara|hindu temple/i.test(t.st)) u+=1; return u}
+function pickRoute(){
+  if(!routeAll) return [];
+  let c=[...routeAll].map(i=>T[i]); let note="";
+  if(RT.mode==="top"){ c=c.filter(t=>fame(t)>=5).sort((a,b)=>fame(b)-fame(a)).slice(0,RT.max) }
+  else if(RT.mode==="unique"){ c=c.filter(t=>uniq(t)>=4).sort((a,b)=>uniq(b)-uniq(a)||fame(b)-fame(a)).slice(0,RT.max) }
+  else if(RT.mode==="gods"){ if(!RT.gods.length) note="Pick one or more deities below."; c=c.filter(t=>t.de.some(d=>RT.gods.includes(d))).sort((a,b)=>fame(b)-fame(a)).slice(0,RT.max) }
+  c.sort((a,b)=>a._rd-b._rd); return {c,note};
+}
+function showRoute(){ const {c}=pickRoute(); routeSet=new Set(c.map(t=>t.i)); apply(); }
 async function geocode(q){
   const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=22&lon=79&lang=en`).then(r=>r.json());
   return r.features.filter(f=>!f.properties.countrycode||f.properties.countrycode==="IN").map(f=>({name:[f.properties.name,f.properties.city||f.properties.county,f.properties.state].filter((x,i,a)=>x&&a.indexOf(x)===i).join(", "),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}));
@@ -516,15 +550,24 @@ function renderRoute(){
    <label class="note">From</label><div class="row"><input type="text" id="rFrom" placeholder="City or place, e.g. Chennai" value="${esc(RT.from?.name||"")}"><button class="btn" id="rMe" title="Use my location">📍</button></div><div class="sugg" id="sFrom" style="display:none"></div>
    <label class="note" style="display:block;margin-top:8px">To</label><input type="text" id="rTo" placeholder="e.g. Madurai" value="${esc(RT.to?.name||"")}"><div class="sugg" id="sTo" style="display:none"></div>
    <label class="note" style="display:block;margin-top:10px">How far off the road? <b id="kmv">${RT.km} km</b></label><input type="range" id="rKm" min="2" max="60" value="${RT.km}" style="width:100%">
+   <label class="note" style="display:block;margin-top:12px">Which temples?</label>
+   <div class="rmodes">${RMODES.map(m=>`<button class="chip${RT.mode===m[0]?" on":""}" data-rm="${m[0]}">${m[1]}</button>`).join("")}</div>
+   <p class="note" id="rmHelp" style="margin:6px 2px 0">${esc(RMODES.find(m=>m[0]===RT.mode)[2])}</p>
+   <div id="rGods" class="rmodes" style="display:${RT.mode==="gods"?"flex":"none"}">${Object.keys(DEITY_VISIT).map(d=>`<button class="chip${RT.gods.includes(d)?" on":""}" data-rg="${esc(d)}">${dface(d,"dfc")} ${esc(d)}</button>`).join("")}</div>
+   <div id="rMaxW" style="display:${RT.mode==="all"?"none":"block"}"><label class="note" style="display:block;margin-top:10px">How many stops? <b id="rMaxV">up to ${RT.max}</b></label><input type="range" id="rMax" min="3" max="40" value="${RT.max}" style="width:100%"></div>
    <div class="actions"><button class="btn primary" id="rGo">Find temples on this route</button>${routeSet?'<button class="btn" id="rClear">Clear route</button>':""}</div>
-   <p class="note" id="rMsg">Your deity, state and other filters still apply. Tip: turn on “Full stories only” to keep the list to the best-documented temples.</p></div>
+   <p class="note" id="rMsg"></p></div>
    <div id="rList"></div>`;
   const wire=(inp,box,key)=>{let tm; $(inp).oninput=e=>{clearTimeout(tm); const v=e.target.value.trim(); if(v.length<3){$(box).style.display="none";return} tm=setTimeout(async()=>{try{const r=await geocode(v); $(box).innerHTML=r.map((x,i)=>`<div data-i="${i}">${esc(x.name)}</div>`).join("")||"<div>No match</div>"; $(box).style.display="block"; $(box).onclick=ev=>{const d=ev.target.closest("[data-i]"); if(!d) return; RT[key]=r[+d.dataset.i]; $(inp).value=RT[key].name; $(box).style.display="none"; LS.set("route",RT)}}catch(err){$(box).innerHTML="<div>Search unavailable offline</div>";$(box).style.display="block"}},350)}};
   wire("#rFrom","#sFrom","from"); wire("#rTo","#sTo","to");
   $("#rKm").oninput=e=>{RT.km=+e.target.value; $("#kmv").textContent=RT.km+" km"; LS.set("route",RT)};
   $("#rMe").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{RT.from={name:"My location",lat:p.coords.latitude,lon:p.coords.longitude}; $("#rFrom").value="My location"; LS.set("route",RT)});
+  const reshow=()=>{LS.set("route",RT); if(routeAll){showRoute(); listRoute()}};
+  $$("[data-rm]").forEach(b=>b.onclick=()=>{RT.mode=b.dataset.rm; $$("[data-rm]").forEach(x=>x.classList.toggle("on",x===b)); $("#rmHelp").textContent=RMODES.find(m=>m[0]===RT.mode)[2]; $("#rGods").style.display=RT.mode==="gods"?"flex":"none"; $("#rMaxW").style.display=RT.mode==="all"?"none":"block"; reshow()});
+  $$("[data-rg]").forEach(b=>b.onclick=()=>{const d=b.dataset.rg; RT.gods=RT.gods.includes(d)?RT.gods.filter(x=>x!==d):[...RT.gods,d]; b.classList.toggle("on"); reshow()});
+  $("#rMax").oninput=e=>{RT.max=+e.target.value; $("#rMaxV").textContent="up to "+RT.max}; $("#rMax").onchange=reshow;
   $("#rGo").onclick=buildRoute; const rc=$("#rClear"); if(rc) rc.onclick=clearRoute;
-  if(routeSet) listRoute();
+  if(routeAll) listRoute();
 }
 async function buildRoute(){
   if(!RT.from||!RT.to){$("#rMsg").textContent="Pick both places from the suggestions first."; return}
@@ -537,19 +580,22 @@ async function buildRoute(){
   const P=[]; let acc=0; for(let i=0;i<pts.length;i++){ if(i){acc+=hav(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1])} if(!P.length||acc-P[P.length-1].d>=2||i===pts.length-1) P.push({la:pts[i][0],lo:pts[i][1],d:acc}) }
   if(P.length===2){ const n=Math.ceil(P[1].d/2); const a=P[0],b=P[1]; P.length=0; for(let k=0;k<=n;k++) P.push({la:a.la+(b.la-a.la)*k/n,lo:a.lo+(b.lo-a.lo)*k/n,d:b.d*k/n}) }
   const minLa=Math.min(...P.map(p=>p.la))-1, maxLa=Math.max(...P.map(p=>p.la))+1, minLo=Math.min(...P.map(p=>p.lo))-1, maxLo=Math.max(...P.map(p=>p.lo))+1;
-  routeSet=new Set();
-  T.forEach(t=>{ if(t.la<minLa||t.la>maxLa||t.lo<minLo||t.lo>maxLo) return; let best=1e9,bd=0; for(const p of P){ const dd=hav(t.la,t.lo,p.la,p.lo); if(dd<best){best=dd;bd=p.d} } if(best<=RT.km){routeSet.add(t.i); t._rd=bd; t._off=best} });
+  routeAll=new Set();
+  T.forEach(t=>{ if(t.la<minLa||t.la>maxLa||t.lo<minLo||t.lo>maxLo) return; let best=1e9,bd=0; for(const p of P){ const dd=hav(t.la,t.lo,p.la,p.lo); if(dd<best){best=dd;bd=p.d} } if(best<=RT.km){routeAll.add(t.i); t._rd=bd; t._off=best} });
   if(routeLine) map.removeLayer(routeLine); routeLine=L.polyline(pts,{color:"#d9661f",weight:5,opacity:.8}).addTo(map);
-  apply(); current.sort((a,b)=>a._rd-b._rd); map.fitBounds(routeLine.getBounds().pad(.1));
+  showRoute(); map.fitBounds(routeLine.getBounds().pad(.1));
   listRoute();
 }
 function listRoute(){
-  const c=[...current].sort((a,b)=>a._rd-b._rd);
-  $("#rList").innerHTML=`<p class="note"><b>${c.length}</b> temples along the way, in order from your start. <button class="btn" id="rMap">See on map</button></p>`+c.slice(0,250).map(t=>card(t,` · km ${t._rd.toFixed(0)}, ${t._off.toFixed(1)} km off road`)).join("");
-  $("#rMap").onclick=()=>{switchTab("explore"); setView("map")};
+  const {c,note}=pickRoute(); const total=routeAll.size; const lab=RMODES.find(m=>m[0]===RT.mode)[1].replace(/^\S+ /,"").toLowerCase().replace("my gods","matching");
+  const head=RT.mode==="all"?`<b>${total}</b> temples within ${RT.km} km of the road, in order from your start.`
+    :`<b>${c.length}</b> ${lab} stop${c.length===1?"":"s"}, picked from ${total} temples within ${RT.km} km of the road. In order from your start.`;
+  const empty=!c.length?`<div class="hint">${note||`No ${lab} temples on this stretch. Try a wider distance from the road, or pick All temples.`}</div>`:"";
+  $("#rList").innerHTML=`<p class="note">${head} ${c.length?'<button class="btn" id="rMap">See on map</button>':""}</p>`+empty+c.slice(0,250).map((t,k)=>card(t,` · stop ${k+1}, km ${t._rd.toFixed(0)}, ${t._off.toFixed(1)} km off road`)).join("");
+  const rm=$("#rMap"); if(rm) rm.onclick=()=>{switchTab("explore"); setView("map")};
   const rc=$("#rClear"); if(rc) rc.onclick=clearRoute;
 }
-function clearRoute(){routeSet=null; if(routeLine){map.removeLayer(routeLine); routeLine=null} apply(); if(tab==="route") renderRoute(); else renderList()}
+function clearRoute(){routeSet=null; routeAll=null; if(routeLine){map.removeLayer(routeLine); routeLine=null} apply(); if(tab==="route") renderRoute(); else renderList()}
 
 // ----- learn
 function renderLearn(){
@@ -559,12 +605,12 @@ function renderLearn(){
    <h3 style="margin:16px 2px 8px">Journeys</h3>
    ${CIRCUITS.map(c=>{const n=c.id==="book"?T.filter(t=>t.book).length:T.filter(t=>t.bd.includes(c.id)).length; return `<button class="circuit" data-ci="${esc(c.id)}"><h3>${esc(c.name)} <span class="note">· ${n} on the map</span></h3><div class="meta">${esc(c.blurb)}</div></button>`}).join("")}
    <h3 style="margin:16px 2px 8px">Deities</h3>
-   ${Object.entries(DEITY_GUIDE).map(([d,g])=>`<details><summary>${DICON[d]||""} ${esc(d)}</summary><p>${esc(g.who)}</p><p>${esc(g.story)}</p><p><b>How to recognise.</b> ${esc(g.look)}</p><p><b>Festivals.</b> ${esc(g.festivals)}</p><div class="actions"><button class="btn" data-dshow="${esc(d)}">Show ${esc(d)} temples</button><button class="btn" data-dsay="${esc(d)}">🔊 Listen</button></div></details>`).join("")}
+   ${Object.entries(DEITY_GUIDE).map(([d,g])=>`<details><summary>${dface(d,"dfs")} ${esc(d)}</summary><p>${esc(g.who)}</p><p>${esc(g.story)}</p><p><b>How to recognise.</b> ${esc(g.look)}</p><p><b>Festivals.</b> ${esc(g.festivals)}</p><div class="actions"><button class="btn" data-dshow="${esc(d)}">Show ${esc(d)} temples</button><button class="btn" data-dsay="${esc(d)}">🔊 Listen</button></div></details>`).join("")}
    <h3 style="margin:16px 2px 8px">Temple architecture</h3>
    ${Object.values(STYLE_GUIDE).map(g=>`<details><summary>🏛 ${esc(g.name)}</summary><p>${esc(g.text)}</p><p><b>What to look for.</b> ${esc(g.look)}</p></details>`).join("")}
    <p class="note" style="margin-top:16px">Book stories are short retellings in Tirtha's own words of tales in <i>Temple Tales: Secrets and Stories from India's Sacred Places</i> (Hachette, 2019) and <i>Mystical Hindu Temples of India and Their Untold Stories</i>. Get the books for the full versions.</p>`;
-  $$("#list .circuit").forEach(b=>b.onclick=()=>{if(routeSet){routeSet=null; if(routeLine){map.removeLayer(routeLine);routeLine=null}} F.circuit=b.dataset.ci; F.tier=1; switchTab("explore"); setView("list"); apply(true)});
-  $$("[data-dshow]").forEach(b=>b.onclick=()=>{routeSet=null; if(routeLine){map.removeLayer(routeLine);routeLine=null} F.deity=new Set([b.dataset.dshow]); switchTab("explore"); setView("map"); apply(true)});
+  $$("#list .circuit").forEach(b=>b.onclick=()=>{if(routeSet){routeSet=null; routeAll=null; if(routeLine){map.removeLayer(routeLine);routeLine=null}} F.circuit=b.dataset.ci; F.tier=1; switchTab("explore"); setView("list"); apply(true)});
+  $$("[data-dshow]").forEach(b=>b.onclick=()=>{routeSet=null; routeAll=null; if(routeLine){map.removeLayer(routeLine);routeLine=null} F.deity=new Set([b.dataset.dshow]); switchTab("explore"); setView("map"); apply(true)});
   $$("[data-dsay]").forEach(b=>b.onclick=()=>{const g=DEITY_GUIDE[b.dataset.dsay]; speak(`${b.dataset.dsay}. ${g.who} ${g.story} ${g.look} Festivals: ${g.festivals}`,b.dataset.dsay)});
 }
 function renderSaved(){
@@ -605,11 +651,11 @@ function openIntent(k){const it=INTENTS.find(x=>x.k===k); const picks=it.ids.map
   setView("list"); switchTab("learn");
   $("#list").innerHTML=`<button class="linkbtn" id="back">‹ Back</button><h2 style="font-size:22px;margin:8px 2px">${it.ic} ${esc(it.l)}</h2><div class="hint">${esc(it.why)} These are traditions and beliefs held by devotees.</div>
    <h3 style="margin:12px 2px 8px">Best-known temples for this</h3>${picks.map(t=>card(t)).join("")}
-   <h3 style="margin:16px 2px 8px">Deities prayed to</h3>${it.de.map(d=>{const v=DEITY_VISIT[d]; return `<details open><summary>${DICON[d]||""} ${esc(d)}</summary><p>${esc(v.seek)}</p>${v.chant.slice(0,1).map(c=>mantraHTML(c)).join("")}<div class="actions"><button class="btn" data-dshow="${esc(d)}">Show all ${esc(d)} temples on the map</button></div></details>`}).join("")}`;
+   <h3 style="margin:16px 2px 8px">Deities prayed to</h3>${it.de.map(d=>{const v=DEITY_VISIT[d]; return `<details open><summary>${dface(d,"dfs")} ${esc(d)}</summary><p>${esc(v.seek)}</p>${v.chant.slice(0,1).map(c=>mantraHTML(c)).join("")}<div class="actions"><button class="btn" data-dshow="${esc(d)}">Show all ${esc(d)} temples on the map</button></div></details>`}).join("")}`;
   $("#back").onclick=()=>switchTab("home"); wireDShow(); $("#list").scrollTop=0;}
 function mantraHTML(c){return `<div class="mantra"><div style="flex:1"><div class="m">${esc(c[0])}</div><div class="mm">${esc(c[1])}</div></div><button data-say="${esc(c[0].split(":").pop())}" aria-label="Hear it">🔊</button></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-say]"); if(b){e.stopPropagation(); speak(b.dataset.say,"Mantra")}});
-function wireDShow(){$$("[data-dshow]").forEach(b=>b.onclick=()=>{routeSet=null; if(routeLine){map.removeLayer(routeLine);routeLine=null} F.deity=new Set([b.dataset.dshow]); F.tier=2; F.q=""; $("#q").value=""; F.circuit=""; F.state.clear(); F.city=""; switchTab("explore"); setView("map"); apply(true)})}
+function wireDShow(){$$("[data-dshow]").forEach(b=>b.onclick=()=>{routeSet=null; routeAll=null; if(routeLine){map.removeLayer(routeLine);routeLine=null} F.deity=new Set([b.dataset.dshow]); F.tier=2; F.q=""; $("#q").value=""; F.circuit=""; F.state.clear(); F.city=""; switchTab("explore"); setView("map"); apply(true)})}
 function goSearch(q){F.q=q; $("#q").value=q; switchTab("explore"); setView("list"); apply(true)}
 function photoBg(t,w){const u=imgUrl(t,w); return u?`background-image:url('${u}')`:`background:linear-gradient(135deg,${DCOL[t.de[0]]||"#a2683c"},#3a1c0c)`}
 function miniCard(t){return `<button class="mini card-like" data-i="${t.i}"><div class="mi" style="background-image:${t.img?`url('${imgUrl(t,250)}'),`:""}linear-gradient(135deg,${DCOL[t.de[0]]||"#a2683c"},#3a1c0c)">${t.img?"":DICON[t.de[0]]||"🛕"}</div><b>${esc(t.n)}</b><span>${esc(t.town||t.s)}</span></button>`}
@@ -637,7 +683,7 @@ function renderHome(){
    <div class="hsec"><h3>What are you praying for?</h3><div class="hscroll">${INTENTS.map(i=>`<button class="pray" data-int="${i.k}"><span class="ic">${i.ic}</span>${esc(i.l)}</button>`).join("")}</div></div>
    ${mine.length?`<div class="hsec"><h3>For you <button class="linkbtn" id="editPref">Change</button></h3><div class="hscroll">${mine.map(miniCard).join("")}</div></div>`:""}
    ${recent.length?`<div class="hsec"><h3>Recently viewed</h3><div class="hscroll">${recent.map(miniCard).join("")}</div></div>`:""}
-   <div class="hsec"><h3>Explore by deity</h3><div class="dgrid">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="dcell" data-dshow="${esc(d)}"><span class="ic">${DICON[d]}</span>${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}<span class="note" style="font-size:10.5px">${cnt(d)}</span></button>`).join("")}</div></div>
+   <div class="hsec"><h3>Explore by deity</h3><div class="dgrid">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="dcell" data-dshow="${esc(d)}">${dface(d)}${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}<span class="note" style="font-size:10.5px">${cnt(d)}</span></button>`).join("")}</div></div>
    <div class="hsec"><h3>Stories from your books <button class="linkbtn" id="allBooks">See all</button></h3><div class="hscroll">${books.map(miniCard).join("")}</div></div>
    <div class="hsec"><h3>Browse by state</h3><div class="hscroll" style="flex-wrap:wrap">${[...new Set(T.map(t=>t.s))].sort().map(st=>`<button class="chip" data-hst="${esc(st)}">${esc(st)}</button>`).join("")}</div></div>
    <div class="hsec"><p class="note">Tap any temple for its story, a visit guide (who goes, what to chant, what devotees pray for, what to look for), and 🔊 read-aloud. <button class="linkbtn" id="replay">Show the welcome again</button></p></div>`;
@@ -661,7 +707,7 @@ function showOnb(step){
   let body="", next="Next";
   if(step===0) body=`<div class="big">🛕</div><h2>Welcome to Tirtha</h2><p>Over ${T.length.toLocaleString()} temples of India on one map, with the legends behind them, how they were built, and how to visit.</p><p style="opacity:.8">Free, no sign-up. Works on your phone like an app.</p>`;
   if(step===1) body=`<h2>What brings you here?</h2><p>We'll set up your home screen.</p><div class="choices">${ONB_GOALS.map(g=>`<button class="choice ${onbPref.goal===g[0]?"on":""}" data-goal="${g[0]}"><span class="ic">${g[1]}</span>${g[2]}</button>`).join("")}</div>`;
-  if(step===2) body=`<h2>Any deities close to your heart?</h2><p>Pick as many as you like, or skip.</p><div class="dpick">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="${onbPref.deities.includes(d)?"on":""}" data-pd="${esc(d)}"><span class="ic">${DICON[d]}</span>${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}</button>`).join("")}</div>`;
+  if(step===2) body=`<h2>Any deities close to your heart?</h2><p>Pick as many as you like, or skip.</p><div class="dpick">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="${onbPref.deities.includes(d)?"on":""}" data-pd="${esc(d)}">${dface(d)}${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}</button>`).join("")}</div>`;
   if(step===3){ body=`<div class="big">🙏</div><h2>You're all set</h2><p><b>Home</b> has ideas to start with. <b>Map</b> shows every temple: gold-ringed dots have full stories. Tap any temple for its story and visit guide, and press 🔊 to hear it.</p><p><b>Trip</b> finds temples along a road. <b>Learn</b> has famous journeys and guides to each deity.</p>`; next="Start exploring"; }
   el.innerHTML=`<div class="step">${body}</div><div class="nav"><button class="skip" id="oSkip">${step<3?"Skip":""}</button>${dots}<button class="go" id="oNext">${next}</button></div>`;
   $$("#onb [data-goal]").forEach(b=>b.onclick=()=>{onbPref.goal=b.dataset.goal; $$("#onb [data-goal]").forEach(x=>x.classList.toggle("on",x===b))});
