@@ -1,5 +1,5 @@
-const V='tirtha-v4';
-const SHELL=['./','index.html','content.js','visit.js','guide.js','temples.json','book_stories.json','manifest.json','icon-192.png',
+const V='tirtha-v5';
+const SHELL=['./','index.html','content.js','visit.js','guide.js','forms.js','temples.json','book_stories.json','manifest.json','icon-192.png',
 'lib/leaflet.css','lib/leaflet.js',
 'lib/MarkerCluster.css','lib/leaflet.markercluster.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
