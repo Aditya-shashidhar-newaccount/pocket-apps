@@ -166,8 +166,8 @@ window.DEITY_WHERE = {
 "Folk / village deity":{famous:"Guardians of a particular village, clan or land.", where:"Every region has its own.", states:[]}
 };
 function formOf(t){
-  for(const f of FORMS){ if(f.re && f.re.test(t.n)){
-    if(f.id==="lalita"){ const m=t.n.match(/meenakshi|kamakshi|kamakhya|akilandeswari|rajarajeswari|rajarajeshwari/i); if(m) return Object.assign({},f,{name:m[0].charAt(0).toUpperCase()+m[0].slice(1).toLowerCase()+" (a form of Lalita Tripura Sundari)"}) }
+  for(const f of FORMS){ if(f.re && f.re.test(t.n_en||t.n)){
+    if(f.id==="lalita"){ const m=(t.n_en||t.n).match(/meenakshi|kamakshi|kamakhya|akilandeswari|rajarajeswari|rajarajeshwari/i); if(m) return Object.assign({},f,{name:m[0].charAt(0).toUpperCase()+m[0].slice(1).toLowerCase()+" (a form of Lalita Tripura Sundari)"}) }
     return f; } }
   for(const f of FORMS){ if(f.badge && t.bd.includes(f.badge)) return f; }
   return null;

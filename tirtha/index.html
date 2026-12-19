@@ -102,6 +102,10 @@ select,input[type=text],input[type=search]{font:inherit;border:1px solid var(--l
 .hint{background:#fff7e8;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin-bottom:10px}
 .homeline{background:#fff;border-left:3px solid #c8952b;padding:6px 10px;border-radius:6px;font-weight:600}
 .appcard{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;color:inherit;text-decoration:none}.appcard span{font-size:28px}.appcard p{margin:2px 0 0;font-size:13px;color:#7a6a5a}
+#langSheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:3000;align-items:center;justify-content:center}
+#langSheet .lbox{background:#fff;border-radius:16px;padding:16px;width:min(92vw,380px);position:relative}#langSheet .lbox .btn{position:absolute;top:10px;right:10px}
+.langs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.lchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;color:#3a2a1a}.lchip.on{background:var(--deep,#6b2a0e);color:#fff;border-color:transparent}.lchip small{opacity:.7;font-size:11px}
+#onb .lchip{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}#onb .lchip.on{background:#fff;color:#7a2e12}
 .short{background:#fff7ea;border:1px solid #efd9b0;border-radius:14px;padding:12px 14px;margin:12px 0}
 .short b{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#9a5a1c}.short p{margin:6px 0 4px;font-size:16px;line-height:1.55}
 .linkbtn{background:none;border:0;color:var(--accent,#c2561a);font-weight:600;padding:0;font-size:14px}
@@ -191,13 +195,16 @@ details.step .si{font-size:20px}details.step p{margin:0 0 10px;line-height:1.55}
   <div><h1>Tirtha</h1><small>Temples of India, their stories &amp; stones</small></div>
   <div class="sp"></div>
   <button class="hbtn" id="installBtn">Install</button>
+  <button class="hbtn" id="langBtn" aria-label="Language" data-notr>अ/A</button>
   <button class="hbtn" id="helpBtn" aria-label="How it works">?</button>
  </header>
  <div id="searchbar">
   <input id="q" type="search" placeholder="Search a temple, town, deity…" autocomplete="off">
   <button class="chip" id="filterBtn"><b>Filters</b></button>
  </div>
+ <div id="langSheet"></div>
  <div class="chipbar" id="quick"></div>
+ <div class="chipbar" id="devibar" style="display:none"></div>
  <div id="main">
   <div id="home"></div>
   <div id="map"></div>
@@ -225,10 +232,12 @@ details.step .si{font-size:20px}details.step p{margin:0 0 10px;line-height:1.55}
 
 <script src="lib/leaflet.js"></script>
 <script src="lib/leaflet.markercluster.js"></script>
+<script src="i18n.js"></script>
 <script src="content.js"></script>
 <script src="visit.js"></script>
 <script src="guide.js"></script>
 <script src="forms.js"></script>
+<script src="extra.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -247,18 +256,21 @@ function dfail(el){const d=el.dataset.d; const emoji=()=>{el.outerHTML=`<span cl
 }
 const DICON={"Shiva":"🔱","Vishnu":"🪷","Krishna":"🪈","Rama":"🏹","Hanuman":"🐒","Ganesha":"🐘","Murugan":"🦚","Devi / Shakti":"🌺","Surya":"☀️","Brahma":"🦢","Navagraha":"🪐","Ayyappan":"🐅","Jain Tirthankara":"☸","Buddha":"☸️","Sikh Gurus":"☬","Folk / village deity":"🪔"};
 let D, T=[], BOOK={}, map, cluster, view="map", tab="home", routeLine=null, routeSet=null;
-const F={deity:new Set(),state:new Set(),rel:new Set(),city:"",tier:2,circuit:"",heritage:false,q:""};
+const F={deity:new Set(),state:new Set(),rel:new Set(),city:"",tier:2,circuit:"",heritage:false,q:"",devi:""};
 const saved=new Set(LS.get("saved",[])), visited=new Set(LS.get("visited",[]));
 
 async function load(){
   const [d,b]=await Promise.all([fetch("temples.json").then(r=>r.json()),fetch("book_stories.json").then(r=>r.json())]);
   D=d; BOOK=b;
+  let NM={}; if(LANG!=="en"){ try{ NM=await fetch(`names_${LANG}.json`).then(r=>r.json()) }catch(e){} }
   T=d.t.map((r,i)=>({i,n:r[0],la:r[1],lo:r[2],s:d.states[r[3]],di:r[4],town:r[5],de:r[6].map(x=>d.deities[x]),r:d.rel[r[7]],y:r[8],st:r[9],hz:r[10],img:r[11],w:r[12],ds:r[13],tier:r[14],bd:[...new Set(r[15])],id:r[16],g:r[17]||"",book:!!b[r[16]]}));
-  T.forEach(t=>{byId[t.id]=t; t.key=(t.n+" "+t.town+" "+t.di+" "+t.s+" "+t.de.join(" ")+" "+t.ds).toLowerCase(); if(t.book) t.tier=3});
+  if(LANG!=="en") T.forEach(t=>{ const x=NM[t.id]; if(x){ if(x[0]){ t.n_en=t.n; t.n=x[0] } if(x[1]) t.wl=x[1] } });
+  T.forEach(t=>{byId[t.id]=t; const f=t.g?null:formOf(t); t.nk=norm(t.n+" "+(t.n_en||"")); t.key=norm(t.n+" "+(t.n_en||"")+" "+t.town+" "+t.di+" "+t.s+" "+t.de.join(" ")+" "+(f?f.name:"")+" "+(t.g?GSHORT[t.g]:"")+" "+t.ds)+" "+(t.ln||""); if(t.book) t.tier=3});
   initMap(); buildQuick(); apply();
   const h=location.hash.match(/t=([^&]+)/); if(h){const t=T.find(x=>x.id===decodeURIComponent(h[1])); if(t) openTemple(t)}
   switchTab("home");
   if(!LS.get("onboarded",false)) showOnb(0);
+  startTranslate();
 }
 function initMap(){
   map=L.map("map",{zoomControl:false,preferCanvas:true,worldCopyJump:false}).setView([22.5,80],5);
@@ -269,22 +281,29 @@ function initMap(){
 }
 function pinIcon(t){const c=DCOL[t.de[0]]||"#8a6a50"; const s=t.tier===3?16:t.tier===2?13:10;
   return L.divIcon({className:"",html:`<div class="pin" style="background:${c};width:${s}px;height:${s}px;${t.tier===3?'box-shadow:0 0 0 2px #c8952b':''}"></div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]})}
+// spelling-tolerant search: Bhairava = Bhairav = Bhairab, Shiva = Shiv = Siva, Vishnu = Visnu, Ganesh = Ganesha
+function normWord(w){ if(/[^\x00-\x7f]/.test(w)) return w;
+  if(/^(temples?|mandir|mandira|mandiram|kovil|koil|kovils|devalaya|devalayam|devasthan|devasthana|devasthanam|kshetram|kshetra|gudi|deul|dewal|devasthanamu)$/.test(w)) return "tmpl";
+  w=w.replace(/ksh/g,"ks").replace(/([bcdgjkpt])h/g,"$1").replace(/sh/g,"s").replace(/w/g,"v").replace(/z/g,"j").replace(/ee|ii/g,"i").replace(/oo|uu/g,"u").replace(/(.)\1+/g,"$1");
+  if(w.length>3) w=w.replace(/a$/,""); if(w.length>4) w=w.replace(/b$/,"v"); return w }
+function norm(x){ return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\u0900-\u0dff]+/g," ").split(" ").filter(Boolean).map(normWord).join(" ") }
 function matches(t){
   if(routeSet) return routeSet.has(t.i);
   if(t.tier<F.tier && !(F.circuit)) return false;
   if(F.deity.size && !t.de.some(d=>F.deity.has(d))) return false;
+  if(F.devi && !(F.deity.size===1&&F.deity.has("Devi / Shakti") ? deviType(t,F.devi) : true)) return false;
   if(F.state.size && !F.state.has(t.s)) return false;
   if(F.rel.size && !F.rel.has(t.r)) return false;
   if(F.heritage && !t.hz) return false;
   if(F.city){const c=F.city.toLowerCase(); if(!(t.town||"").toLowerCase().includes(c) && !(t.di||"").toLowerCase().includes(c) && !t.n.toLowerCase().includes(c)) return false}
   if(F.circuit){ if(F.circuit==="book"){ if(!t.book) return false } else if(!t.bd.includes(F.circuit)) return false }
-  if(F.q){ const words=F.q.toLowerCase().split(/\s+/).filter(Boolean); if(!words.every(w=>t.key.includes(w))) return false }
+  if(F.q){ const words=norm(F.q).split(" ").filter(Boolean); if(!words.every(w=>t.key.includes(w))) return false }
   return true;
 }
 let current=[];
 function apply(fit){
   current=T.filter(matches);
-  const ql=F.q.toLowerCase(); const nm=t=>ql&&t.n.toLowerCase().includes(ql)?1:0;
+  const ql=norm(F.q); const nm=t=>ql&&t.nk.includes(ql)?1:0;
   current.sort((a,b)=>(nm(b)-nm(a)) || b.tier-a.tier || (b.bd.length-a.bd.length) || (b.hz-a.hz) || (a.n.length-b.n.length));
   cluster.clearLayers();
   const ms=current.map(t=>{const m=L.marker([t.la,t.lo],{icon:pinIcon(t)}); m.on("click",()=>openTemple(t)); m.bindTooltip(t.n,{direction:"top",offset:[0,-6]}); return m});
@@ -323,7 +342,11 @@ function buildQuick(){
     else F.deity.has(k)?F.deity.delete(k):F.deity.add(k);
     apply();});
 }
-function renderQuickState(){ $$("#quick .chip").forEach(b=>{const k=b.dataset.k; b.classList.toggle("on", k==="tier"?F.tier===3:k==="all"?F.tier===1:k==="heritage"?F.heritage:F.deity.has(k))});
+function renderDevibar(){ const show=tab==="explore"&&F.deity.size===1&&F.deity.has("Devi / Shakti"); const bar=$("#devibar"); if(!bar) return; bar.style.display=show?"flex":"none"; if(!show){ if(F.devi){F.devi=""} return }
+  const base=T.filter(t=>t.de.includes("Devi / Shakti")||t.bd.includes("Shakti Peetha"));
+  bar.innerHTML=`<span class="note" style="align-self:center;white-space:nowrap">Which goddess?</span><button class="chip${!F.devi?" on":""}" data-dv="">All</button>`+DEVI_TYPES.map(([id,l])=>{const n=base.filter(t=>deviType(t,id)).length; return n?`<button class="chip${F.devi===id?" on":""}" data-dv="${id}">${esc(l)} <span class="note">${n}</span></button>`:""}).join("");
+  bar.onclick=e=>{const b=e.target.closest("[data-dv]"); if(!b) return; F.devi=b.dataset.dv; if(F.devi) F.tier=1; apply(true)} }
+function renderQuickState(){ renderDevibar(); $$("#quick .chip").forEach(b=>{const k=b.dataset.k; b.classList.toggle("on", k==="tier"?F.tier===3:k==="all"?F.tier===1:k==="heritage"?F.heritage:F.deity.has(k))});
   const n=F.deity.size+F.state.size+F.rel.size+(F.city?1:0)+(F.circuit?1:0)+(F.heritage?1:0); $("#filterBtn").innerHTML=`<b>Filters${n?` (${n})`:""}</b>`; $("#filterBtn").classList.toggle("on",!!n)}
 let qt; $("#q").addEventListener("input",e=>{clearTimeout(qt); qt=setTimeout(()=>{F.q=e.target.value.trim(); apply(!!F.q && F.q.length>2)},250)});
 
@@ -366,14 +389,14 @@ $("#filterBtn").onclick=openFilters; $("#fsheet .bg").onclick=()=>closeFilters(f
 // ----- temple detail
 const WIKI_SKIP=/^(references|external links|see also|notes|further reading|gallery|bibliography|sources|citations|footnotes|literature|images|photo gallery|transport|how to reach|accessibility|location|connectivity|nearby|in popular culture|timings)/i;
 const WIKI_ORDER=[/legend|myth|purana|story|origin|etymology|significance|belief/i,/history/i,/architect|structure|temple complex|layout|design|sculpt|inscription/i,/deit|idol|worship|ritual|festival|pooja|puja|practice|religious/i];
-async function wikiArticle(title){
-  const ck="w:"+title; const c=sessionStorage.getItem(ck); if(c) return JSON.parse(c);
-  const u=`https://en.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|info&explaintext=1&exsectionformat=wiki&redirects=1&pithumbsize=1000&inprop=url&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(title)}`;
+async function wikiArticle(title,lang="en"){
+  const ck="w:"+lang+":"+title; const c=sessionStorage.getItem(ck); if(c) return JSON.parse(c);
+  const u=`https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|info&explaintext=1&exsectionformat=wiki&redirects=1&pithumbsize=1000&inprop=url&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(title)}`;
   const j=await fetch(u).then(r=>r.json()); const p=j.query.pages[0]; if(!p||p.missing) return null;
   const parts=(p.extract||"").split(/\n(={2,})\s*(.+?)\s*\1\n/); const secs=[{h:"",lvl:0,t:parts[0].trim()}];
   for(let i=1;i<parts.length;i+=3){ const lvl=parts[i].length, h=parts[i+1], body=(parts[i+2]||"").trim();
     if(lvl>2 && secs.length>1 && !WIKI_SKIP.test(secs[secs.length-1].h)){ secs[secs.length-1].t+=(body?"\n§"+h+"\n"+body:""); } else secs.push({h,lvl,t:body}); }
-  const out={title:p.title,url:p.fullurl,img:p.thumbnail?.source,secs:secs.filter(s=>s.t&&!WIKI_SKIP.test(s.h))};
+  const out={lang,title:p.title,url:p.fullurl,img:p.thumbnail?.source,secs:secs.filter(s=>s.t&&!WIKI_SKIP.test(s.h))};
   try{sessionStorage.setItem(ck,JSON.stringify(out))}catch(e){}
   return out;
 }
@@ -406,7 +429,9 @@ function visitHTML(t){
   const base=f?f.chant:(CHANTS[t.g?"Navagraha":d]||CHANTS[d]||[]);
   if(tv.chant && !(f&&f.re)) chants.push([tv.chant.split(";")[0].replace(/^['"]|['"]$/g,""),tv.chant.includes(";")?tv.chant.split(";").slice(1).join(";").trim():"","What is chanted at this temple."]);
   base.forEach(c=>{ if(chants.length<3 && !chants.some(x=>x[0]===c[0])) chants.push(c) });
-  const watch=[...(tv.watch||[]),...(v&&!f?v.watch.slice(0,tv.watch?1:3):[])];
+  const fs=f?FORM_SEE[f.id]:null;
+  const watch=[...(tv.watch||[]),...(fs?fs.see.slice(0,tv.watch?3:6):[]),...(v&&!fs?v.watch.slice(0,tv.watch?1:3):[])];
+  const timing=TEMPLE_AARTI[t.id]; const daily=PUJA_STYLE[pujaKey(t)];
   const offer=gr?`For ${gr.name}: ${gr.grain}, a ${gr.colour.split(" or ")[0]} cloth, and lamps.`:(f&&f.offer)||(v?v.offer:"");
   // about the god, and whether this region is their heartland
   const dw=DEITY_WHERE[d]; const nm=f?f.name:(d==="Devi / Shakti"?"the Goddess":d==="Folk / village deity"?"the village deity":d);
@@ -420,7 +445,8 @@ function visitHTML(t){
    ${seek?`<div class="vrow"><span class="vi">🙏</span><div><b>What devotees pray for</b><p>${esc(seek)}</p></div></div>`:""}
    ${chants.length?`<div class="vrow"><span class="vi">📿</span><div style="flex:1"><b>What to chant${f?` to ${esc(f.name)}`:""}</b>${chants.map(mantraHTML).join("")}</div></div>`:""}
    ${offer?`<div class="vrow"><span class="vi">🌼</span><div><b>Usual offerings</b><p>${esc(offer)}</p></div></div>`:""}
-   ${watch.length?`<div class="vrow"><span class="vi">👀</span><div><b>Don't miss</b><ul>${watch.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div></div>`:""}
+   <div class="vrow"><span class="vi">🕰</span><div><b>When to go and aarti times</b>${fs?`<p><b>Best days:</b> ${esc(fs.when)}</p>`:""}${timing?`<p><b>At this temple:</b> ${esc(timing)}</p>`:""}<p>${timing?"<b>Typical day in this tradition:</b> ":""}${esc(daily)}</p><p class="note">Timings change with seasons and festivals; check at the temple or its official site.</p></div></div>
+   ${watch.length?`<div class="vrow"><span class="vi">👀</span><div><b>Don't miss inside</b><ul>${watch.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div></div>`:""}
    ${(tv.tip||v?.etiquette)?`<div class="vrow"><span class="vi">💡</span><div><b>Good to know</b><p>${esc([tv.tip,v?.etiquette].filter(Boolean).join(" "))}</p></div></div>`:""}
    <p class="note" style="margin:6px 0 0">Based on widely published temple traditions. What devotees pray for reflects belief, not a promise. Check timings and dress rules locally.</p></div>`;
 }
@@ -465,7 +491,7 @@ async function openTemple(t){
    </div>
    <div class="jump" id="jump"><button data-j="s-short">⚡ In short</button>${visitHTML(t)?'<button data-j="s-visit">🧭 Visit guide</button>':""}<button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
    <div class="sec">
-     <h2>${esc(t.n)}</h2>
+     <h2>${esc(t.n)}</h2>${t.n_en?`<div class="meta" data-notr style="font-size:13px">${esc(t.n_en)}</div>`:""}
      <div class="meta" style="font-size:14px">${esc(place)}</div>
      <div class="tags" style="margin-top:8px">${t.de.filter(d=>!(t.g&&d==="Navagraha")&&!(d==="Folk / village deity"&&!t.g&&formOf(t)&&formOf(t).re)).map(d=>`<span class="tag">${DICON[d]||""} ${esc(d)}</span>`).join("")}${grahaTag(t)}${t.bd.map(b=>`<span class="tag gold">${esc(b)}</span>`).join("")}${t.hz&&!(t.hz===3&&t.bd.some(b=>/UNESCO/.test(b)))?`<span class="tag teal">${esc(heritageText(t.hz))}</span>`:""}</div>
      <div class="actions">
@@ -480,7 +506,7 @@ async function openTemple(t){
      <div id="s-story"></div>
      ${sig.length?`<h3>Why it matters (on public record)</h3><ul style="margin:4px 0;padding-left:20px;line-height:1.6">${sig.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
      ${book.map(b=>`<div class="story"><h3 style="margin-top:0">📖 ${esc(b.t)}</h3><p>${esc(b.s)}</p><div class="src">Retold from <i>${esc(b.src)}</i>${b.src.startsWith("Mystical")?" (these are devotees' beliefs, not verified facts)":""}</div></div>`).join("")}
-     <div id="wiki">${t.w?'<p class="loading">Loading the full story…</p>':(t.ds?`<p>${esc(t.ds.charAt(0).toUpperCase()+t.ds.slice(1))}.</p>`:"")}</div>
+     <div id="wiki">${(t.w||t.wl)?'<p class="loading">Loading the full story…</p>':(t.ds?`<p>${esc(t.ds.charAt(0).toUpperCase()+t.ds.slice(1))}.</p>`:"")}</div>
      ${!t.w&&!book.length?`<div class="hint">No detailed public write-up of this temple exists yet. Below you'll find its deity's story and a walk through the architecture of its region, so you know what to look for when you visit.</div>`:""}
      <div id="s-deity"></div>
      ${dg.map(([d,g])=>`<details ${!t.w&&!book.length?"open":""}><summary>${dface(d,"dfs")} About ${esc(d)}</summary><p>${esc(g.who)}</p><p><b>The story.</b> ${esc(g.story)}</p><p><b>How to recognise.</b> ${esc(g.look)}</p><p><b>Festivals.</b> ${esc(g.festivals)}</p><p><b>Tip.</b> ${esc(g.tip)}</p></details>`).join("")}
@@ -503,21 +529,22 @@ async function openTemple(t){
   $("#visitBtn").onclick=e=>{visited.has(t.id)?visited.delete(t.id):visited.add(t.id); LS.set("visited",[...visited]); e.target.classList.toggle("on"); e.target.textContent=visited.has(t.id)?"✓ Visited":"Mark visited"};
   $("#shareBtn").onclick=async()=>{const url=location.href.split("#")[0]+"#t="+encodeURIComponent(t.id); try{ if(navigator.share) await navigator.share({title:t.n,text:`${t.n}, ${place}`,url}); else {await navigator.clipboard.writeText(url); $("#shareBtn").textContent="Link copied"} }catch(e){}};
   $("#listenBtn").onclick=()=>speakTemple(t);
-  if(t.w){
+  if(t.w||t.wl){
     try{
-      const a=await wikiArticle(t.w); if(curT!==t) return;
+      const loc=LANG!=="en"&&t.wl; const a=await wikiArticle(loc?t.wl:t.w, loc?LANG:"en"); if(curT!==t) return;
       if(!a){$("#wiki").innerHTML=""; return}
       if(!t.img && a.img){ $("#hero").style.backgroundImage=`url('${a.img}')`; $("#hero").firstElementChild?.remove?.(); $("#credit").innerHTML=`Photo via <a target="_blank" rel="noopener" href="${a.url}">Wikipedia</a> (see file page for licence)`; }
       const intro=a.secs[0]?.h===""?a.secs.shift():null;
       const ranked=a.secs.map((s,i)=>({s,i,r:WIKI_ORDER.findIndex(re=>re.test(s.h))})).sort((x,y)=>((x.r<0?9:x.r)-(y.r<0?9:y.r))||x.i-y.i);
-      const para=txt=>{ const L=txt.split(/\n+/).map(x=>x.trim()).filter(x=>x&&!/\{\\displaystyle|^\W+$/.test(x)); let h="",li=[];
+      const para=txt=>{ const L=txt.split(/\n+/).map(x=>x.trim()).filter(x=>x&&!/\{\\displaystyle|^[\s\p{P}\p{S}]+$/u.test(x)); let h="",li=[];
         const flush=()=>{ if(li.length){ h+= li.length>1?`<ul>${li.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p>${esc(li[0])}</p>`; li=[] } };
         for(const x of L){ if(x.startsWith("§")){ flush(); h+=`<h4>${esc(x.slice(1))}</h4>` } else if(x.length<90&&!/[.!?:"”)]$/.test(x)) li.push(x); else { flush(); h+=`<p>${esc(x)}</p>` } }
         flush(); return h };
-      if(intro && !ORIGIN[t.id] && !(BOOK[t.id]||[]).length){ t._intro=intro.t.split(/\n/)[0].split(/(?<=[.!?])\s+(?=[A-Z])/).slice(0,2).join(" "); const sp=$("#shortP"); if(sp) sp.textContent=inShort(t) }
-      let h=intro?`<h3>Overview</h3>${para(intro.t)}`:"";
+      if(intro && a.lang!=="en"){ const sp=$("#shortP"); if(sp){ sp.textContent=intro.t.split(/\n/)[0].split(/(?<=[.!?।])\s+/).slice(0,3).join(" "); sp.dataset.notr=1 } }
+      else if(intro && !ORIGIN[t.id] && !(BOOK[t.id]||[]).length){ t._intro=intro.t.split(/\n/)[0].split(/(?<=[.!?])\s+(?=[A-Z])/).slice(0,2).join(" "); const sp=$("#shortP"); if(sp) sp.textContent=inShort(t) }
+      let h=intro?`<h3>${LT("Overview")}</h3>${para(intro.t)}`:"";
       ranked.forEach(({s},k)=>{ h+= k<3 ? `<h3>${esc(s.h)}</h3>${para(s.t)}` : `<details><summary>${esc(s.h)}</summary>${para(s.t)}</details>` });
-      h+=`<p class="note">Text from the Wikipedia article “<a target="_blank" rel="noopener" href="${a.url}">${esc(a.title)}</a>”, by Wikipedia contributors, CC BY-SA 4.0.</p>`;
+      h+=`<p class="note">${a.lang!=="en"?`${LANGS.find(x=>x[0]===a.lang)[1]} Wikipedia · `:""}Text from the Wikipedia article “<a target="_blank" rel="noopener" href="${a.url}">${esc(a.title)}</a>”, by Wikipedia contributors, CC BY-SA 4.0.</p>`;
       $("#wiki").innerHTML=h; t._wiki=a;
     }catch(e){ $("#wiki").innerHTML=`<p class="note">Couldn't load the full story right now (offline?). ${t.ds?esc(t.ds):""}</p>` }
   }
@@ -528,11 +555,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet(); close
 
 // ----- read aloud
 let spQueue=[], spRate=LS.get("rate",1), spPaused=false;
-function pickVoice(){const vs=speechSynthesis.getVoices(); return vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))}
+function pickVoice(lg="en"){const vs=speechSynthesis.getVoices(); if(lg!=="en"){ const m=vs.find(v=>v.lang.toLowerCase().startsWith(lg)); if(m) return m } return vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))}
 const NT=window.TirthaTTS||null; let ntPoll=null;
-function speak(text,label){
+function speak(text,label,lg="en"){
   if(NT){ const parts=text.replace(/\s+/g," ").match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[text]; const ch=[]; let cur=""; parts.forEach(x=>{ if((cur+x).length>220&&cur){ch.push(cur);cur=x} else cur+=x}); if(cur) ch.push(cur);
-    NT.speak(ch.map(c=>c.trim()).join("\n"), spRate); spPaused=false;
+    if(NT.speakLang) NT.speakLang(ch.map(c=>c.trim()).join("\n"), spRate, lg==="en"?"en-IN":lg+"-IN"); else NT.speak(ch.map(c=>c.trim()).join("\n"), spRate); spPaused=false;
     $("#spText").textContent="Reading: "+label; $("#speakbar").style.display="flex"; $("#spPause").textContent="⏸"; $("#spSpeed").textContent=spRate+"×";
     clearInterval(ntPoll); let seen=false; ntPoll=setInterval(()=>{ const on=NT.isSpeaking(); if(on) seen=true; else if(seen&&!spPaused){ clearInterval(ntPoll); $("#speakbar").style.display="none" } },800); return }
   if(!("speechSynthesis" in window)){alert("Your browser can't read aloud."); return}
@@ -540,11 +567,12 @@ function speak(text,label){
   spQueue=text.replace(/\s+/g," ").match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[text];
   // group sentences into ~220 char chunks
   const chunks=[]; let cur=""; spQueue.forEach(s=>{ if((cur+s).length>220&&cur){chunks.push(cur);cur=s} else cur+=s}); if(cur) chunks.push(cur);
-  const v=pickVoice();
-  chunks.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c.trim()); if(v) u.voice=v; u.lang=v?.lang||"en-IN"; u.rate=spRate; if(i===chunks.length-1) u.onend=()=>{$("#speakbar").style.display="none"}; speechSynthesis.speak(u)});
+  const v=pickVoice(lg);
+  chunks.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c.trim()); if(v) u.voice=v; u.lang=v?.lang||(lg==="en"?"en-IN":lg+"-IN"); u.rate=spRate; if(i===chunks.length-1) u.onend=()=>{$("#speakbar").style.display="none"}; speechSynthesis.speak(u)});
   $("#spText").textContent="Reading: "+label; $("#speakbar").style.display="flex"; $("#spPause").textContent="⏸"; $("#spSpeed").textContent=spRate+"×";
 }
 function speakTemple(t){
+  if(LANG!=="en" && t._wiki && t._wiki.lang===LANG){ const box=$("#wiki"); speak(t.n+". "+[...box.querySelectorAll("h3,h4,p:not(.note),li")].map(e=>e.textContent).join(". "), t.n, LANG); return }
   const place=[t.town,t.s].filter(Boolean).join(", ");
   let s=`${t.n}. ${place}. In short. ${inShort(t)} `;
   (BOOK[t.id]||[]).forEach(b=>s+=`${b.t}. ${b.s} `);
@@ -596,7 +624,7 @@ const RMODES=[["top","⭐ Must-see","The most famous temples on the way: big pil
 function fame(t){let f=(t.book?5:0)+t.bd.length*4+(TEMPLE_VISIT[t.id]?5:0)+(t.hz===3?6:t.hz*2)+(t.tier===3?2:0)+(t.img?1:0); const y=typeof t.y==="number"?t.y:+(String(t.y||"").match(/-?\d{3,4}/)||[])[0]; if(y&&y<1000) f+=2; else if(y&&y<1500) f+=1; return f}
 function uniq(t){let u=0; const y=typeof t.y==="number"?t.y:+(String(t.y||"").match(/-?\d{3,4}/)||[])[0];
   if(y&&y<700) u+=5; else if(y&&y<1100) u+=4; else if(y&&y<1400) u+=2;
-  if(t.hz>=2) u+=3; if(t.hz===3) u+=2; if(/cave|rock[- ]cut|monolith|guha|gumpha|leni|ratha/i.test(t.n+" "+(t.st||""))) u+=4;
+  if(t.hz>=2) u+=3; if(t.hz===3) u+=2; if(/cave|rock[- ]cut|monolith|guha|gumpha|leni|ratha/i.test((t.n_en||t.n)+" "+(t.st||""))) u+=4;
   if(t.book) u+=2; if(t.st&&!/dravid|nagara|hindu temple/i.test(t.st)) u+=1; return u}
 function pickRoute(){
   if(!routeAll) return [];
@@ -695,6 +723,7 @@ function showTour(i){ if(i>=TOUR.length){ $("#tour").style.display="none"; LS.se
   $("#tour").innerHTML=`<h3>${TOUR[i][0]}</h3><p>${TOUR[i][1]}</p><div class="actions" style="justify-content:space-between"><button class="btn" id="tSkip">Skip</button><button class="btn primary" id="tNext">${i===TOUR.length-1?"Start exploring":"Next"} (${i+1}/${TOUR.length})</button></div>`;
   $("#tour").style.display="block"; $("#tNext").onclick=()=>showTour(i+1); $("#tSkip").onclick=()=>showTour(99); }
 $("#helpBtn").onclick=()=>showOnb(0);
+$("#langBtn").onclick=openLang;
 // ----- install
 let deferred; window.addEventListener("beforeinstallprompt",e=>{e.preventDefault(); deferred=e; $("#installBtn").style.display="block"});
 $("#installBtn").onclick=async()=>{ if(deferred){deferred.prompt(); deferred=null; $("#installBtn").style.display="none"} };
@@ -769,11 +798,15 @@ function renderHome(){
 // ----- onboarding
 const ONB_GOALS=[["pilgrim","🛕","Plan a pilgrimage or temple trip"],["learn","📖","Learn the stories and meaning"],["near","📍","Find temples near me"],["explore","✨","Just exploring"]];
 let onbPref=LS.get("prefs",{goal:"",deities:[]});
+function langChips(){return `<div class="langs" data-notr>${LANGS.map(l=>`<button class="lchip${LANG===l[0]?" on":""}" data-lang="${l[0]}">${l[1]}${l[0]!=="en"?` <small>${l[2]}</small>`:""}</button>`).join("")}</div>`}
+function setLang(lg){ localStorage.setItem("tirtha.lang",JSON.stringify(lg)); location.reload() }
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lang]"); if(b){ e.stopPropagation(); if(b.dataset.lang!==LANG) setLang(b.dataset.lang) }});
+function openLang(){ const el=$("#langSheet"); el.innerHTML=`<div class="lbox"><h3>${LT("Choose your language")}</h3>${langChips()}${LANG!=="en"?`<p class="note">${LANG_NOTE[LANG]}</p>`:""}<button class="btn" id="lClose">✕</button></div>`; el.style.display="flex"; $("#lClose").onclick=()=>el.style.display="none"; el.onclick=e=>{ if(e.target===el) el.style.display="none" } }
 function showOnb(step){
   const el=$("#onb"); el.style.display="flex";
   const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===step?"on":""}"></i>`).join("")}</div>`;
   let body="", next="Next";
-  if(step===0) body=`<div class="big">🛕</div><h2>Welcome to Tirtha</h2><p>Over ${T.length.toLocaleString()} temples of India on one map, with the legends behind them, how they were built, and how to visit.</p><p style="opacity:.8">Free, no sign-up. Works on your phone like an app.</p>`;
+  if(step===0) body=`<div class="big">🛕</div><h2>Welcome to Tirtha</h2><p>Over ${T.length.toLocaleString()} temples of India on one map, with the legends behind them, how they were built, and how to visit.</p><p style="opacity:.8">Free, no sign-up. Works on your phone like an app.</p><p style="margin-top:14px"><b>Language</b></p>${langChips()}`;
   if(step===1) body=`<h2>What brings you here?</h2><p>We'll set up your home screen.</p><div class="choices">${ONB_GOALS.map(g=>`<button class="choice ${onbPref.goal===g[0]?"on":""}" data-goal="${g[0]}"><span class="ic">${g[1]}</span>${g[2]}</button>`).join("")}</div>`;
   if(step===2) body=`<h2>Any deities close to your heart?</h2><p>Pick as many as you like, or skip.</p><div class="dpick">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="${onbPref.deities.includes(d)?"on":""}" data-pd="${esc(d)}">${dface(d)}${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}</button>`).join("")}</div>`;
   if(step===3){ body=`<div class="big">🙏</div><h2>You're all set</h2><p><b>Home</b> has ideas to start with. <b>Map</b> shows every temple: gold-ringed dots have full stories. Tap any temple for its story and visit guide, and press 🔊 to hear it.</p><p><b>Trip</b> finds temples along a road. <b>Learn</b> has famous journeys and guides to each deity.</p>`; next="Start exploring"; }
