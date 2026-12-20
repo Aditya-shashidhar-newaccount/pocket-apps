@@ -329,7 +329,7 @@ function dfail(el){const d=el.dataset.d; const emoji=()=>{el.outerHTML=`<span cl
   dwikiP=dwikiP||fetch("https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=250&pilicense=free&format=json&formatversion=2&origin=*&titles="+encodeURIComponent(Object.values(DWIKI).join("|"))).then(r=>r.json()).then(j=>{const m={}; for(const pg of j.query.pages) if(pg.thumbnail) m[pg.title]=pg.thumbnail.source; return m}).catch(()=>({}));
   dwikiP.then(m=>{const u=m[DWIKI[d]]; if(u){const c=LS.get("dimg",{}); c[d]=u; LS.set("dimg",c); el.src=u} else emoji()});
 }
-const DICON={"Shiva":"🔱","Vishnu":"🪷","Krishna":"🪈","Rama":"🏹","Hanuman":"🐒","Ganesha":"🐘","Murugan":"🦚","Devi / Shakti":"🌺","Surya":"☀️","Brahma":"🦢","Navagraha":"🪐","Ayyappan":"🐅","Jain Tirthankara":"☸","Buddha":"☸️","Sikh Gurus":"☬","Folk / village deity":"🪔"};
+const DICON={"Shiva":"🔱","Vishnu":"🪷","Krishna":"🪈","Rama":"🏹","Hanuman":"🚩","Ganesha":"🕉️","Murugan":"⚜️","Devi / Shakti":"🌺","Surya":"☀️","Brahma":"📜","Navagraha":"🪐","Ayyappan":"⛰️","Jain Tirthankara":"☸","Buddha":"☸️","Sikh Gurus":"☬","Folk / village deity":"🪔"};
 let D, T=[], BOOK={}, map, cluster, view="map", tab="home", routeLine=null, routeSet=null;
 const F={deity:new Set(),state:new Set(),rel:new Set(),city:"",tier:2,circuit:"",heritage:false,q:"",devi:""};
 const saved=new Set(LS.get("saved",[])), visited=new Set(LS.get("visited",[]));
@@ -793,13 +793,13 @@ function clearRoute(){routeSet=null; routeAll=null; if(routeLine){map.removeLaye
 // ----- learn
 // Temple of the day follows the weekday's god, by the phone's own date
 const WEEKDAY=[
- {day:"Sunday",why:"Sunday is the Sun's day",de:["Surya"],g:"surya"},
- {day:"Monday",why:"Monday (Somavara) is Shiva's day",de:["Shiva"],g:"chandra"},
- {day:"Tuesday",why:"Tuesday is for Hanuman and Murugan",de:["Hanuman","Murugan"],g:"mangala"},
- {day:"Wednesday",why:"Wednesday is for Ganesha and Krishna",de:["Ganesha","Krishna"],g:"budha"},
- {day:"Thursday",why:"Thursday (Guruvara) is for Vishnu and the gurus",de:["Vishnu","Rama"],g:"guru"},
- {day:"Friday",why:"Friday is the Goddess's day",de:["Devi / Shakti"],g:"shukra"},
- {day:"Saturday",why:"Saturday is for Hanuman and Shani",de:["Hanuman"],g:"shani"}];
+ {day:"Sunday",ic:"☀️",why:"Sunday is the Sun's day",de:["Surya"],g:"surya"},
+ {day:"Monday",ic:"🔱",why:"Monday (Somavara) is Shiva's day",de:["Shiva"],g:"chandra"},
+ {day:"Tuesday",ic:"🚩",why:"Tuesday is for Hanuman and Murugan",de:["Hanuman","Murugan"],g:"mangala"},
+ {day:"Wednesday",ic:"🕉️",why:"Wednesday is for Ganesha and Krishna",de:["Ganesha","Krishna"],g:"budha"},
+ {day:"Thursday",ic:"🪷",why:"Thursday (Guruvara) is for Vishnu and the gurus",de:["Vishnu","Rama"],g:"guru"},
+ {day:"Friday",ic:"🌺",why:"Friday is the Goddess's day",de:["Devi / Shakti"],g:"shukra"},
+ {day:"Saturday",ic:"🪐",why:"Saturday is for Hanuman and Shani",de:["Hanuman"],g:"shani"}];
 function templeOfDay(wd){
   const now=new Date(); if(wd==null) wd=now.getDay(); const w=WEEKDAY[wd];
   const dayNo=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()+(wd-now.getDay()))/864e5);
@@ -903,7 +903,7 @@ function renderHome(){
      <button class="intent" style="background:linear-gradient(135deg,#4c6a7c,#6f8fa1)" id="iMap"><span class="ic">🗺️</span><div><b>Browse the map</b><br><span>Filter by deity or state</span></div></button>
    </div></div>
    <div class="hsec"><h3>Temple of the day</h3>
-     <div class="wdays">${WEEKDAY.map((w,k)=>`<button class="wd${k===new Date().getDay()?" on":""}" data-wd="${k}"><span>${LT(w.day.slice(0,3))}</span><i>${dface(w.de[0],"dfc")}</i></button>`).join("")}</div>
+     <div class="wdays">${WEEKDAY.map((w,k)=>`<button class="wd${k===new Date().getDay()?" on":""}" data-wd="${k}"><span>${LT(w.day.slice(0,3))}</span><i>${w.ic}</i></button>`).join("")}</div>
      <p class="note" id="sodWhy" style="margin:8px 2px">${esc(sod._why)}</p>
      <button class="feat card-like" id="sodCard" data-i="${sod.i}">${featInner(sod)}</button></div>
    <div class="hsec"><h3>What are you praying for?</h3><div class="hscroll">${INTENTS.map(i=>`<button class="pray" data-int="${i.k}"><span class="ic">${i.ic}</span>${esc(i.l)}</button>`).join("")}</div></div>
