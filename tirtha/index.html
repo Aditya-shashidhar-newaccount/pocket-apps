@@ -260,6 +260,15 @@ details.step .sn{background:var(--saffron)}
 .hint{border-radius:16px}
 #onb{background:linear-gradient(180deg,#e8500b,#f07a10 50%,#f6b21c)}
 #onb .go{color:var(--saffron)}
+
+.archmine{background:linear-gradient(180deg,#fff4e2,#fff);border:1px solid #f6d9a6;border-radius:20px;padding:14px;margin-bottom:12px}
+.archmine h3{margin-top:0!important}.archmine .astyle{font-weight:700;color:#8e3a12;margin:4px 0}
+.archmine .lbl{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#9a5a1c;margin:12px 0 4px}
+.spots{display:flex;flex-direction:column;gap:6px}.spot{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:15px;line-height:1.4}
+.spot input{width:20px;height:20px;accent-color:var(--saffron);flex:none;margin-top:1px}.spot input:checked+span{text-decoration:line-through;color:var(--soft)}
+.afacts{display:flex;flex-direction:column;gap:6px;margin-top:10px}.afacts div{display:flex;gap:8px;font-size:14.5px;line-height:1.45}.afacts span{flex:none}
+.anums{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.anums span{background:var(--marigold);color:#3a1600;font-weight:700;font-size:12.5px;border-radius:999px;padding:4px 10px}
+details.gen>summary{color:var(--deep)}details.step .here{font-style:normal;color:#1f7a3a;margin-left:auto}
 </style>
 </head>
 <body>
@@ -313,6 +322,7 @@ details.step .sn{background:var(--saffron)}
 <script src="forms.js"></script>
 <script src="extra.js"></script>
 <script src="legends.js"></script>
+<script src="arch_temples.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -335,7 +345,7 @@ const F={deity:new Set(),state:new Set(),rel:new Set(),city:"",tier:2,circuit:""
 const saved=new Set(LS.get("saved",[])), visited=new Set(LS.get("visited",[]));
 
 async function load(){
-  const [d,b]=await Promise.all([fetch("temples.json").then(r=>r.json()),fetch("book_stories.json").then(r=>r.json())]);
+  const [d,b,aw]=await Promise.all([fetch("temples.json").then(r=>r.json()),fetch("book_stories.json").then(r=>r.json()),fetch("arch_wd.json").then(r=>r.json()).catch(()=>({}))]); window.ARCH_WD=aw;
   D=d; BOOK=b;
   let NM={}; if(LANG!=="en"){ try{ NM=await fetch(`names_${LANG}.json`).then(r=>r.json()) }catch(e){} }
   T=d.t.map((r,i)=>({i,n:r[0],la:r[1],lo:r[2],s:d.states[r[3]],di:r[4],town:r[5],de:r[6].map(x=>d.deities[x]),r:d.rel[r[7]],y:r[8],st:r[9],hz:r[10],img:r[11],w:r[12],ds:r[13],tier:r[14],bd:[...new Set(r[15])],id:r[16],g:r[17]||"",book:!!b[r[16]]}));
@@ -562,14 +572,54 @@ function wikiLegend(a){
   return null;
 }
 function shortHTML(t){return `<div class="short" id="s-short"><b>In short</b><p id="shortP">${esc(inShort(t))}</p><div id="shortLeg" class="leg">${legendHTML(t)}</div><button class="linkbtn" data-j="s-story">Read the full story ↓</button></div>`}
+const STYLE_TERM={"At-chala":"Bengal at-chala: a square temple whose roof has eight curved slopes, four below and four on a small upper storey, copying a thatched village hut.","Char-chala":"Bengal char-chala: four curved triangular roof slopes meeting at a point, like a thatched hut.","Do-chala":"Bengal do-chala: two curved roof halves with a bent ridge, like a village hut.","Jor-bangla":"Bengal jor-bangla: two hut-shaped do-chala buildings joined side by side.","Baro-chala":"Bengal baro-chala: a roof of twelve curved slopes in three tiers.","Ek-ratna":"Bengal ek-ratna: a curved-roof temple topped by one tower ('ratna', jewel).","Pancharatna":"Bengal pancharatna: five towers, one in the middle and four at the corners of the roof.","Navaratna":"Bengal navaratna: nine towers in two tiers.","Saptadash-ratna":"Bengal saptadash-ratna: seventeen towers in tiers.","Panchabimsati-ratna":"Bengal panchabimsati-ratna: twenty-five towers in tiers, the most elaborate ratna type.","Deul":"Deul: a tall curved tower over a small square sanctum, the Odisha-Bengal rekha type.","dalan":"Dalan: a flat-roofed hall with an arched front, often part of a landlord family's house.","Dravidian architecture":"Dravida (South Indian): a stepped pyramid tower (vimana) over the sanctum and gateway towers (gopurams) in the walls.","Tamil architecture":"Tamil Dravida style.","Kalinga architecture":"Kalinga (Odisha): a curved rekha tower over the sanctum and a pyramid-roofed audience hall in front.","Māru-Gurjara architecture":"Maru-Gurjara (Solanki): carved stone or marble with many small spires clustered on the main one, common in Gujarat and Rajasthan.","rock-cut architecture":"Rock-cut: carved out of living rock rather than built from blocks.","rock-cut architecture in India":"Rock-cut: carved out of living rock rather than built from blocks.","Sikh architecture":"Sikh: domed gurdwara with lotus domes, open on all sides.","Mughal architecture":"Mughal-influenced: domes, arches and kiosks (chhatris).","architecture of Kerala":"Kerala: sloping tiled or copper roofs over a square or round sanctum, inside a cloistered court.","Badami Chalukya architecture":"Early Chalukya: experiments mixing northern and southern towers, around the 6th–8th c."};
+const HER_TXT={"Monument of National Importance":"Protected by the Archaeological Survey of India as a Monument of National Importance","State Protected Monument":"Protected as a state monument","World Heritage Site":"A UNESCO World Heritage Site","part of UNESCO World Heritage Site":"Part of a UNESCO World Heritage Site","Tentative World Heritage Site":"On India's tentative list for UNESCO World Heritage"};
+function archFacts(t){ const w=(window.ARCH_WD||{})[t.id]; if(!w) return [];
+  const f=[]; (w.st||[]).forEach(x=>f.push(["🏛",STYLE_TERM[x]||x]));
+  if(w.by) f.push(["👑",`Commissioned or designed by ${w.by.join(" and ")}`]);
+  if(w.y!=null && (t.y===""||t.y==null)) f.push(["📅",`Dated to ${w.y<0?(-w.y)+" BCE":w.y+" CE"}`]);
+  if(w.h) f.push(["📏",`About ${w.h} m tall, roughly a ${Math.max(1,Math.round(w.h/3))}-storey building`+(w.w&&w.l?`, on a base of about ${w.l} × ${w.w} m`:"")]);
+  else if(w.w&&w.l) f.push(["📏",`Base about ${w.l} × ${w.w} m`]);
+  if(w.m) f.push(["🧱",`Built of ${w.m.join(", ")}`]);
+  if(w.her) f.push(["🛡",HER_TXT[w.her]||w.her]);
+  return f; }
+function spotList(t,items){ const done=new Set(LS.get("spot",{})[t.id]||[]);
+  return `<div class="spots">${items.map((x,k)=>`<label class="spot"><input type="checkbox" data-spot="${k}"${done.has(k)?" checked":""}><span>${esc(x)}</span></label>`).join("")}</div><p class="note" style="margin:4px 0 0">Tick them off as you find them. Your ticks stay on this phone.</p>`; }
 function archWalk(t){
-  const sk=styleOf(t); const steps=(t.de[0]==="Folk / village deity"&&t.tier<3?["guards","garbha","prakara"]:(ARCH_TOUR[sk]||ARCH_TOUR.Nagara)).map(k=>ARCH_STEP[k]).filter(Boolean);
+  const sk=styleOf(t); const steps=(t.de[0]==="Folk / village deity"&&t.tier<3?["guards","garbha","prakara"]:(ARCH_TOUR[sk]||ARCH_TOUR.Nagara)).map(k=>[k,ARCH_STEP[k]]).filter(x=>x[1]);
   const sg=STYLE_GUIDE[sk]; const dn=ARCH_DEITY[t.g?"Navagraha":t.de[0]];
-  return `<div class="walk"><h3>🏛 Temple walk: what to look for</h3>
-   <p class="note" style="margin:2px 0 10px">${sg?`<b>${esc(sg.name)}.</b> `:""}Follow it from the gate to the sanctum. Tap a step to open it. Not every temple has every part, and small shrines may have only a few.</p>
-   ${steps.map((st,k)=>`<details class="step"><summary><span class="sn">${k+1}</span><span class="si">${st[0]}</span>${esc(st[1])}</summary><p>${esc(st[2])}</p><p><b>Look for:</b> ${esc(st[3])}</p><p><b>Why:</b> ${esc(st[4])}</p></details>`).join("")}
+  const at=ARCH_TEMPLE[t.id]; const facts=archFacts(t); const own=at||facts.length;
+  const mine=`<div class="archmine">
+     <h3>🏛 This temple's architecture</h3>
+     ${at?`<p class="astyle">${esc(at.s)}</p><p>${esc(at.plan)}</p><b class="lbl">Spot these here</b>${spotList(t,at.spot)}`:""}
+     ${facts.length?`<div class="afacts">${facts.map(([i,x])=>`<div><span>${i}</span>${esc(x)}</div>`).join("")}</div>`:""}
+     <div id="archWiki">${t.w?`<p class="note">Looking for this temple's own architecture notes…</p>`:""}</div>
+     ${!own&&!t.w?`<p class="note">We don't have notes on this temple's own architecture yet, so below is the general guide for its style.</p>`:""}
+   </div>`;
+  const walk=`<p class="note" style="margin:2px 0 10px">${sg?`<b>${esc(sg.name)}.</b> `:""}What a temple of this style usually has, from the gate to the sanctum. Not every temple has every part. Steps marked ✓ are mentioned in this temple's own article.</p>
+   ${steps.map(([key,st],k)=>`<details class="step" data-step="${key}"><summary><span class="sn">${k+1}</span><span class="si">${st[0]}</span>${esc(st[1])}<em class="here"></em></summary><p>${esc(st[2])}</p><p><b>Look for:</b> ${esc(st[3])}</p><p><b>Why:</b> ${esc(st[4])}</p></details>`).join("")}
    ${dn?`<div class="vrow" style="margin-top:10px"><span class="vi">🛡</span><div><b>Guardians, mount and wall gods here</b><p>${esc(dn)}</p></div></div>`:""}
-   ${sg?`<details><summary>History of the ${esc(sg.name)}</summary><p>${esc(sg.text)}</p></details>`:""}</div>`;
+   ${sg?`<details><summary>History of the ${esc(sg.name)}</summary><p>${esc(sg.text)}</p></details>`:""}`;
+  return `<div class="walk">${mine}${own?`<details class="gen"><summary>General guide: what to look for in a ${esc(sg?sg.name:"temple")}</summary>${walk}</details>`:`<h3 style="margin-top:14px">General guide: the temple walk</h3>${walk}`}</div>`;
+}
+const STEP_KEYS={gopuram:/gopura/i,vimana:/vimana/i,shikhara:/shikhara|sikhara|spire/i,mandapa:/mandap/i,garbha:/garbha|sanctum/i,prakara:/prakara|enclosure|corridor|circumambulat/i,tank:/tank|kund|pushkarini|kulam|tirtha/i,dhvaja:/flagstaff|dhvaja|dwaja|kodimaram/i,vahana:/nandi|garuda|vahana|mount/i,guards:/dvarapala|dwarapala|guardian/i,friezes:/frieze/i,ratha:/chariot|ratha|ther\b/i,jagamohana:/jagamohana|jagamohan/i,deul:/deul|rekha/i,nata:/nata mandir|natamandir/i,bhoga:/bhoga/i,lamp:/deepastambha|lamp/i};
+function archFromWiki(t,a){ const box=$("#archWiki"); if(!box) return;
+  const sec=a.secs.find(s=>/architect|structure|temple complex|layout|design|the temple\b/i.test(s.h));
+  const all=a.secs.map(s=>s.t).join("\n");
+  $$("#panel details.step").forEach(d=>{ const re=STEP_KEYS[d.dataset.step]; if(re&&re.test(all)) d.querySelector(".here").textContent=" ✓" });
+  if(!sec){ box.innerHTML=ARCH_TEMPLE[t.id]||archFacts(t).length?"":`<p class="note">This temple's article has no architecture section, so below is the general guide for its style.</p>`; return }
+  const txt=sec.t.split(/\n+/).filter(x=>x&&!x.startsWith("§")&&x.length>50).join(" ");
+  const nums=[]; const add=(re,f)=>{const m=txt.match(re); if(m) nums.push(f(m))};
+  add(/(\d+|five|seven|nine|eleven|thirteen)[- ](?:tier|tiered|storey|storeyed|story|storied)\s+(gopuram|gopura|vimana|tower|rajagopuram)/i,m=>`${m[1]}-tier ${m[2]}`);
+  add(/(\d{2,3}(?:\.\d)?)\s?(?:m|metres|meters)\b[^.]{0,30}?(tall|high|height)/i,m=>`${m[1]} m ${m[2]}`);
+  add(/(\d{2,3})\s?(?:ft|feet)\b[^.]{0,30}?(tall|high|height)/i,m=>`${m[1]} ft ${m[2]}`);
+  add(/(\d[\d,]*)\s+(?:carved\s+)?pillars/i,m=>`${m[1]} pillars`);
+  add(/(\d+)\s+gopurams?/i,m=>`${m[1]} gopurams`);
+  add(/(\d+)\s+(?:acres|hectares)/i,m=>m[0]);
+  add(/\b(\d{1,2})(?:st|nd|rd|th)[- ]century/i,m=>`${m[1]}th century`);
+  add(/\b(Chola|Pallava|Pandya|Chalukya|Hoysala|Vijayanagara|Nayak|Kakatiya|Ganga|Rashtrakuta|Gupta|Maratha|Holkar|Chandela|Solanki|Paramara|Kalachuri|Travancore|Wodeyar|Mughal|Ahom|Koch|Malla|Sena|Pratihara)/,m=>`${m[1]} period`);
+  const out=sentences(txt,4);
+  box.innerHTML=`${nums.length?`<div class="anums">${[...new Set(nums)].slice(0,6).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<b class="lbl">From its Wikipedia article</b><p${a.lang!=="en"?" data-notr":""}>${esc(out)}</p><p class="note">Wikipedia contributors, CC BY-SA. Read it all in the Story section.</p>`;
 }
 let curT=null;
 async function openTemple(t){
@@ -625,12 +675,14 @@ async function openTemple(t){
   $("#visitBtn").onclick=e=>{visited.has(t.id)?visited.delete(t.id):visited.add(t.id); LS.set("visited",[...visited]); e.target.classList.toggle("on"); e.target.textContent=visited.has(t.id)?"✓ Visited":"Mark visited"};
   $("#shareBtn").onclick=async()=>{const url=location.href.split("#")[0]+"#t="+encodeURIComponent(t.id); try{ if(navigator.share) await navigator.share({title:t.n,text:`${t.n}, ${place}`,url}); else {await navigator.clipboard.writeText(url); $("#shareBtn").textContent="Link copied"} }catch(e){}};
   $("#listenBtn").onclick=()=>speakTemple(t);
+  $$("#panel [data-spot]").forEach(c=>c.onchange=()=>{ const all=LS.get("spot",{}); all[t.id]=$$("#panel [data-spot]").filter(x=>x.checked).map(x=>+x.dataset.spot); LS.set("spot",all) });
   if(t.w||t.wl){
     try{
       const loc=LANG!=="en"&&t.wl; const a=await wikiArticle(loc?t.wl:t.w, loc?LANG:"en"); if(curT!==t) return;
       if(!a){$("#wiki").innerHTML=""; return}
       if(!t.img && a.img){ $("#hero").style.backgroundImage=`url('${a.img}')`; $("#hero").firstElementChild?.remove?.(); $("#credit").innerHTML=`Photo via <a target="_blank" rel="noopener" href="${a.url}">Wikipedia</a> (see file page for licence)`; }
       const intro=a.secs[0]?.h===""?a.secs.shift():null;
+      try{ archFromWiki(t,a) }catch(e){}
       { const wl=wikiLegend(a); if(wl&&!(BOOK[t.id]||[]).length){ const el=$("#shortLeg"); if(el) el.innerHTML=legendHTML(t,wl) } }
       const ranked=a.secs.map((s,i)=>({s,i,r:WIKI_ORDER.findIndex(re=>re.test(s.h))})).sort((x,y)=>((x.r<0?9:x.r)-(y.r<0?9:y.r))||x.i-y.i);
       const para=txt=>{ const L=txt.split(/\n+/).map(x=>x.trim()).filter(x=>x&&!/\{\\displaystyle|^[\s\p{P}\p{S}]+$/u.test(x)); let h="",li=[];
@@ -643,7 +695,7 @@ async function openTemple(t){
       ranked.forEach(({s},k)=>{ h+= k<3 ? `<h3>${esc(s.h)}</h3>${para(s.t)}` : `<details><summary>${esc(s.h)}</summary>${para(s.t)}</details>` });
       h+=`<p class="note">${a.lang!=="en"?`${LANGS.find(x=>x[0]===a.lang)[1]} Wikipedia · `:""}Text from the Wikipedia article “<a target="_blank" rel="noopener" href="${a.url}">${esc(a.title)}</a>”, by Wikipedia contributors, CC BY-SA 4.0.</p>`;
       $("#wiki").innerHTML=h; t._wiki=a;
-    }catch(e){ $("#wiki").innerHTML=`<p class="note">Couldn't load the full story right now (offline?). ${t.ds?esc(t.ds):""}</p>` }
+    }catch(e){ const ab=$("#archWiki"); if(ab) ab.innerHTML=""; $("#wiki").innerHTML=`<p class="note">Couldn't load the full story right now (offline?). ${t.ds?esc(t.ds):""}</p>` }
   }
 }
 function closeSheet(fromPop){ if(!fromPop && history.state&&history.state.sheet){ history.back(); return } $("#sheet").style.display="none"; curT=null; if(location.hash) history.replaceState(history.state&&!history.state.sheet?history.state:null,"",location.pathname+location.search); }
