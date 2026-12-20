@@ -1,4 +1,4 @@
-const V='tirtha-v15';
+const V='tirtha-v16';
 const SHELL=['./','index.html','content.js','visit.js','guide.js','forms.js','extra.js','legends.js','arch_temples.js','arch_wd.json','visiting.js','diagram.js','i18n.js','temples.json','book_stories.json','manifest.json','icon-192.png',
 'lib/leaflet.css','lib/leaflet.js',
 'lib/MarkerCluster.css','lib/leaflet.markercluster.js'];
@@ -10,5 +10,7 @@ self.addEventListener('fetch',e=>{
   const isShell=u.origin===location.origin;
   const isTile=/tile\.openstreetmap\.org|upload\.wikimedia\.org/.test(u.host);
   if(isShell){ e.respondWith(fetch(e.request).then(r=>{const c=r.clone(); caches.open(V).then(x=>x.put(e.request,c)); return r}).catch(()=>caches.match(e.request))); return }
-  if(isTile){ e.respondWith(caches.open(V+'-media').then(async c=>{const m=await c.match(e.request); if(m) return m; const r=await fetch(e.request); if(r.ok||r.type==='opaque') c.put(e.request,r.clone()); return r})); }
+  const isWiki=/\.wikipedia\.org$/.test(u.host)&&u.pathname==='/w/api.php';
+  if(isWiki){ e.respondWith(fetch(e.request).catch(()=>caches.match(e.request.url).then(m=>m||Response.error()))); return }
+  if(isTile){ e.respondWith(caches.match(e.request.url).then(async p=>{ if(p) return p; const c=await caches.open(V+'-media'); const m=await c.match(e.request); if(m) return m; const r=await fetch(e.request); if(r.ok||r.type==='opaque') c.put(e.request,r.clone()); return r})); }
 });

@@ -288,6 +288,11 @@ details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,
 .dform{background:#fffaf2}.dform label{display:block;font-size:13px;color:var(--soft);margin:10px 0 0}.dform input[type=text],.dform input[type=date],.dform textarea{display:block;width:100%;margin-top:4px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
 .dform .dph{display:inline-block;background:#fff;border:1px dashed #e3b980;border-radius:12px;padding:10px 14px;color:#8e3a12;font-weight:600}.dform .dph input{display:none}.dform #dPrev{max-width:160px;border-radius:10px;margin-top:8px}.dform .btn.primary{margin:12px 0}
 .dsk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+
+.packs{background:#fff;border-radius:20px;padding:14px;box-shadow:0 4px 14px rgba(80,20,5,.07);margin-bottom:6px}.packs select{flex:1;min-width:0}
+.pbar{height:8px;background:#f6e6d0;border-radius:8px;margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--saffron);transition:width .3s}
+.plist{margin-top:10px;display:flex;flex-direction:column;gap:6px}.pitem{display:flex;gap:12px;align-items:center;background:#fffaf2;border-radius:12px;padding:8px 10px}.pitem>div{flex:1;font-size:14px}
+#offbar{position:fixed;top:calc(env(safe-area-inset-top) + 52px);left:10px;right:10px;z-index:2600;background:#24100a;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;text-align:center;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -376,7 +381,7 @@ async function load(){
   const h=location.hash.match(/t=([^&]+)/); if(h){const t=T.find(x=>x.id===decodeURIComponent(h[1])); if(t) openTemple(t)}
   switchTab("home");
   if(!LS.get("onboarded",false)) showOnb(0);
-  startTranslate();
+  startTranslate(); offlineBanner();
 }
 function initMap(){
   map=L.map("map",{zoomControl:false,preferCanvas:true,worldCopyJump:false}).setView([22.5,80],5);
@@ -495,9 +500,10 @@ $("#filterBtn").onclick=openFilters; $("#fsheet .bg").onclick=()=>closeFilters(f
 // ----- temple detail
 const WIKI_SKIP=/^(references|external links|see also|notes|further reading|gallery|bibliography|sources|citations|footnotes|literature|images|photo gallery|transport|how to reach|accessibility|location|connectivity|nearby|in popular culture|timings)/i;
 const WIKI_ORDER=[/legend|myth|purana|story|origin|etymology|significance|belief/i,/history/i,/architect|structure|temple complex|layout|design|sculpt|inscription/i,/deit|idol|worship|ritual|festival|pooja|puja|practice|religious/i];
+function wikiUrl(title,lang){ return `https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|info&explaintext=1&exsectionformat=wiki&redirects=1&pithumbsize=1000&inprop=url&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(title)}` }
 async function wikiArticle(title,lang="en"){
   const ck="w:"+lang+":"+title; const c=sessionStorage.getItem(ck); if(c) return JSON.parse(c);
-  const u=`https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|info&explaintext=1&exsectionformat=wiki&redirects=1&pithumbsize=1000&inprop=url&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(title)}`;
+  const u=wikiUrl(title,lang);
   const j=await fetch(u).then(r=>r.json()); const p=j.query.pages[0]; if(!p||p.missing) return null;
   const parts=(p.extract||"").split(/\n(={2,})\s*(.+?)\s*\1\n/); const secs=[{h:"",lvl:0,t:parts[0].trim()}];
   for(let i=1;i<parts.length;i+=3){ const lvl=parts[i].length, h=parts[i+1], body=(parts[i+2]||"").trim();
@@ -708,6 +714,45 @@ function bindDiary(t){ let photo="";
     $("#s-diary").outerHTML=diaryHTML(t); bindDiary(t) };
   $$("#s-diary [data-ddel]").forEach(b=>b.onclick=()=>{ const all=LS.get("diary",{}); (all[t.id]||[]).splice(+b.dataset.ddel,1); LS.set("diary",all); $("#s-diary").outerHTML=diaryHTML(t); bindDiary(t) });
 }
+
+// ---- offline packs: stories and photos for a state, kept in the phone's cache
+const PACKS_KEY="packs";
+function packSlug(n){ return "tirthapack-"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-") }
+function packTemples(name){ return name==="__saved"?T.filter(t=>saved.has(t.id)):T.filter(t=>t.s===name&&(t.tier===3||t.book||t.img)) }
+let packJob=null;
+async function downloadPack(name,onp){
+  const list=packTemples(name), cache=await caches.open(packSlug(name)); const urls=[];
+  list.forEach(t=>{ if(t.w) urls.push(wikiUrl(t.w,"en")); if(LANG!=="en"&&t.wl) urls.push(wikiUrl(t.wl,LANG)); if(t.img){ urls.push(imgUrl(t,250)); urls.push(imgUrl(t,960)) } });
+  let done=0, bytes=0, fail=0; packJob={stop:false};
+  const work=async()=>{ while(urls.length&&!packJob.stop){ const u=urls.shift();
+      try{ if(await cache.match(u)){ done++; continue } const r=await fetch(u,{mode:"cors"}); if(r.ok){ const b=await r.clone().blob(); bytes+=b.size; await cache.put(u,r) } else fail++ }catch(e){ fail++ }
+      done++; onp(done,done+urls.length,bytes) } };
+  await Promise.all([work(),work(),work()]);
+  const all=LS.get(PACKS_KEY,{}); const prev=all[name]||{};
+  if(!packJob.stop||done>0) all[name]={n:list.length,date:new Date().toISOString().slice(0,10),mb:+(((prev.mb||0)*1e6+bytes)/1e6).toFixed(1),fail}; LS.set(PACKS_KEY,all);
+  const stopped=packJob.stop; packJob=null; return {stopped,fail};
+}
+async function deletePack(name){ await caches.delete(packSlug(name)); const all=LS.get(PACKS_KEY,{}); delete all[name]; LS.set(PACKS_KEY,all) }
+function packsHTML(){ const all=LS.get(PACKS_KEY,{}); const states=[...new Set(T.map(t=>t.s).filter(Boolean))].sort();
+  return `<div class="packs"><h3 style="margin:0 0 4px">📥 Offline packs</h3>
+   <p class="note" style="margin:0 0 8px">Going somewhere with poor signal? Download a state's temple stories and photos so their pages open without internet. Do it on Wi-Fi.</p>
+   <div class="row"><select id="pkState"><option value="__saved">My saved temples (${saved.size})</option>${states.map(x=>`<option>${esc(x)}</option>`).join("")}</select><button class="btn primary" id="pkGo">Download</button></div>
+   <p class="note" id="pkInfo" style="margin:6px 0 0"></p><div class="pbar" id="pkBar" style="display:none"><i></i></div><button class="linkbtn" id="pkStop" style="display:none">Stop</button>
+   ${Object.keys(all).length?`<div class="plist">${Object.entries(all).map(([n,p])=>`<div class="pitem"><div><b>${n==="__saved"?"My saved temples":esc(n)}</b><span class="note"> · ${p.n} temples · ${p.mb} MB · ${esc(p.date)}</span></div><button class="linkbtn" data-pkup="${esc(n)}">Update</button><button class="linkbtn" data-pkdel="${esc(n)}">Delete</button></div>`).join("")}</div>`:""}
+   <p class="note" style="margin:8px 0 0">Map backgrounds are not saved (OpenStreetMap doesn't allow bulk downloads), so offline you get the dots, the list and full temple pages, but a blank map.</p></div>`; }
+function bindPacks(){ const sel=$("#pkState"); if(!sel) return;
+  const info=()=>{ const l=packTemples(sel.value); const n=l.filter(t=>t.w).length, im=l.filter(t=>t.img).length; $("#pkInfo").textContent=`${l.length} temples: ${n} stories and ${im} photos, roughly ${Math.max(1,Math.round(n*0.03+im*0.12))} MB.` };
+  sel.onchange=info; info();
+  const run=async(name)=>{ if(packJob) return; $("#pkGo").disabled=true; $("#pkBar").style.display="block"; $("#pkStop").style.display="inline";
+    const r=await downloadPack(name,(d,tot,b)=>{ $("#pkBar i").style.width=(100*d/Math.max(1,tot)).toFixed(0)+"%"; $("#pkInfo").textContent=`Saving ${d} of ${tot} items · ${(b/1e6).toFixed(1)} MB`; });
+    renderSaved(); const pi=$("#pkInfo"); if(pi) pi.textContent=r.stopped?"Stopped. What was saved stays saved.":`Done.${r.fail?` ${r.fail} items couldn't be saved; try Update later.`:""} These temples now open without internet.`; };
+  $("#pkGo").onclick=()=>run(sel.value);
+  $("#pkStop").onclick=()=>{ if(packJob) packJob.stop=true };
+  $$("[data-pkdel]").forEach(b=>b.onclick=async()=>{ await deletePack(b.dataset.pkdel); renderSaved() });
+  $$("[data-pkup]").forEach(b=>b.onclick=()=>{ sel.value=b.dataset.pkup; run(b.dataset.pkup) });
+}
+function offlineBanner(){ let b=$("#offbar"); if(!b){ b=document.createElement("div"); b.id="offbar"; b.textContent="You're offline. Downloaded temples still open in full."; document.body.appendChild(b) } b.style.display=navigator.onLine?"none":"block" }
+addEventListener("online",offlineBanner); addEventListener("offline",offlineBanner);
 let curT=null;
 async function openTemple(t){
   const wasOpen=$("#sheet").style.display==="block"; curT=t; if(wasOpen) history.replaceState({sheet:1},"","#t="+encodeURIComponent(t.id)); else history.pushState({sheet:1},"","#t="+encodeURIComponent(t.id));
@@ -787,7 +832,7 @@ async function openTemple(t){
       ranked.forEach(({s},k)=>{ h+= k<3 ? `<h3>${esc(s.h)}</h3>${para(s.t)}` : `<details><summary>${esc(s.h)}</summary>${para(s.t)}</details>` });
       h+=`<p class="note">${a.lang!=="en"?`${LANGS.find(x=>x[0]===a.lang)[1]} Wikipedia · `:""}Text from the Wikipedia article “<a target="_blank" rel="noopener" href="${a.url}">${esc(a.title)}</a>”, by Wikipedia contributors, CC BY-SA 4.0.</p>`;
       $("#wiki").innerHTML=h; t._wiki=a;
-    }catch(e){ const ab=$("#archWiki"); if(ab) ab.innerHTML=""; $("#wiki").innerHTML=`<p class="note">Couldn't load the full story right now (offline?). ${t.ds?esc(t.ds):""}</p>` }
+    }catch(e){ const ab=$("#archWiki"); if(ab) ab.innerHTML=""; $("#wiki").innerHTML=`<p class="note">Couldn't load the full story right now (offline?). Download this state under Saved › Offline packs to read it without internet. ${t.ds?esc(t.ds):""}</p>` }
   }
 }
 function closeSheet(fromPop){ if(!fromPop && history.state&&history.state.sheet){ history.back(); return } $("#sheet").style.display="none"; curT=null; if(location.hash) history.replaceState(history.state&&!history.state.sheet?history.state:null,"",location.pathname+location.search); }
@@ -977,10 +1022,11 @@ function renderLearn(){
 function renderSaved(){
   const s=T.filter(t=>saved.has(t.id)), v=T.filter(t=>visited.has(t.id));
   const di=Object.entries(LS.get("diary",{})).flatMap(([id,l])=>l.map(e=>({t:byId[id],e}))).filter(x=>x.t).sort((a,b)=>b.e.d.localeCompare(a.e.d));
-  $("#list").innerHTML=`<h3 style="margin:4px 2px 8px">📔 My pilgrimage diary (${di.length})</h3>${di.length?di.map(({t,e})=>`<button class="card dcard" data-i="${t.i}">${e.photo?`<img src="${e.photo}" alt="">`:`<div class="ph">📔</div>`}<div style="min-width:0"><h3>${esc(t.n)}</h3><div class="meta">${esc(e.d)}${e.sank?" · 🙏 "+esc(e.sank):""}</div>${e.note?`<p class="note" style="margin:4px 0 0">${esc(e.note.slice(0,120))}</p>`:""}</div></button>`).join(""):'<p class="note">Open a temple and use "My visit diary" to record your visit, a photo and your sankalpa.</p>'}
+  $("#list").innerHTML=packsHTML()+`<h3 style="margin:14px 2px 8px">📔 My pilgrimage diary (${di.length})</h3>${di.length?di.map(({t,e})=>`<button class="card dcard" data-i="${t.i}">${e.photo?`<img src="${e.photo}" alt="">`:`<div class="ph">📔</div>`}<div style="min-width:0"><h3>${esc(t.n)}</h3><div class="meta">${esc(e.d)}${e.sank?" · 🙏 "+esc(e.sank):""}</div>${e.note?`<p class="note" style="margin:4px 0 0">${esc(e.note.slice(0,120))}</p>`:""}</div></button>`).join(""):'<p class="note">Open a temple and use "My visit diary" to record your visit, a photo and your sankalpa.</p>'}
    <h3 style="margin:16px 2px 8px">Saved (${s.length})</h3>${s.map(t=>card(t)).join("")||'<p class="note">Tap ☆ Save on any temple to keep it here.</p>'}
    <h3 style="margin:16px 2px 8px">Visited (${v.length})</h3>${v.map(t=>card(t)).join("")||'<p class="note">Mark temples as visited to build your own pilgrimage record.</p>'}
    <p class="note">Saved and visited lists live on this phone only.</p>`;
+  bindPacks();
 }
 // ----- tour
 const TOUR=[["Welcome to Tirtha","A map of over 12,000 temples across India. Each dot is a temple: gold-ringed dots have full stories, and the colour shows the deity."],
