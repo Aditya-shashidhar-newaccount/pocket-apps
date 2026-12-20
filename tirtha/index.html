@@ -187,6 +187,79 @@ details.step .si{font-size:20px}details.step p{margin:0 0 10px;line-height:1.55}
 .mantra .m{font-weight:600;font-size:15px;line-height:1.4}
 .mantra .mm{font-size:13px;color:var(--soft);margin-top:2px;line-height:1.45}
 .mantra button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;width:34px;height:34px}
+
+/* ===== v11 look: saffron and marigold, white sheets over photos ===== */
+:root{--ink:#24100a;--soft:#6e5a4e;--paper:#fff9f2;--line:#f0e2d2;--saffron:#ea5a0c;--marigold:#f2a413;--deep:#8e1b12;--slate:#5b7a8c;--r:18px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;letter-spacing:-.01em}
+.card h3,.feat h4,.sec h2,.mini b{font-family:Georgia,"Times New Roman",serif}
+header{background:linear-gradient(120deg,#5e0f0b,#8e1b12 55%,#b8360f);padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px}
+header h1{font-family:Georgia,serif;font-size:21px}
+.hbtn{background:rgba(255,255,255,.18);font-weight:600}
+nav#tabs{border-top:0;box-shadow:0 -4px 18px rgba(80,20,5,.08)}
+nav#tabs button{position:relative;padding-top:10px}
+nav#tabs button.on{color:var(--saffron)}
+nav#tabs button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--saffron)}
+.chip{border-color:#efd9bf;font-weight:500}
+.chip.on{background:var(--saffron);border-color:var(--saffron);color:#fff}
+.btn.primary,.hsearch button{background:var(--saffron);border-color:var(--saffron)}
+.fab.primary{background:var(--saffron)}
+/* home */
+.hhero{background:linear-gradient(180deg,#e8500b 0%,#f07a10 45%,#f6b21c 100%);padding:0;min-height:220px;overflow:hidden;display:flex;align-items:flex-start}
+.hhero .hart{position:absolute;inset:0;width:100%;height:100%}
+.hhero .hht{position:relative;padding:58px 24px 66px;text-shadow:0 1px 8px rgba(120,30,0,.35)}
+.hhero h2{font-size:30px;font-family:Georgia,serif}
+.hhero p{font-size:15px;max-width:330px}
+.hsearch{margin:-30px 16px 0;border-radius:999px;padding:5px;box-shadow:0 10px 28px rgba(150,50,5,.22)}
+.hsearch input{border-radius:999px;padding:12px 16px}
+.hsearch button{border-radius:999px;padding:0 20px}
+.hsec>h3{font-size:19px}
+.intent{border-radius:20px;min-height:104px;box-shadow:0 6px 16px rgba(80,20,5,.12)}
+.wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{border:1px solid var(--line);background:#fff;border-radius:14px;padding:7px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--soft)}
+.wd i{font-style:normal;font-size:18px;height:24px;display:flex;align-items:center}.wd .dfc{width:24px;height:24px;border:1.5px solid #fff}
+.wd.on{background:var(--saffron);border-color:var(--saffron);color:#fff;box-shadow:0 6px 14px rgba(234,90,12,.35)}
+.feat{border-radius:22px;border:0;box-shadow:0 10px 26px rgba(80,20,5,.14)}
+.feat .fi{height:200px}
+.feat .fi::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(30,8,2,.78))}
+.feat .fo{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;color:#fff}
+.feat .fo h4{font-size:21px;margin:0;color:#fff}.feat .fo .meta{color:#ffe9cf}
+.feat .fi .lab{z-index:1;background:var(--marigold);color:#3a1600;font-weight:600}
+.feat .fb{display:flex;gap:12px;align-items:center}
+.feat .go{flex:none;background:var(--marigold);color:#3a1600;font-weight:700;font-size:13px;border-radius:10px;padding:8px 14px}
+.dcell,.pray,.mini{border-radius:18px;border-color:var(--line);box-shadow:0 3px 10px rgba(80,20,5,.05)}
+.df{border-color:var(--marigold)}
+/* list cards */
+#list{padding:12px 12px 90px}
+.card{border:0;border-radius:20px;padding:10px;box-shadow:0 4px 14px rgba(80,20,5,.07);margin-bottom:10px;align-items:center}
+.card img,.card .ph{width:86px;height:86px;border-radius:14px}
+.card .ph{background:linear-gradient(135deg,#ffe2b8,#ffc98a)}
+.card h3{font-size:16.5px}
+.tag.gold{background:#fff1cc;color:#7a4a00}
+.tag{background:#fdeee3;color:#8e3a12}
+#searchbar,.chipbar{background:var(--paper)}
+#q{border-color:#efd9bf}
+/* temple page: photo with a white sheet over it */
+#sheet .panel{background:#fff;border-radius:26px 26px 0 0}
+.hero{height:300px}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 35%)}
+.hero .close{z-index:2;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.hero .credit{z-index:2;bottom:36px}
+.jump{margin-top:-28px;border-radius:28px 28px 0 0;background:#fff;border-bottom:1px solid var(--line);padding:16px 16px 10px;position:sticky}
+.jump button{border-color:#f0dcc4;font-weight:600;color:#6a2a0e}
+.sec{background:#fff}
+.sec h2{font-size:25px}
+.sec h3{color:var(--deep)}
+.actions .btn{border-color:#f0dcc4}
+.actions .btn.primary{box-shadow:0 6px 14px rgba(234,90,12,.3)}
+.short{background:linear-gradient(180deg,#fff4e2,#fffaf3);border-color:#f6d9a6;border-radius:20px}
+.visit{border-radius:22px;border-color:#f6d9a6}
+details,details.step,.mantra,.facts,.circuit,.routepanel{border-radius:16px}
+details.step .sn{background:var(--saffron)}
+.circuit{border:0;box-shadow:0 4px 14px rgba(80,20,5,.07)}
+.hint{border-radius:16px}
+#onb{background:linear-gradient(180deg,#e8500b,#f07a10 50%,#f6b21c)}
+#onb .go{color:var(--saffron)}
 </style>
 </head>
 <body>
@@ -727,9 +800,9 @@ const WEEKDAY=[
  {day:"Thursday",why:"Thursday (Guruvara) is for Vishnu and the gurus",de:["Vishnu","Rama"],g:"guru"},
  {day:"Friday",why:"Friday is the Goddess's day",de:["Devi / Shakti"],g:"shukra"},
  {day:"Saturday",why:"Saturday is for Hanuman and Shani",de:["Hanuman"],g:"shani"}];
-function templeOfDay(){
-  const now=new Date(), w=WEEKDAY[now.getDay()];
-  const dayNo=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+function templeOfDay(wd){
+  const now=new Date(); if(wd==null) wd=now.getDay(); const w=WEEKDAY[wd];
+  const dayNo=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()+(wd-now.getDay()))/864e5);
   const fits=t=>t.de.some(d=>w.de.includes(d))||t.g===w.g;
   let pool=T.filter(t=>fits(t)&&(t.book||t.bd.length));
   if(pool.length<8) pool=pool.concat(T.filter(t=>fits(t)&&!(t.book||t.bd.length)&&t.tier===3&&t.img));
@@ -799,6 +872,19 @@ function goSearch(q){F.q=q; $("#q").value=q; switchTab("explore"); setView("list
 function photoBg(t,w){const u=imgUrl(t,w); return u?`background-image:url('${u}')`:`background:linear-gradient(135deg,${DCOL[t.de[0]]||"#a2683c"},#3a1c0c)`}
 function miniCard(t){return `<button class="mini card-like" data-i="${t.i}"><div class="mi" style="background-image:${t.img?`url('${imgUrl(t,250)}'),`:""}linear-gradient(135deg,${DCOL[t.de[0]]||"#a2683c"},#3a1c0c)">${t.img?"":DICON[t.de[0]]||"🛕"}</div><b>${esc(t.n)}</b><span>${esc(t.town||t.s)}</span></button>`}
 document.addEventListener("click",e=>{const c=e.target.closest(".card-like[data-i]"); if(c) openTemple(T[+c.dataset.i])});
+const HERO_ART=`<svg class="hart" viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <defs><radialGradient id="hg" cx="50%" cy="75%" r="60%"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="195" cy="190" r="150" fill="url(#hg)"/>
+ <path d="M70 230V120q0-22 18-30q4-26 30-30q14-26 44-26q12-20 33-20q21 0 33 20q30 0 44 26q26 4 30 30q18 8 18 30v110" fill="none" stroke="#fff3d6" stroke-opacity=".55" stroke-width="3"/>
+ <path d="M150 230v-62l45-36 45 36v62" fill="#7a1c0c" fill-opacity=".18"/>
+ <g fill="#7a1c0c" fill-opacity=".28"><rect x="158" y="196" width="10" height="34"/><rect x="222" y="196" width="10" height="34"/><path d="M182 132l13-30 13 30z"/><circle cx="195" cy="98" r="3"/></g>
+ <g stroke="#fff3d6" stroke-opacity=".7" stroke-width="1.5"><line x1="40" y1="14" x2="40" y2="58"/><line x1="350" y1="14" x2="350" y2="58"/></g>
+ <g><path d="M30 58h20l-4 9h-12z" fill="#8a3b0e"/><path d="M40 44q5 6 0 12q-5-6 0-12z" fill="#ffd34d"/><path d="M340 58h20l-4 9h-12z" fill="#8a3b0e"/><path d="M350 44q5 6 0 12q-5-6 0-12z" fill="#ffd34d"/></g>
+ <path d="M0 8q48 30 97 0q48 30 98 0q48 30 97 0q49 30 98 0" fill="none" stroke="#2f7d32" stroke-width="2" stroke-opacity=".7"/>
+ ${Array.from({length:40},(_,k)=>{const x=k*10+3, seg=x%97.5/97.5, y=8+Math.sin(seg*Math.PI)*15; return `<circle cx="${x}" cy="${y.toFixed(1)}" r="4.2" fill="${k%2?"#ffb300":"#f57c00"}"/>`}).join("")}
+</svg>`;
+function featInner(sod){return `<div class="fi" style="${photoBg(sod,960)}"><span class="lab">${esc(sod.bd[0]||(sod.book?"From your books":"Featured"))}</span><div class="fo"><h4>${esc(sod.n)}</h4><div class="meta">${esc([sod.town,sod.s].filter(Boolean).join(", "))}</div></div></div>
+     <div class="fb"><p class="note" style="margin:0">${esc((BOOK[sod.id]?.[0]?.s||inShort(sod)||"").slice(0,150))}…</p><span class="go">Open</span></div>`}
 function renderHome(){
   const pref=LS.get("prefs",{goal:"",deities:[]});
   const sod=templeOfDay();
@@ -808,17 +894,18 @@ function renderHome(){
   const hr=new Date().getHours(); const greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
   const cnt=d=>T.filter(t=>t.de.includes(d)&&t.tier>=2).length;
   $("#home").innerHTML=`
-   <div class="hhero"><h2>${greet} 🙏</h2><p>Discover ${T.length.toLocaleString()} temples of India: their legends, their gods, and how to visit.</p></div>
+   <div class="hhero">${HERO_ART}<div class="hht"><h2>${greet} 🙏</h2><p>Discover ${T.length.toLocaleString()} temples of India: their legends, their gods, and how to visit.</p></div></div>
    <form class="hsearch" id="hs"><input id="hq" type="search" placeholder="Temple, town or deity, e.g. Madurai" autocomplete="off"><button>Search</button></form>
    <div class="hsec"><h3>Start here</h3><div class="intents">
-     <button class="intent" style="background:#1f6f6a" id="iNear"><span class="ic">📍</span><div><b>Temples near me</b><br><span>What's close by right now</span></div></button>
-     <button class="intent" style="background:#7a2e12" id="iTrip"><span class="ic">🛣️</span><div><b>Plan a trip</b><br><span>Temples along your road</span></div></button>
-     <button class="intent" style="background:#b8860b" id="iJour"><span class="ic">🕉️</span><div><b>Famous journeys</b><br><span>Jyotirlingas, Char Dham…</span></div></button>
-     <button class="intent" style="background:#3b5ba5" id="iMap"><span class="ic">🗺️</span><div><b>Browse the map</b><br><span>Filter by deity or state</span></div></button>
+     <button class="intent" style="background:linear-gradient(135deg,#ea5a0c,#f28a1c)" id="iNear"><span class="ic">📍</span><div><b>Temples near me</b><br><span>What's close by right now</span></div></button>
+     <button class="intent" style="background:linear-gradient(135deg,#8e1b12,#b8360f)" id="iTrip"><span class="ic">🛣️</span><div><b>Plan a trip</b><br><span>Temples along your road</span></div></button>
+     <button class="intent" style="background:linear-gradient(135deg,#e09a00,#f2b62e)" id="iJour"><span class="ic">🕉️</span><div><b>Famous journeys</b><br><span>Jyotirlingas, Char Dham…</span></div></button>
+     <button class="intent" style="background:linear-gradient(135deg,#4c6a7c,#6f8fa1)" id="iMap"><span class="ic">🗺️</span><div><b>Browse the map</b><br><span>Filter by deity or state</span></div></button>
    </div></div>
-   <div class="hsec"><h3>Temple of the day</h3><p class="note" style="margin:-4px 2px 8px">${esc(sod._why)}</p>
-     <button class="feat card-like" data-i="${sod.i}"><div class="fi" style="${photoBg(sod,960)}"><span class="lab">${esc(sod.bd[0]||(sod.book?"From your books":"Featured"))}</span></div>
-     <div class="fb"><h4>${esc(sod.n)}</h4><div class="meta">${esc([sod.town,sod.s].filter(Boolean).join(", "))}</div><p class="note" style="margin:6px 0 0">${esc((BOOK[sod.id]?.[0]?.s||sod.ds||"").slice(0,150))}…</p></div></button></div>
+   <div class="hsec"><h3>Temple of the day</h3>
+     <div class="wdays">${WEEKDAY.map((w,k)=>`<button class="wd${k===new Date().getDay()?" on":""}" data-wd="${k}"><span>${LT(w.day.slice(0,3))}</span><i>${dface(w.de[0],"dfc")}</i></button>`).join("")}</div>
+     <p class="note" id="sodWhy" style="margin:8px 2px">${esc(sod._why)}</p>
+     <button class="feat card-like" id="sodCard" data-i="${sod.i}">${featInner(sod)}</button></div>
    <div class="hsec"><h3>What are you praying for?</h3><div class="hscroll">${INTENTS.map(i=>`<button class="pray" data-int="${i.k}"><span class="ic">${i.ic}</span>${esc(i.l)}</button>`).join("")}</div></div>
    ${mine.length?`<div class="hsec"><h3>For you <button class="linkbtn" id="editPref">Change</button></h3><div class="hscroll">${mine.map(miniCard).join("")}</div></div>`:""}
    ${recent.length?`<div class="hsec"><h3>Recently viewed</h3><div class="hscroll">${recent.map(miniCard).join("")}</div></div>`:""}
@@ -828,6 +915,7 @@ function renderHome(){
    <div class="hsec"><h3>Browse by state</h3><div class="hscroll" style="flex-wrap:wrap">${[...new Set(T.map(t=>t.s))].sort().map(st=>`<button class="chip" data-hst="${esc(st)}">${esc(st)}</button>`).join("")}</div></div>
    <div class="hsec"><p class="note">Tap any temple for its story, a visit guide (who goes, what to chant, what devotees pray for, what to look for), and 🔊 read-aloud. <button class="linkbtn" id="replay">Show the welcome again</button></p></div>`;
   $("#hs").onsubmit=e=>{e.preventDefault(); const v=$("#hq").value.trim(); if(v) goSearch(v)};
+  $$("#home .wd").forEach(b=>b.onclick=()=>{ $$("#home .wd").forEach(x=>x.classList.toggle("on",x===b)); const t=templeOfDay(+b.dataset.wd); const c=$("#sodCard"); c.dataset.i=t.i; c.innerHTML=featInner(t); $("#sodWhy").textContent=LT(t._why) });
   $("#iNear").onclick=()=>{switchTab("explore"); $("#nearBtn").click()};
   $("#iTrip").onclick=()=>switchTab("route"); $("#iMap").onclick=()=>{switchTab("explore"); setView("map")};
   $("#iJour").onclick=()=>switchTab("learn");
