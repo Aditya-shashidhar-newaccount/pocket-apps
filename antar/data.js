@@ -22,7 +22,7 @@ window.SOUNDS = {
 };
 window.BELL={f:'bell.mp3',c:'"Tibetan Singing Bowl (Struck)" by Truthiswithin, freesound.org/s/193022, CC0'};
 window.GOALS=[
- {id:'mind',name:'Mind control',sub:'Silva: programme your mind, habits and body'},
+ {id:'mind',name:'Mind training',sub:'Alpha mind training in the Silva style: programme your mind, habits and body'},
  {id:'focus',name:'Concentration',sub:'So\'ham, dharana, yoga meditation, Om'},
  {id:'aware',name:'Mindfulness',sub:'Vipassana and everyday awareness'},
  {id:'anxiety',name:'Anxiety and stress',sub:'Steady: a 15-day plan to calm anxiety'},
@@ -50,8 +50,8 @@ const CHANT=(lat,dev,lead)=>({lat,dev,lead:lead||9});
 
 window.PATHS=[
 /* ===================== SILVA ===================== */
-{id:'silva',goal:'mind',name:'Silva Mind Control',color:'#f4a024',
- blurb:'The complete Silva method, from reaching your alpha level to programming, healing and the inner laboratory. Each lesson builds on the last; finish one level to open the next.',
+{id:'silva',goal:'mind',name:'Alpha Mind Training (Silva-style)',color:'#f4a024',
+ blurb:'A Silva-style mind training, built from the method as published in the book: from reaching your alpha level to programming, healing and the inner laboratory. Each lesson builds on the last; finish one level to open the next.',
  levels:[
  {name:'Basic',lessons:[
   {id:'s0',title:'Beta, Alpha, Theta: what you are training',min:5,sum:'Why Silva counts backwards. Beta is the busy waking mind, Alpha the relaxed, focused level, Theta the edge of sleep. The countdown is how you learn to reach Alpha at will.',parts:[{t:'Levels of mind',say:['Your brain produces electrical rhythms, measured in cycles per second.','Beta, about fourteen and up, is your busy waking mind: talking, working, worrying.','Alpha, about seven to fourteen, is the calm, focused level you pass through when you wake up or drift off. Silva calls it inner consciousness.','Theta, about four to seven, is the edge of sleep. Delta, below four, is deep sleep.','Silva training teaches you to enter Alpha at will and stay alert there, because that is where visualisation, programming and healing work best.','You get there by turning your eyes slightly up and counting backwards. For ten mornings you count from one hundred. Then fifty, then twenty-five, then ten, and finally five, ten days each. Each shorter count trains you to get there faster.','You will always come out the same way: counting from one to five, wide awake and feeling better than before.'],sound:['bw_alpha'],share:1}]},
@@ -100,7 +100,7 @@ window.PATHS=[
  ]}
  ]},
 /* ===================== VIPASSANA ===================== */
-{id:'vipassana',goal:'aware',name:'Vipassana',color:'#3ddc97',
+{id:'vipassana',goal:'aware',name:'Insight Meditation (Vipassana-style)',color:'#3ddc97',
  blurb:'The insight path: anapana to calm the mind, the body scan to see impermanence, metta to share the peace. Practise each part alone, or all three as one sitting.',
  levels:[
  {name:'Basic',lessons:[
@@ -170,7 +170,7 @@ window.PATHS=[
  ]},
 /* ===================== HEALING MASTERY ===================== */
 {id:'heal',goal:'heal',name:'Healing mastery',color:'#ffd166',unlock:{paths:['silva','vipassana'],level:'Basic'},
- blurb:'A longer, deeper course for healing yourself and sending care to others. Unlocks after you finish the Basic level of Silva and Vipassana.',
+ blurb:'A longer, deeper course for healing yourself and sending care to others. Unlocks after you finish the Basic level of Alpha Mind Training and Insight Meditation.',
  note:'These practices support wellbeing and do not replace medical care.',
  levels:[
  {name:'Healing course',lessons:[

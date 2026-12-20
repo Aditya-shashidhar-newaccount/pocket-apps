@@ -266,7 +266,8 @@ details.guide dl{margin:0 0 14px}details.guide dt{font-weight:600;margin-top:10p
  <label for="preSel">Breath control before each session</label><select id="preSel"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select>
  <label for="rkSel">Reiki: time per hand position</label><select id="rkSel"><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select>
  <label for="voiceSel">Spoken instructions</label><select id="voiceSel"><option value="on">On</option><option value="off">Off (text only)</option></select>
- <label for="rateSel">Voice speed</label><select id="rateSel"><option value="0.8">Slow</option><option value="0.9">Calm</option><option value="1">Normal</option></select>
+ <label for="rateSel">Voice speed</label><select id="rateSel"><option value="0.75">Slow</option><option value="0.85">Calm (recommended)</option><option value="1">Normal</option></select>
+ <label for="vPick">Guide voice</label><div class="row"><select id="vPick" style="flex:1"></select><button id="vTry" class="mini">Listen</button></div><p class="note" style="margin:.3em 0 0">Antara picks a calm, deeper voice where your phone has one. Pick another here if you prefer.</p>
  <div id="keyBox"><label for="apiKey">Anthropic API key (only needed in the installed app, for adding books)</label><input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…"><p class="note">Stored only on this phone. Inside Claude no key is needed.</p></div>
  <div class="row" style="margin-top:12px"><button id="offline">Download all sounds for offline</button><span id="offMsg" class="note"></span></div>
  <div class="row" style="margin-top:12px"><button id="exportB">Back up my progress</button><label class="btnlike" style="margin:0"><input type="file" id="importB" accept=".json,application/json" class="hide">Restore a backup</label><span id="bkMsg" class="note"></span></div>
@@ -293,6 +294,7 @@ details.guide dl{margin:0 0 14px}details.guide dt{font-weight:600;margin-top:10p
 <script src="faiths.js"></script>
 <script src="anxiety.js"></script>
 <script src="lifelong.js"></script>
+<script src="more.js"></script>
 <script src="chart.js"></script>
 <script>
 {
@@ -309,9 +311,11 @@ const pct=(a,b)=>b?Math.round(a/b*100):0;
 /* ---------- build the path list ---------- */
 function expand(p){return{...p,levels:p.levels.map(lv=>({...lv,lessons:lv.lessons.flatMap(l=>{const n=(window.REPS||{})[l.id]||1;if(n<2)return[l];return Array.from({length:n},(_,k)=>({...l,id:k?l.id+'~'+(k+1):l.id,title:l.title+` (day ${k+1} of ${n})`,base:l.id}))})}))}}
 const expand0=expand;expand=p=>{const e=expand0(p);if(p.id!=='silva'||!window.SILVA_COUNT)return e;let day=0;for(const lv of e.levels){if(lv.daily||lv.guru)continue;lv.lessons=lv.lessons.map(l=>{if(!l.parts.some(x=>x.countdown))return l;day++;const n=SILVA_COUNT(day);return{...l,parts:l.parts.map(x=>x.countdown?SILVA_IN(n):x),sum:l.sum.replace(/^Count from 100 to 1/,'Count from '+n+' to 1')}})}return e};
-const ORDER=['silva','vipassana','focus','yoga','aware','mantra','pranayama','gayatri','chalisa','shiva','hanuman','ganesha','saraswati','vishnu','krishna','rama','durga','lakshmi','surya','guru','navagraha','mv_kali','mv_tara','mv_sundari','mv_bhuvaneshvari','mv_bhairavi','mv_chinnamasta','mv_dhumavati','mv_bagalamukhi','mv_matangi','mv_kamala','tantra','reiki','heal'];
-let BASE=[STEADY_PATH,CALM_PATH,...PATHS,SOHAM_PATH,...BUDDHA_PATHS.slice(1),...FAITH_PATHS,PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
+const ORDER=['silva','vipassana','mindful8','focus','yoga','aware','metta','sleep','mantra','inquiry','pranayama','gayatri','chalisa','shiva','hanuman','ganesha','saraswati','vishnu','krishna','rama','durga','lakshmi','surya','guru','navagraha','mv_kali','mv_tara','mv_sundari','mv_bhuvaneshvari','mv_bhairavi','mv_chinnamasta','mv_dhumavati','mv_bagalamukhi','mv_matangi','mv_kamala','tantra','reiki','heal'];
+let BASE=[STEADY_PATH,CALM_PATH,...PATHS,SOHAM_PATH,...BUDDHA_PATHS.slice(1),...FAITH_PATHS,PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH,...(window.MORE_PATHS||[])].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
 BASE.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
+/* Aditya (2026-12-20): calm deep ambient for every course, no tanpura bed; tanpura stays in the Background menu */
+for(const p of BASE)for(const lv of p.levels)for(const l of lv.lessons)for(const x of l.parts)if(x.sound)x.sound=[...new Set(x.sound.map(k=>k==='tanpura'||(k==='sanskrit_chant'&&['silva','heal'].includes(p.id))?'deep':k))];
 BASE.find(p=>p.id==='navagraha').free=1;
 let ALL=[],IDX={};
 function rebuild(){ALL=[...BASE,...books.map(b=>({...b,breath:'calm'}))].map(expand);IDX={};for(const p of ALL)p.levels.forEach((lv,li)=>lv.lessons.forEach((l,k)=>{IDX[l.id]={p,li,lv,l,k}}))}
@@ -322,7 +326,7 @@ const lvDone=lv=>lv.lessons.every(x=>isDone(x.id));
 function pathLocked(p){if(LS.get('pace','day')==='open'||!p.unlock)return false;return !p.unlock.paths.every(pid=>{const q=ALL.find(x=>x.id===pid);const l=q?.levels.find(v=>v.name===p.unlock.level);return l&&lvDone(l)})}
 /* returns '' if open, else a reason */
 function lockReason(id){const f=IDX[id];if(!f)return 'Not found';const {p,lv,l}=f;
- if(pathLocked(p))return 'Opens when you finish the Basic level of Silva Mind Control and Vipassana.';
+ if(pathLocked(p))return 'Opens when you finish the Basic level of Alpha Mind Training and Insight Meditation.';
  if(LS.get('pace','day')==='open'||p.free||p.book&&false)return '';
  if(lv.daily||lv.guru){const first=p.levels[0];return lvDone(first)||p.levels.indexOf(lv)===0?'':`Opens after you finish "${first.name}".`}
  const cs=course(p),j=cs.findIndex(x=>x.id===id);if(j<=0)return '';
@@ -364,6 +368,7 @@ const MOTIF={mind:'<circle cx="100" cy="100" r="28"/><circle cx="100" cy="100" r
  faith:'<path d="M56 176V92a44 44 0 0 1 88 0v84"/><path d="M78 176V98a22 22 0 0 1 44 0v78"/><circle class="f" cx="100" cy="62" r="5"/>',
  tantra:'<path d="M100 28l70 120H30z"/><path d="M100 172L30 52h140z"/><circle class="f" cx="100" cy="100" r="6"/>',
  heal:'<path d="M100 160C50 124 34 94 54 70c16-18 36-10 46 8 10-18 30-26 46-8 20 24 4 54-46 90z"/><circle cx="100" cy="100" r="88" stroke-dasharray="3 9"/>',
+ sleep:'<path d="M150 120A62 62 0 0 1 80 40a62 62 0 1 0 70 80z"/><circle class="f" cx="150" cy="50" r="4"/><circle class="f" cx="170" cy="80" r="3"/><circle class="f" cx="125" cy="30" r="2.5"/>',
  book:'<path d="M30 60c25-10 50-10 70 6v100c-20-16-45-16-70-6z"/><path d="M170 60c-25-10-50-10-70 6v100c20-16 45-16 70-6z"/>'};
 const motif=p=>`<svg class="motif" viewBox="0 0 200 200" aria-hidden="true">${MOTIF[p.book?'book':p.goal]||MOTIF.focus}</svg>`;
 const PLAY='<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
@@ -467,7 +472,7 @@ const PTAG={steady:['secular','stress sleep aware'],silva:['secular','mind stres
  sati:['buddhist secular','aware stress mind'],zen:['buddhist','aware focus mind spirit'],bodhidharma:['buddhist','energy mind focus'],tibetan:['buddhist','aware spirit stress'],
  christian:['christian','devotion spirit stress aware'],rosary:['christian','devotion spirit'],sufi:['muslim','devotion spirit'],jewish:['jewish','devotion spirit'],sikh:['sikh','devotion spirit focus'],
  gayatri:['hindu','devotion spirit planets'],chalisa:['hindu','devotion energy planets'],navagraha:['hindu','planets devotion']};
-function ptag(p){if(PTAG[p.id])return PTAG[p.id];if(p.goal==='deity')return['hindu','devotion spirit planets'];if(p.goal==='tantra')return['hindu','spirit'];if(p.goal==='daily')return['hindu','devotion spirit'];return['secular','']}
+function ptag(p){if(p.tag)return p.tag;if(PTAG[p.id])return PTAG[p.id];if(p.goal==='deity')return['hindu','devotion spirit planets'];if(p.goal==='tantra')return['hindu','spirit'];if(p.goal==='daily')return['hindu','devotion spirit'];return['secular','']}
 function recommend(a){const why=new Set(a.why||[]),tr=new Set(a.trad||[]);const pick=tr.size&&!tr.has('open');
  // Universal methods (Silva, Vipassana basics, pranayama, Reiki, healing...) suit everyone; a tradition only boosts its own paths and filters out other religions' devotional paths.
  const out=ALL.filter(p=>!p.book&&!pathLocked(p)).map(p=>{const [t,w]=ptag(p);const ts=t.split(' '),ws=w.split(' ').filter(Boolean);const hits=ws.filter(x=>why.has(x));
@@ -504,17 +509,21 @@ const QI={calm:['#7fd1ae','<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 14h15a3 
  import:['#ff8fa3','<path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1z"/><path d="M20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/>'],
  sounds:['#8ecae6','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'],
  about:['#bdb3cc','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'],
+ moon:['#9fa8ff','<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'],
+ focus:['#ffcf70','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>'],
  apk:['#90be6d','<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/>']};
 const qicon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${QI[k][1]}</svg>`;
 function dayStreak(){let n=0;for(let k=0;k<800;k++){const d=addDays(today(),-k);if(log[d]&&Object.keys(log[d]).length)n++;else if(k>0)break}return n}
-function skyHtml(){const now=new Date(),h=now.getHours()+now.getMinutes()/60,wd=WEEKDAYS[now.getDay()],G=GRAHAS[wd.g];
+const LINES=['One breath at a time.','Nothing to fix. Just notice.','Arrive here, now.','Small and steady wins.','Be kind to your mind today.','Slow down. You are here.','Rest is part of the practice.'];
+const isHindu=qa=>!!qa&&((qa.trad||[]).includes('hindu')||(qa.why||[]).includes('planets'));
+function skyHtml(hin){const now=new Date(),h=now.getHours()+now.getMinutes()/60,wd=WEEKDAYS[now.getDay()],G=GRAHAS[wd.g];
  const ph=h>=4&&h<6?['brahma','Brahma muhurta','The quiet hour']:h>=6&&h<11?['morning','Pratah sandhya','Good morning']:h>=11&&h<16?['midday','Madhyahna','Good afternoon']:h>=16&&h<19.5?['dusk','Sayam sandhya','Good evening']:['night','Ratri','A calm night'];
  const t=Math.max(0,Math.min(1,(h-6)/13.5));const night=ph[0]==='night'||ph[0]==='brahma';
  const x=night?'70%':(48+t*36)+'%',y=night?'40px':(64-Math.sin(Math.PI*t)*44)+'px';
  const st=dayStreak(),nd=Object.keys(done).length,pd=practisedDays();
  return `<div class="sky ${ph[0]}"><div class="stars"></div><div class="disc" style="--x:${x};--y:${y}"></div><svg class="hills" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C50 30 90 34 130 52s80-30 130-26 90 30 140 20V90H0z" fill="#0b0814"/></svg>
- <p class="kick">${esc(ph[1])} · ${esc(wd.d)}</p><h1>${esc(ph[2])}</h1><p class="line">${esc(G.hi)}'s day. Honour ${esc(wd.who)}.</p><span class="tithi">${esc(LF.tithiOf().label)}${LF.special()?' · '+esc(LF.special().name):''}</span>
- <div class="stats"><span><b>${st}</b> day streak</span><span><b>${pd}</b> ${pd===1?'day':'days'} practised</span><span><b>${nd}</b> ${nd===1?'lesson':'lessons'} done</span></div></div>`}
+ <p class="kick">${hin?esc(ph[1])+' · ':''}${esc(wd.d)}</p><h1>${esc(ph[2])}</h1>${hin?`<p class="line">${esc(G.hi)}'s day. Honour ${esc(wd.who)}.</p><span class="tithi">${esc(LF.tithiOf().label)}${LF.special()?' · '+esc(LF.special().name):''}</span>`:`<p class="line">${esc(LINES[now.getDay()])}</p>`}
+ ${pd?`<div class="stats"><span><b>${st}</b>-day streak · <b>${pd}</b> ${pd===1?'day':'days'} practised</span></div>`:''}</div>`}
 function renderToday(){const el=$('v-today'),tk=today(),qa=LS.get('quiz',null);
  if(quizOpen||!qa){document.body.classList.remove('on-today');el.innerHTML=quizScreen();bindQuiz();scrollTo(0,0);return}
  document.body.classList.add('on-today');
@@ -529,15 +538,15 @@ function renderToday(){const el=$('v-today'),tk=today(),qa=LS.get('quiz',null);
  else if(reco.length){const {p,hits}=reco[0];top=`<div class="big1 art" style="--pc:${esc(p.color||'#ff9a62')}">${motif(p)}<div class="eyebrow">Your best start</div><h2>${esc(p.id==='steady'?'A 15-day plan to calm anxiety':p.name)}</h2><p class="mute clamp" style="margin:0">${esc(p.blurb)}</p>${hits.length?`<p class="note" style="margin:.5em 0 0">${esc(forLine(hits))}</p>`:''}${pickBtn(p).replace('">','">'+PLAY+' ')}</div>`}
  const rest=(cur?reco:reco.slice(1)).slice(0,6);
  const pinL=pins.map(id=>IDX[id]).filter(Boolean);
- const sp=LF.special();const spP=sp?sp.paths.map(id=>ALL.find(p=>p.id===id)).filter(Boolean):[];const spMine=spP.find(p=>my.includes(p))||spP[0];
+ const sp=isHindu(qa)&&LF.special();const spP=sp?sp.paths.map(id=>ALL.find(p=>p.id===id)).filter(Boolean):[];const spMine=spP.find(p=>my.includes(p))||spP[0];
  const spHtml=spMine?`<button class="item" data-path="${esc(spMine.id)}" style="width:100%;text-align:left;color:var(--ink)"><span class="tick" style="background:${esc(spMine.color)};color:#141414">☾</span><div><b>Today is ${esc(sp.name)}</b><br><small>A special day for ${esc(spP.map(p=>p.name).join(', '))}. ${my.includes(spMine)?'Add an extra mala today.':'Tap to see the practice.'}</small></div><span class="mute">›</span></button>`:'';
- const Q=[['calm','Calm now'],['sank','Sankalpa'],['vedic','Planets'],['chart','Birth chart']];
- el.innerHTML=`${skyHtml()}${top}
- ${spHtml}<div class="quick">${Q.map(([k,t])=>`<button data-go="${k}" style="--qc:${QI[k][0]}"><i>${qicon(k)}</i>${t}</button>`).join('')}</div>
+ const Q=isHindu(qa)?[['calm','Calm now'],['sank','Sankalpa'],['vedic','Planets'],['chart','Birth chart']]:[['calm','Calm now'],['p:sleep','Sleep'],['p:focus','Focus'],['sounds','Sounds']];
+ const hin=isHindu(qa);
+ el.innerHTML=`${skyHtml(hin)}${top}
+ ${spHtml}<div class="quick">${Q.map(([k,t])=>{const pk=k.startsWith('p:')?k.slice(2):null,ik=pk?(pk==='sleep'?'moon':'focus'):k;return `<button ${pk?`data-path="${pk}"`:`data-go="${k}"`} style="--qc:${QI[ik][0]}"><i>${qicon(ik)}</i>${t}</button>`}).join('')}</div>
  ${due.length?`<div class="sub">Sankalpa today</div>${due.map(s=>sankRow(s)).join('')}`:''}
  ${pinL.length?`<div class="sub">Daily practice</div>${pinL.map(f=>{const ok=log[tk]?.[f.l.id];return `<div class="item"><span class="tick ${ok?'ok':''}">${ok?'✓':''}</span><div><b>${esc(f.l.title)}</b><br><small>${esc(f.p.name)}</small></div><button class="mini${ok?'':' pri'}" data-lesson="${f.l.id}">${ok?'Again':'Begin'}</button></div>`}).join('')}`:''}
  ${rest.length?`<div class="sub">${cur?'Also for you':'Also good for you'}<button class="link" data-go="home">See all</button></div><div class="rail">${rest.map(({p,hits})=>tile(p,forLine(hits)||p.blurb)).join('')}</div>`:''}
- ${my.length>1?`<div class="sub">Your courses<button class="link" data-go="mine">Open</button></div><div class="rail">${my.filter(p=>p!==cur).slice(0,8).map(p=>tile(p)).join('')}</div>`:''}
  ${!cur&&!reco.length?'<p class="note">Nothing matched those answers. Try "Open to all".</p>':''}
  <div class="row" style="margin-top:22px;gap:18px"><button class="link" id="qzRedo">Change my answers</button><button class="link" data-go="home">All courses</button></div>`;
  $('qzRedo').onclick=()=>{quizOpen=true;qzStep=1;qzDraft=null;renderToday()}}
@@ -579,7 +588,7 @@ function openPath(id){if(id==='steady'){go('anx');return}const p=ALL.find(x=>x.i
  $('v-path').style.setProperty('--pc',p.color||'#f4a024');
  $('v-path').innerHTML=`<div class="phero art" style="--pc:${esc(p.color||'#ff9a62')}">${motif(p)}<div class="top"><button class="mini" data-go="home">← Explore</button><button class="mini${mine.includes(p.id)?'':' pri'}" id="enrol">${mine.includes(p.id)?'✓ In My courses':'Take this course'}</button></div><h1>${esc(p.name)}</h1><p>${esc(p.blurb)}</p>
  ${cs.length?`<div class="pmeta"><span>Day ${d} of ${cs.length}</span><span>${pct(d,cs.length)}%</span></div><div class="bar"><i style="width:${pct(d,cs.length)}%"></i></div>`:''}</div>${p.note?`<div class="warn">${esc(p.note)}</div>`:''}
- ${pathLocked(p)?'<p class="lock" style="margin-top:12px">This course opens when you finish the Basic level of Silva Mind Control and Vipassana.</p>':''}
+ ${pathLocked(p)?'<p class="lock" style="margin-top:12px">This course opens when you finish the Basic level of Alpha Mind Training and Insight Meditation.</p>':''}
  ${p.levels.map(lv=>{const c=lv.lessons.filter(x=>isDone(x.id)).length;return `<div class="level"><h2>${esc(lv.name)}</h2><span class="mute">${lv.daily?'Repeat every day':lv.guru?'Initiation required':c+'/'+lv.lessons.length+(lvDone(lv)?' · complete':'')}</span></div>${lv.lessons.map(x=>{const why=lockReason(x.id),dn=dayNo(x.id),ok=lv.daily?log[today()]?.[x.id]:isDone(x.id);return `<button class="lesson${ok?' done':''}${why?' locked':''}" data-lesson="${esc(x.id)}"><span class="n">${ok?'✓':dn||'·'}</span><div><b>${esc(x.title)}</b><br><small>${estMin(x,p)} min · ${esc(x.sum)}${why?'<br>'+esc(why):''}</small></div></button>`}).join('')}`}).join('')}
  ${lifeHtml(p)}${p.book?`<p style="margin-top:20px"><button id="delB">Remove this book's course</button></p>`:''}`;
  if(p.book)$('delB').onclick=()=>removeBook(p.id);
@@ -632,14 +641,16 @@ const full=k=>SOUNDS[k]?.bw?.35:.75;
 const NAT=window.AntaraTTS||null,natWait={};let natN=0,wl=null;
 window.__antaraTTSDone=id=>{const f=natWait[id];if(f){delete natWait[id];f()}};
 function awake(on){try{if(window.AntaraTTS)AntaraTTS.awake(!!on)}catch(e){}try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(x=>{wl=x}).catch(()=>{});else if(!on&&wl){wl.release();wl=null}}catch(e){}}
-function voiceFor(lang){if(!('speechSynthesis' in window))return null;const vs=speechSynthesis.getVoices();return lang==='hi'?(vs.find(v=>/^hi/i.test(v.lang))||vs.find(v=>/en[-_]IN/i.test(v.lang))):(vs.find(v=>/en[-_](IN|GB)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang)))}
+const DEEP=/\b(male|rishi|ravi|prabhat|hemant|daniel|arthur|oliver|george|guy|ryan|thomas|aaron|fred|alex|madhur)\b/i;
+function voiceFor(lang){if(!('speechSynthesis' in window))return null;const vs=speechSynthesis.getVoices();const pick=LS.get('vname','');
+ if(lang!=='hi'){const v=pick&&vs.find(x=>x.name===pick);if(v)return v;const m=vs.filter(x=>/^en/i.test(x.lang)&&DEEP.test(x.name)&&!/female/i.test(x.name));const best=m.find(x=>/en[-_]IN/i.test(x.lang))||m.find(x=>/en[-_]GB/i.test(x.lang))||m[0];if(best)return best}return lang==='hi'?(vs.find(v=>/^hi/i.test(v.lang))||vs.find(v=>/en[-_]IN/i.test(v.lang))):(vs.find(v=>/en[-_](IN|GB)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang)))}
 async function say(text,lang,show=true){
  if(!text)return;if(lang!=='hi'&&show)$('pText').textContent=text;
  if(LS.get('voice','on')==='off')return wait(Math.min(12000,1500+text.length*(lang==='hi'?90:55)),1);
- const rate=+LS.get('rate','0.9');
+ const rate=+LS.get('rate','0.85');
  if(NAT){return new Promise(r=>{const id='u'+(++natN);natWait[id]=r;try{NAT.speak(text,lang==='hi'?0.8:rate,lang==='hi'?'hi-IN':'en-IN',id)}catch(e){r()}setTimeout(()=>window.__antaraTTSDone(id),45000)})}
  if(tts){try{await tts.speak(text,{rate:lang==='hi'?0.8:rate,language:lang||'en'});return}catch(e){if(e?.code==='not_granted')tts=null;else return}}
- if('speechSynthesis' in window){return new Promise(r=>{const u=new SpeechSynthesisUtterance(text);u.rate=lang==='hi'?0.75:rate;u.pitch=lang==='hi'?.85:.95;u.lang=lang==='hi'?'hi-IN':'en-IN';const v=voiceFor(lang);if(v)u.voice=v;u.onend=u.onerror=()=>r();speechSynthesis.speak(u);setTimeout(r,40000)})}
+ if('speechSynthesis' in window){return new Promise(r=>{const u=new SpeechSynthesisUtterance(text);u.rate=lang==='hi'?0.75:rate;u.pitch=lang==='hi'?.85:.88;u.lang=lang==='hi'?'hi-IN':'en-IN';const v=voiceFor(lang);if(v)u.voice=v;u.onend=u.onerror=()=>r();speechSynthesis.speak(u);setTimeout(r,40000)})}
  return wait(1500+text.length*55)}
 function hush(){try{if(NAT){NAT.stop();Object.keys(natWait).forEach(k=>window.__antaraTTSDone(k))}}catch(e){}try{tts?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 
@@ -666,8 +677,8 @@ function setLayers(my,keys,vol){keys=[...new Set(keys.filter(k=>SOUNDS[k]?.f))];
 function duck(my,v){for(const k of my.keys)fade(my.audio[k],full(k)*v,800)}
 const SEQS={nadi:[[4,1,'In through the left'],[2,1,'Hold'],[6,.6,'Out through the right'],[4,1,'In through the right'],[2,1,'Hold'],[6,.6,'Out through the left']],
  nadiK:[[4,1,'In left'],[16,1,'Hold'],[8,.6,'Out right'],[4,1,'In right'],[16,1,'Hold'],[8,.6,'Out left']]};
-function prelude(p){const s=preSec();if(p.breath==='nadi')return{t:'Breath control: Nadi Shodhana',sound:['tanpura'],seq:'nadi',fixed:s,say:['We begin with breath control. Sit upright. Right thumb by the right nostril, ring finger by the left.','Follow the orb: in through one nostril, out through the other.']};
- return{t:'Breath control',sound:['tanpura'],breath:[4,0,6,0],words:['In','','Out',''],fixed:s,say:['We begin with breath control. Breathe slowly through the nose: in for four, out for six.']}}
+function prelude(p){const s=preSec();if(p.breath==='nadi')return{t:'Breath control: Nadi Shodhana',sound:['deep'],seq:'nadi',fixed:s,say:['We begin with breath control. Sit upright. Right thumb by the right nostril, ring finger by the left.','Follow the orb: in through one nostril, out through the other.']};
+ return{t:'Breath control',sound:[(p.levels[0]?.lessons[0]?.parts||[]).flatMap(x=>x.sound||[]).find(k=>SOUNDS[k]?.bw)||'deep'],breath:[4,0,6,0],words:['In','','Out',''],fixed:s,say:['We begin with breath control. Breathe slowly through the nose: in for four, out for six.']}}
 async function startSession(l,p,minutes,override){
  hush();ctx();$('player').style.setProperty('--pc',p.color||'#ff9a62');awake(true);if(preview){preview.pause();preview=null}
  const parts=[...(p.breath!=='none'?[prelude(p)]:[]),...l.parts];
@@ -872,7 +883,7 @@ function showChart(c,b){const S=CHART.SIGNS,R=CHART.RASHI,G=GRAHAS;const sug=CHA
 $('sndList').innerHTML=Object.entries(SOUNDS).filter(([k,s])=>s.f).map(([k,s])=>`<button class="card" data-snd="${k}"><h3>${esc(s.n)}</h3><p>${s.bw?'Headphones':'Tap to preview 15 seconds'}</p></button>`).join('');
 $('sndList').onclick=e=>{const b=e.target.closest('[data-snd]');if(b)previewSound(b.dataset.snd)};
 $('credits').innerHTML=[...Object.values(SOUNDS).filter(s=>s.c).map(s=>s.c),BELL.c,'Hanuman Chalisa: Goswami Tulsidas, public domain; Awadhi text checked against two copies.','Mahavidya planet links: David Frawley, Tantric Yoga and the Wisdom Goddesses.','Birth chart: Swiss Ephemeris by Astrodienst (WebAssembly build @swisseph/browser, AGPL-3.0), with astronomy-engine (MIT) as a fallback.','Silva lessons follow The Silva Mind Control Method (Silva and Miele); Reiki follows Usui Reiki Ryoho and the Takata lineage.'].map(s=>`<li>${esc(s)}</li>`).join('');
-$('voiceSel').value=LS.get('voice','on');$('rateSel').value=LS.get('rate','0.9');$('paceSel').value=LS.get('pace','day');$('preSel').value=LS.get('pre','120');$('rkSel').value=LS.get('rk','180');$('apiKey').value=LS.get('key','');
+$('voiceSel').value=LS.get('voice','on');$('rateSel').value=['0.75','0.85','1'].includes(LS.get('rate','0.85'))?LS.get('rate','0.85'):'0.85';$('paceSel').value=LS.get('pace','day');$('preSel').value=LS.get('pre','120');$('rkSel').value=LS.get('rk','180');$('apiKey').value=LS.get('key','');
 $('voiceSel').onchange=e=>LS.set('voice',e.target.value);$('rateSel').onchange=e=>LS.set('rate',e.target.value);$('paceSel').onchange=e=>LS.set('pace',e.target.value);$('preSel').onchange=e=>LS.set('pre',e.target.value);$('rkSel').onchange=e=>LS.set('rk',e.target.value);$('apiKey').onchange=e=>LS.set('key',e.target.value.trim());
 if(inClaude)$('keyBox').classList.add('hide');
 $('reset').onclick=()=>{if($('reset').dataset.c){done={};log={};LS.set('done',done);LS.set('log',log);$('resetMsg').textContent='Progress cleared. Sankalpas were kept.';delete $('reset').dataset.c;$('reset').textContent='Reset my progress'}else{$('reset').dataset.c=1;$('reset').textContent='Tap again to confirm'}};
@@ -933,6 +944,14 @@ async function removeBook(pid){books=books.filter(p=>p.id!==pid);LS.set('books',
 
 
 /* boot */
+function fillVoices(){const sel=$('vPick');if(!sel)return;let list=[];
+ try{if(window.AntaraTTS&&AntaraTTS.voices)list=JSON.parse(AntaraTTS.voices()).map(v=>({n:v.n,l:v.l}))}catch(e){}
+ if(!list.length&&'speechSynthesis' in window)list=speechSynthesis.getVoices().filter(v=>/^(en|hi)/i.test(v.lang)).map(v=>({n:v.name,l:v.lang}));
+ const cur=LS.get('vname','');sel.innerHTML='<option value="">Automatic: calm, deeper voice</option>'+list.map(v=>`<option value="${esc(v.n)}"${v.n===cur?' selected':''}>${esc(v.n)} (${esc(v.l)})</option>`).join('')}
+setTimeout(fillVoices,800);if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=fillVoices;
+$('vPick').onchange=e=>{LS.set('vname',e.target.value);try{window.AntaraTTS&&AntaraTTS.setVoice&&AntaraTTS.setVoice(e.target.value)}catch(x){}};
+$('vTry').onclick=()=>{hush();say('Let the body settle. Breathe in slowly, and let the breath go.',null,false)};
+try{window.AntaraTTS&&AntaraTTS.setVoice&&AntaraTTS.setVoice(LS.get('vname',''))}catch(e){}
 setTimeout(syncReminders,1500);
 window.__antaraGo=v=>{if(VIEWS.includes(v))go(v)};
 window.__antaraBack=()=>{if($('player').classList.contains('on'))return true;const cur=VIEWS.find(v=>!$('v-'+v).classList.contains('hide'));if(!cur||cur==='today')return false;
