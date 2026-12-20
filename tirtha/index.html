@@ -269,6 +269,14 @@ details.step .sn{background:var(--saffron)}
 .afacts{display:flex;flex-direction:column;gap:6px;margin-top:10px}.afacts div{display:flex;gap:8px;font-size:14.5px;line-height:1.45}.afacts span{flex:none}
 .anums{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.anums span{background:var(--marigold);color:#3a1600;font-weight:700;font-size:12.5px;border-radius:999px;padding:4px 10px}
 details.gen>summary{color:var(--deep)}details.step .here{font-style:normal;color:#1f7a3a;margin-left:auto}
+
+.plan .gen{display:inline-block;font-size:11.5px;color:#7a6a5a;background:#f6ead8;border-radius:999px;padding:1px 8px;margin-left:2px}
+.fests{list-style:none;padding:0!important}.fests li{margin:4px 0}.fests li>span{display:inline-block;min-width:62px;font-weight:700;color:#8e3a12;font-size:13px}.fests li.soon{background:#fff1cc;border-radius:10px;padding:4px 8px}.fests em{font-style:normal;font-size:11px;background:var(--saffron);color:#fff;border-radius:999px;padding:1px 7px}.fests small{color:var(--soft)}
+.circord{background:#fff;border:1px solid #f6d9a6;border-radius:16px;padding:12px;margin-top:12px}
+.mini .km{display:block;font-size:11.5px;color:#8e3a12;font-weight:700;padding:0 9px 9px}
+.festc{flex:none;width:220px;text-align:left;border:0;border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,#ea5a0c,#f2a413);color:#fff;display:flex;flex-direction:column;gap:3px;box-shadow:0 6px 16px rgba(150,50,5,.18)}
+.festc.next{background:linear-gradient(135deg,#5b7a8c,#7c99aa)}.festc .fm{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.9}.festc b{font-size:15.5px}.festc small{font-size:12px;opacity:.95;line-height:1.35}
+.stamps{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;align-items:center}.stamps i{width:22px;height:22px;border-radius:50%;border:2px dashed #e3b980;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center;color:#fff}.stamps i.on{background:var(--saffron);border:2px solid var(--saffron)}.stamps span{font-size:12px;color:var(--soft);margin-left:4px}
 </style>
 </head>
 <body>
@@ -323,6 +331,7 @@ details.gen>summary{color:var(--deep)}details.step .here{font-style:normal;color
 <script src="extra.js"></script>
 <script src="legends.js"></script>
 <script src="arch_temples.js"></script>
+<script src="visiting.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -621,6 +630,39 @@ function archFromWiki(t,a){ const box=$("#archWiki"); if(!box) return;
   const out=sentences(txt,4);
   box.innerHTML=`${nums.length?`<div class="anums">${[...new Set(nums)].slice(0,6).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<b class="lbl">From its Wikipedia article</b><p${a.lang!=="en"?" data-notr":""}>${esc(out)}</p><p class="note">Wikipedia contributors, CC BY-SA. Read it all in the Story section.</p>`;
 }
+
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function monthsTxt(m){ if(m.length>=12) return "Varies"; return m.map(x=>MON[x-1]).join("–") }
+function festsFor(t){ const out=(TEMPLE_FEST[t.id]||[]).map(([n,m])=>({n,m,own:1}));
+  const have=new Set(out.map(x=>x.n.toLowerCase()));
+  FESTIVALS.forEach(f=>{ if(f.de.some(d=>t.de.includes(d)) && !have.has(f.n.toLowerCase())) out.push({n:f.n,m:f.m,about:f.about}) });
+  const now=new Date().getMonth()+1, dist=m=>Math.min(...m.map(x=>(x-now+12)%12));
+  return out.sort((a,b)=>(b.own||0)-(a.own||0)||dist(a.m)-dist(b.m)).slice(0,6).map(f=>Object.assign(f,{soon:f.m.length<12&&dist(f.m)<=1})) }
+function nearbyOf(t,n=6){ return T.filter(x=>x!==t&&x.tier>=2&&Math.abs(x.la-t.la)<0.5&&Math.abs(x.lo-t.lo)<0.5).map(x=>({x,d:hav(t.la,t.lo,x.la,x.lo)})).filter(o=>o.d<=40&&o.d>0.05)
+  .sort((a,b)=>(a.d-b.d)-((b.x.tier===3)-(a.x.tier===3))*4-((b.x.bd.length+(b.x.book?1:0))-(a.x.bd.length+(a.x.book?1:0)))*6).slice(0,n) }
+function planHTML(t){
+  const r=VISIT_RULES[t.id]||{}, dk=pujaKey(t), df=VISIT_DEFAULT[dk==="north"||!VISIT_DEFAULT[dk]?"north":dk]||{};
+  const row=(ic,h,txt,gen)=>txt?`<div class="vrow"><span class="vi">${ic}</span><div><b>${h}</b><p>${esc(txt)}${gen?` <span class="gen">General rule for ${dk==="tamil"?"Tamil Nadu":dk==="kerala"?"Kerala":dk==="sikh"?"gurdwaras":dk==="jain"?"Jain temples":dk==="buddhist"?"Buddhist sites":"temples in this region"}</span>`:""}</p></div></div>`:"";
+  const gr=t.g&&t.g!=="all"&&GRAHA[t.g]; const busy=gr&&gr.day?`${gr.day}s, the day of ${gr.name.split(",")[0]}`:BUSY_DAY[t.de.find(d=>BUSY_DAY[d])]; const crowd=r.crowd||(busy?`Busiest on ${busy}. For a calm darshan, go on another weekday, early in the morning right after opening.`:"Go early in the morning on a weekday, right after opening.");
+  const fests=festsFor(t);
+  const co=Object.entries(CIRCUIT_ORDER).find(([c,o])=>o.ids.includes(t.id));
+  let circ=""; if(co){ const [c,o]=co, k=o.ids.indexOf(t.id), cn=(CIRCUITS.find(x=>x.id===c)||{name:c}).name; const pv=byId[o.ids[k-1]], nx=byId[o.ids[k+1]];
+    circ=`<div class="circord"><b>🧭 Stop ${k+1} of ${o.ids.length}: ${esc(cn)}</b><p class="note">${esc(o.note)}</p><div class="actions">${pv?`<button class="btn" data-open="${pv.id}">← ${esc(pv.n)}</button>`:""}${nx?`<button class="btn primary" data-open="${nx.id}">Next: ${esc(nx.n)} →</button>`:""}</div></div>` }
+  const nb=nearbyOf(t);
+  return `<div class="visit plan" id="s-plan"><h3>🎒 Plan your visit</h3>
+   ${row("🚪","Who can enter",r.entry||df.entry,!r.entry&&df.entry)}
+   ${row("👕","What to wear",r.dress||df.dress,!r.dress&&df.dress)}
+   ${row("📵","Phones and cameras",r.phone||df.phone,!r.phone&&df.phone)}
+   ${row("📅","Open",r.open||df.open,!r.open&&df.open)}
+   ${r.darshan?`<div class="vrow"><span class="vi">🎟</span><div><b>Darshan and tickets</b><ul>${r.darshan.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
+   ${row("⏰","Best time to avoid crowds",crowd)}
+   ${fests.length?`<div class="vrow"><span class="vi">🎉</span><div><b>Festivals and special days</b><ul class="fests">${fests.map(f=>`<li${f.soon?' class="soon"':""}><span>${esc(monthsTxt(f.m))}</span> ${esc(f.n)}${f.soon?' <em>coming up</em>':""}${f.own?"":`<small> · ${esc(f.about)}</small>`}</li>`).join("")}</ul></div></div>`:""}
+   <div class="vrow"><span class="vi">✅</span><div><b>Good to know everywhere</b><ul>${VISIT_ALWAYS.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
+   <p class="note">Rules and timings change. ${r.site?`Check the <a target="_blank" rel="noopener" href="${r.site}">official site</a> before you go.`:"Check locally or with the temple office before you go."} Festival months are approximate because they follow the lunar calendar.</p>
+   ${circ}
+   ${nb.length?`<h3 style="margin:14px 0 6px">📍 Also visit nearby</h3><div class="hscroll">${nb.map(({x,d})=>miniCard(x).replace("</button>",`<span class="km">${d<1?"under 1":d.toFixed(0)} km</span></button>`)).join("")}</div>`:""}
+  </div>`;
+}
 let curT=null;
 async function openTemple(t){
   const wasOpen=$("#sheet").style.display==="block"; curT=t; if(wasOpen) history.replaceState({sheet:1},"","#t="+encodeURIComponent(t.id)); else history.pushState({sheet:1},"","#t="+encodeURIComponent(t.id));
@@ -635,7 +677,7 @@ async function openTemple(t){
      <button class="close" id="xClose" aria-label="Close">✕</button>
      <div class="credit" id="credit">${t.img?`Photo: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(safeDecode(t.img.split("/").pop()))}">Wikimedia Commons</a> (see author &amp; licence)`:""}</div>
    </div>
-   <div class="jump" id="jump"><button data-j="s-short">⚡ In short</button>${visitHTML(t)?'<button data-j="s-visit">🧭 Visit guide</button>':""}<button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
+   <div class="jump" id="jump"><button data-j="s-short">⚡ In short</button>${visitHTML(t)?'<button data-j="s-visit">🧭 Visit guide</button>':""}<button data-j="s-plan">🎒 Plan visit</button><button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
    <div class="sec">
      <h2>${esc(t.n)}</h2>${t.n_en?`<div class="meta" data-notr style="font-size:13px">${esc(t.n_en)}</div>`:""}
      <div class="meta" style="font-size:14px">${esc(place)}</div>
@@ -649,6 +691,7 @@ async function openTemple(t){
      </div>
      ${shortHTML(t)}
      ${visitHTML(t)}
+     ${planHTML(t)}
      <div id="s-story"></div>
      ${sig.length?`<h3>Why it matters (on public record)</h3><ul style="margin:4px 0;padding-left:20px;line-height:1.6">${sig.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
      ${book.map(b=>`<div class="story"><h3 style="margin-top:0">📖 ${esc(b.t)}</h3><p>${esc(b.s)}</p><div class="src">Retold from <i>${esc(b.src)}</i>${b.src.startsWith("Mystical")?" (these are devotees' beliefs, not verified facts)":""}</div></div>`).join("")}
@@ -675,6 +718,7 @@ async function openTemple(t){
   $("#visitBtn").onclick=e=>{visited.has(t.id)?visited.delete(t.id):visited.add(t.id); LS.set("visited",[...visited]); e.target.classList.toggle("on"); e.target.textContent=visited.has(t.id)?"✓ Visited":"Mark visited"};
   $("#shareBtn").onclick=async()=>{const url=location.href.split("#")[0]+"#t="+encodeURIComponent(t.id); try{ if(navigator.share) await navigator.share({title:t.n,text:`${t.n}, ${place}`,url}); else {await navigator.clipboard.writeText(url); $("#shareBtn").textContent="Link copied"} }catch(e){}};
   $("#listenBtn").onclick=()=>speakTemple(t);
+  $$("#panel [data-open]").forEach(b=>b.onclick=()=>openTemple(byId[b.dataset.open]));
   $$("#panel [data-spot]").forEach(c=>c.onchange=()=>{ const all=LS.get("spot",{}); all[t.id]=$$("#panel [data-spot]").filter(x=>x.checked).map(x=>+x.dataset.spot); LS.set("spot",all) });
   if(t.w||t.wl){
     try{
@@ -865,8 +909,8 @@ function renderLearn(){
   const sod=templeOfDay();
   $("#list").innerHTML=`<div class="hint"><b>How to learn with Tirtha.</b> Pick a journey below and read or listen to one temple a day. Each page gives its legend, its history, its architecture and its deity, and the 🔊 button reads it to you.</div>
    <h3 style="margin:8px 2px">Temple of the day</h3><p class="note" style="margin:0 2px 8px">${esc(sod._why)}</p>${card(sod)}
-   <h3 style="margin:16px 2px 8px">Journeys</h3>
-   ${CIRCUITS.map(c=>{const n=c.id==="book"?T.filter(t=>t.book).length:T.filter(t=>t.bd.includes(c.id)).length; return `<button class="circuit" data-ci="${esc(c.id)}"><h3>${esc(c.name)} <span class="note">· ${n} on the map</span></h3><div class="meta">${esc(c.blurb)}</div></button>`}).join("")}
+   <h3 style="margin:16px 2px 8px">Journeys</h3><p class="note" style="margin:-4px 2px 8px">Your yatra stamps fill in when you tap "Mark visited" on a temple.</p>
+   ${CIRCUITS.map(c=>{const n=c.id==="book"?T.filter(t=>t.book).length:T.filter(t=>t.bd.includes(c.id)).length; const mem=c.id==="book"?[]:T.filter(t=>t.bd.includes(c.id)); const v=mem.filter(t=>visited.has(t.id)).length; const stamps=mem.length&&mem.length<=30?`<div class="stamps">${mem.map(t=>`<i class="${visited.has(t.id)?"on":""}" title="${esc(t.n)}">${visited.has(t.id)?"✓":""}</i>`).join("")}<span>${v} of ${mem.length} visited</span></div>`:""; return `<button class="circuit" data-ci="${esc(c.id)}"><h3>${esc(c.name)} <span class="note">· ${n} on the map</span></h3><div class="meta">${esc(c.blurb)}</div>${stamps}</button>`}).join("")}
    <h3 style="margin:16px 2px 8px">Deities</h3>
    ${Object.entries(DEITY_GUIDE).map(([d,g])=>`<details><summary>${dface(d,"dfs")} ${esc(d)}</summary><p>${esc(g.who)}</p><p>${esc(g.story)}</p><p><b>How to recognise.</b> ${esc(g.look)}</p><p><b>Festivals.</b> ${esc(g.festivals)}</p><div class="actions"><button class="btn" data-dshow="${esc(d)}">Show ${esc(d)} temples</button><button class="btn" data-dsay="${esc(d)}">🔊 Listen</button></div></details>`).join("")}
    <h3 style="margin:16px 2px 8px">Temple architecture</h3>
@@ -935,6 +979,13 @@ const HERO_ART=`<svg class="hart" viewBox="0 0 390 230" preserveAspectRatio="xMi
  <path d="M0 8q48 30 97 0q48 30 98 0q48 30 97 0q49 30 98 0" fill="none" stroke="#2f7d32" stroke-width="2" stroke-opacity=".7"/>
  ${Array.from({length:40},(_,k)=>{const x=k*10+3, seg=x%97.5/97.5, y=8+Math.sin(seg*Math.PI)*15; return `<circle cx="${x}" cy="${y.toFixed(1)}" r="4.2" fill="${k%2?"#ffb300":"#f57c00"}"/>`}).join("")}
 </svg>`;
+function festHomeHTML(){ const now=new Date().getMonth()+1, nx=now%12+1;
+  const fs=FESTIVALS.filter(f=>f.m.includes(now)), up=FESTIVALS.filter(f=>!f.m.includes(now)&&f.m.includes(nx));
+  const tf=Object.entries(TEMPLE_FEST).flatMap(([id,l])=>l.filter(([n,m])=>m.includes(now)&&m.length<12).map(([n])=>({t:byId[id],n}))).filter(x=>x.t).slice(0,10);
+  if(!fs.length&&!tf.length) return "";
+  return `<div class="hsec"><h3>Festivals this month</h3>
+   <div class="hscroll">${fs.concat(up).map(f=>`<button class="festc${f.m.includes(now)?"":" next"}" data-fde="${esc(f.de[0])}"><span class="fm">${f.m.includes(now)?"This month":"Next month"}</span><b>${esc(f.n)}</b><small>${esc(f.about)}</small></button>`).join("")}</div>
+   ${tf.length?`<p class="note" style="margin:10px 2px 6px">Special at these temples now:</p><div class="hscroll">${tf.map(x=>`<button class="chip card-like" data-i="${x.t.i}">${esc(x.t.n)} · ${esc(x.n)}</button>`).join("")}</div>`:""}</div>` }
 function featInner(sod){return `<div class="fi" style="${photoBg(sod,960)}"><span class="lab">${esc(sod.bd[0]||(sod.book?"From your books":"Featured"))}</span><div class="fo"><h4>${esc(sod.n)}</h4><div class="meta">${esc([sod.town,sod.s].filter(Boolean).join(", "))}</div></div></div>
      <div class="fb"><p class="note" style="margin:0">${esc((BOOK[sod.id]?.[0]?.s||inShort(sod)||"").slice(0,150))}…</p><span class="go">Open</span></div>`}
 function renderHome(){
@@ -958,6 +1009,7 @@ function renderHome(){
      <div class="wdays">${WEEKDAY.map((w,k)=>`<button class="wd${k===new Date().getDay()?" on":""}" data-wd="${k}"><span>${LT(w.day.slice(0,3))}</span><i>${w.ic}</i></button>`).join("")}</div>
      <p class="note" id="sodWhy" style="margin:8px 2px">${esc(sod._why)}</p>
      <button class="feat card-like" id="sodCard" data-i="${sod.i}">${featInner(sod)}</button></div>
+   ${festHomeHTML()}
    <div class="hsec"><h3>What are you praying for?</h3><div class="hscroll">${INTENTS.map(i=>`<button class="pray" data-int="${i.k}"><span class="ic">${i.ic}</span>${esc(i.l)}</button>`).join("")}</div></div>
    ${mine.length?`<div class="hsec"><h3>For you <button class="linkbtn" id="editPref">Change</button></h3><div class="hscroll">${mine.map(miniCard).join("")}</div></div>`:""}
    ${recent.length?`<div class="hsec"><h3>Recently viewed</h3><div class="hscroll">${recent.map(miniCard).join("")}</div></div>`:""}
@@ -967,6 +1019,7 @@ function renderHome(){
    <div class="hsec"><h3>Browse by state</h3><div class="hscroll" style="flex-wrap:wrap">${[...new Set(T.map(t=>t.s))].sort().map(st=>`<button class="chip" data-hst="${esc(st)}">${esc(st)}</button>`).join("")}</div></div>
    <div class="hsec"><p class="note">Tap any temple for its story, a visit guide (who goes, what to chant, what devotees pray for, what to look for), and 🔊 read-aloud. <button class="linkbtn" id="replay">Show the welcome again</button></p></div>`;
   $("#hs").onsubmit=e=>{e.preventDefault(); const v=$("#hq").value.trim(); if(v) goSearch(v)};
+  $$("#home [data-fde]").forEach(b=>b.onclick=()=>{routeSet=null; F.deity=new Set([b.dataset.fde]); F.devi=""; switchTab("explore"); setView("list"); apply(true)});
   $$("#home .wd").forEach(b=>b.onclick=()=>{ $$("#home .wd").forEach(x=>x.classList.toggle("on",x===b)); const t=templeOfDay(+b.dataset.wd); const c=$("#sodCard"); c.dataset.i=t.i; c.innerHTML=featInner(t); $("#sodWhy").textContent=LT(t._why) });
   $("#iNear").onclick=()=>{switchTab("explore"); $("#nearBtn").click()};
   $("#iTrip").onclick=()=>switchTab("route"); $("#iMap").onclick=()=>{switchTab("explore"); setView("map")};
