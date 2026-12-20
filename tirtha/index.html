@@ -183,6 +183,8 @@ details.step .si{font-size:20px}details.step p{margin:0 0 10px;line-height:1.55}
 .vrow b{display:block;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
 .vrow p,.vrow li{font-size:15px;line-height:1.55;margin:2px 0}
 .vrow ul{margin:2px 0;padding-left:18px}
+.vrow .vtip{background:#fff4e5;border-left:3px solid #ea5a0c;padding:6px 8px;border-radius:6px;font-size:14px;margin:6px 0}
+
 .mantra{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:6px 0;display:flex;gap:8px;align-items:flex-start}
 .mantra .m{font-weight:600;font-size:15px;line-height:1.4}
 .mantra .mm{font-size:13px;color:var(--soft);margin-top:2px;line-height:1.45}
@@ -348,6 +350,7 @@ details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,
 <script src="legends.js"></script>
 <script src="arch_temples.js"></script>
 <script src="visiting.js"></script>
+<script src="etiquette.js"></script>
 <script src="diagram.js"></script>
 <script>
 "use strict";
@@ -661,7 +664,11 @@ function nearbyOf(t,n=6){ return T.filter(x=>x!==t&&x.tier>=2&&Math.abs(x.la-t.l
   .sort((a,b)=>(a.d-b.d)-((b.x.tier===3)-(a.x.tier===3))*4-((b.x.bd.length+(b.x.book?1:0))-(a.x.bd.length+(a.x.book?1:0)))*6).slice(0,n) }
 function planHTML(t){
   const r=VISIT_RULES[t.id]||{}, dk=pujaKey(t), df=VISIT_DEFAULT[dk==="north"||!VISIT_DEFAULT[dk]?"north":dk]||{};
-  const row=(ic,h,txt,gen)=>txt?`<div class="vrow"><span class="vi">${ic}</span><div><b>${h}</b><p>${esc(txt)}${gen?` <span class="gen">General rule for ${dk==="tamil"?"Tamil Nadu":dk==="kerala"?"Kerala":dk==="sikh"?"gurdwaras":dk==="jain"?"Jain temples":dk==="buddhist"?"Buddhist sites":"temples in this region"}</span>`:""}</p></div></div>`:"";
+  const te=(window.TEMPLE_ETQ||{})[t.id]||{}, se=(window.STATE_ETQ||{})[t.s]||null, vp=(window.VIP_PASS||{})[t.id];
+  const nonHindu=/sikh|jain|buddh/i.test(t.r||"")||["sikh","jain","buddhist"].includes(dk);
+  const dress=te.dress||r.dress||(!nonHindu&&se&&se.dress)||df.dress, dressGen=!te.dress&&!r.dress, dressState=dressGen&&!nonHindu&&se&&se.dress;
+  const etq=te.etq||(!nonHindu&&se?se.etq:null), etqGen=!te.etq;
+  const row=(ic,h,txt,gen)=>txt?`<div class="vrow"><span class="vi">${ic}</span><div><b>${h}</b><p>${esc(txt)}${gen?` <span class="gen">${gen==="state"?"General rule in "+esc(t.s):"General rule for "+(dk==="tamil"?"Tamil Nadu":dk==="kerala"?"Kerala":dk==="sikh"?"gurdwaras":dk==="jain"?"Jain temples":dk==="buddhist"?"Buddhist sites":"temples in this region")}</span>`:""}</p></div></div>`:"";
   const gr=t.g&&t.g!=="all"&&GRAHA[t.g]; const busy=gr&&gr.day?`${gr.day}s, the day of ${gr.name.split(",")[0]}`:BUSY_DAY[t.de.find(d=>BUSY_DAY[d])]; const crowd=r.crowd||(busy?`Busiest on ${busy}. For a calm darshan, go on another weekday, early in the morning right after opening.`:"Go early in the morning on a weekday, right after opening.");
   const fests=festsFor(t);
   const co=Object.entries(CIRCUIT_ORDER).find(([c,o])=>o.ids.includes(t.id));
@@ -670,10 +677,12 @@ function planHTML(t){
   const nb=nearbyOf(t);
   return `<div class="visit plan" id="s-plan"><h3>🎒 Plan your visit</h3>
    ${row("🚪","Who can enter",r.entry||df.entry,!r.entry&&df.entry)}
-   ${row("👕","What to wear",r.dress||df.dress,!r.dress&&df.dress)}
+   ${row("👕","What to wear",dress,dressState?"state":dressGen&&dress)}
    ${row("📵","Phones and cameras",r.phone||df.phone,!r.phone&&df.phone)}
    ${row("📅","Open",r.open||df.open,!r.open&&df.open)}
-   ${r.darshan?`<div class="vrow"><span class="vi">🎟</span><div><b>Darshan and tickets</b><ul>${r.darshan.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
+   ${(r.darshan||[]).filter(x=>!vp||!/₹|paid|vip|special|quick|sugam|shighra|parimanik/i.test(x)).length?`<div class="vrow"><span class="vi">🎟</span><div><b>${vp?"Darshan":"Darshan and tickets"}</b><ul>${r.darshan.filter(x=>!vp||!/₹|paid|vip|special|quick|sugam|shighra|parimanik/i.test(x)).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
+   <div class="vrow vip"><span class="vi">🎫</span><div><b>VIP and quick darshan</b>${vp?`<ul>${vp.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${vp.tip?`<p class="vtip">⚠️ ${esc(vp.tip)}</p>`:""}`:`<p>${esc(VIP_DEFAULT)}</p>`}${vp&&(vp.free||vp.tip)?"":`<p class="note">${esc(VIP_ALWAYS)}</p>`}</div></div>
+   ${etq&&etq.length?`<div class="vrow"><span class="vi">🙏</span><div><b>${etqGen?"Customs in "+esc(t.s):"Customs at this temple"}</b><ul>${etq.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
    ${row("⏰","Best time to avoid crowds",crowd)}
    ${fests.length?`<div class="vrow"><span class="vi">🎉</span><div><b>Festivals and special days</b><ul class="fests">${fests.map(f=>`<li${f.soon?' class="soon"':""}><span>${esc(monthsTxt(f.m))}</span> ${esc(f.n)}${f.soon?' <em>coming up</em>':""}${f.own?"":`<small> · ${esc(f.about)}</small>`}</li>`).join("")}</ul></div></div>`:""}
    ${foodHTML(t)}
