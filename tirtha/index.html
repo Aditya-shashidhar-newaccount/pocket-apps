@@ -277,6 +277,17 @@ details.gen>summary{color:var(--deep)}details.step .here{font-style:normal;color
 .festc{flex:none;width:220px;text-align:left;border:0;border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,#ea5a0c,#f2a413);color:#fff;display:flex;flex-direction:column;gap:3px;box-shadow:0 6px 16px rgba(150,50,5,.18)}
 .festc.next{background:linear-gradient(135deg,#5b7a8c,#7c99aa)}.festc .fm{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.9}.festc b{font-size:15.5px}.festc small{font-size:12px;opacity:.95;line-height:1.35}
 .stamps{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;align-items:center}.stamps i{width:22px;height:22px;border-radius:50%;border:2px dashed #e3b980;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center;color:#fff}.stamps i.on{background:var(--saffron);border:2px solid var(--saffron)}.stamps span{font-size:12px;color:var(--soft);margin-left:4px}
+
+.tdiag{background:#fffaf2;border:1px solid #f3dcb8;border-radius:16px;padding:8px}.tdiag svg{width:100%;height:auto;display:block}
+.tdiag .hs{cursor:pointer}.tdiag .hs circle{fill:var(--saffron);stroke:#fff;stroke-width:2}.tdiag .hs text{fill:#fff;font-size:10px;font-weight:700;text-anchor:middle;font-family:system-ui}
+details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,.2)}
+.cmp{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.cmpc{flex:none;width:270px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(80,20,5,.07)}.cmpc svg{width:100%;height:auto;background:#fffaf2;border-radius:12px;margin:6px 0}.cmpc p{font-size:13.5px;line-height:1.45;margin:5px 0}.cmpx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cmpx .chip{font-size:12px}
+
+.diary{background:#fff;border:1px solid #f0dcc4;border-radius:22px;padding:14px;margin:14px 0}.diary h3{margin-top:0!important}
+.dent{display:flex;gap:10px;background:#fffaf2;border-radius:14px;padding:10px;margin:8px 0}.dent img{width:80px;height:80px;object-fit:cover;border-radius:10px;flex:none}.dent p{margin:3px 0;font-size:14.5px}.dsank{color:#8e3a12;font-weight:600}
+.dform{background:#fffaf2}.dform label{display:block;font-size:13px;color:var(--soft);margin:10px 0 0}.dform input[type=text],.dform input[type=date],.dform textarea{display:block;width:100%;margin-top:4px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.dform .dph{display:inline-block;background:#fff;border:1px dashed #e3b980;border-radius:12px;padding:10px 14px;color:#8e3a12;font-weight:600}.dform .dph input{display:none}.dform #dPrev{max-width:160px;border-radius:10px;margin-top:8px}.dform .btn.primary{margin:12px 0}
+.dsk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 </style>
 </head>
 <body>
@@ -332,6 +343,7 @@ details.gen>summary{color:var(--deep)}details.step .here{font-style:normal;color
 <script src="legends.js"></script>
 <script src="arch_temples.js"></script>
 <script src="visiting.js"></script>
+<script src="diagram.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -609,7 +621,8 @@ function archWalk(t){
    ${steps.map(([key,st],k)=>`<details class="step" data-step="${key}"><summary><span class="sn">${k+1}</span><span class="si">${st[0]}</span>${esc(st[1])}<em class="here"></em></summary><p>${esc(st[2])}</p><p><b>Look for:</b> ${esc(st[3])}</p><p><b>Why:</b> ${esc(st[4])}</p></details>`).join("")}
    ${dn?`<div class="vrow" style="margin-top:10px"><span class="vi">🛡</span><div><b>Guardians, mount and wall gods here</b><p>${esc(dn)}</p></div></div>`:""}
    ${sg?`<details><summary>History of the ${esc(sg.name)}</summary><p>${esc(sg.text)}</p></details>`:""}`;
-  return `<div class="walk">${mine}${own?`<details class="gen"><summary>General guide: what to look for in a ${esc(sg?sg.name:"temple")}</summary>${walk}</details>`:`<h3 style="margin-top:14px">General guide: the temple walk</h3>${walk}`}</div>`;
+  const diag=templeDiagram(sk==="Maru-Gurjara"?"Nagara":sk, steps.map(x=>x[0]));
+  return `<div class="walk">${mine}${diag?`<h3 style="margin:14px 0 6px">🗺 Walk it on the diagram</h3>${diag}`:""}${own?`<details class="gen"><summary>General guide: what to look for in a ${esc(sg?sg.name:"temple")}</summary>${walk}</details>`:`<h3 style="margin-top:14px">General guide: the temple walk</h3>${walk}`}</div>`;
 }
 const STEP_KEYS={gopuram:/gopura/i,vimana:/vimana/i,shikhara:/shikhara|sikhara|spire/i,mandapa:/mandap/i,garbha:/garbha|sanctum/i,prakara:/prakara|enclosure|corridor|circumambulat/i,tank:/tank|kund|pushkarini|kulam|tirtha/i,dhvaja:/flagstaff|dhvaja|dwaja|kodimaram/i,vahana:/nandi|garuda|vahana|mount/i,guards:/dvarapala|dwarapala|guardian/i,friezes:/frieze/i,ratha:/chariot|ratha|ther\b/i,jagamohana:/jagamohana|jagamohan/i,deul:/deul|rekha/i,nata:/nata mandir|natamandir/i,bhoga:/bhoga/i,lamp:/deepastambha|lamp/i};
 function archFromWiki(t,a){ const box=$("#archWiki"); if(!box) return;
@@ -657,11 +670,43 @@ function planHTML(t){
    ${r.darshan?`<div class="vrow"><span class="vi">🎟</span><div><b>Darshan and tickets</b><ul>${r.darshan.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
    ${row("⏰","Best time to avoid crowds",crowd)}
    ${fests.length?`<div class="vrow"><span class="vi">🎉</span><div><b>Festivals and special days</b><ul class="fests">${fests.map(f=>`<li${f.soon?' class="soon"':""}><span>${esc(monthsTxt(f.m))}</span> ${esc(f.n)}${f.soon?' <em>coming up</em>':""}${f.own?"":`<small> · ${esc(f.about)}</small>`}</li>`).join("")}</ul></div></div>`:""}
+   ${foodHTML(t)}
    <div class="vrow"><span class="vi">✅</span><div><b>Good to know everywhere</b><ul>${VISIT_ALWAYS.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
    <p class="note">Rules and timings change. ${r.site?`Check the <a target="_blank" rel="noopener" href="${r.site}">official site</a> before you go.`:"Check locally or with the temple office before you go."} Festival months are approximate because they follow the lunar calendar.</p>
    ${circ}
    ${nb.length?`<h3 style="margin:14px 0 6px">📍 Also visit nearby</h3><div class="hscroll">${nb.map(({x,d})=>miniCard(x).replace("</button>",`<span class="km">${d<1?"under 1":d.toFixed(0)} km</span></button>`)).join("")}</div>`:""}
   </div>`;
+}
+
+function foodHTML(t){ const f=TEMPLE_FOOD[t.id]||{}; const dk=pujaKey(t); const def=FOOD_DEFAULT[FOOD_DEFAULT[dk]?dk:"north"];
+  const q=(w)=>`https://www.google.com/maps/search/${encodeURIComponent(w)}/@${t.la},${t.lo},15z`;
+  return `<div class="vrow"><span class="vi">🍯</span><div><b>Prasad and food</b>${f.prasad?`<p><strong>Prasad:</strong> ${esc(f.prasad)}</p>`:""}${f.eat?`<p><strong>Eat:</strong> ${esc(f.eat)}</p>`:""}${!f.prasad&&!f.eat?`<p>${esc(def)} <span class="gen">General tip</span></p>`:""}</div></div>
+   <div class="vrow"><span class="vi">🛏</span><div><b>Where to stay</b><p>${esc(f.stay||"Temple towns usually have dharamshalas and trust guest houses near the temple; ask at the temple office.")}</p></div></div>
+   <div class="actions" style="margin:4px 0 0 38px"><a class="btn" target="_blank" rel="noopener" href="${q("hotels")}">🛏 Stays nearby</a><a class="btn" target="_blank" rel="noopener" href="${q("vegetarian restaurants")}">🍛 Veg food nearby</a></div>`; }
+// ---- pilgrimage diary (on this phone), linked with Antara's sankalpas on the same site
+function antaraSank(){ try{ return JSON.parse(localStorage.getItem("antar.sank")||"[]") }catch(e){ return [] } }
+function diaryOf(id){ return (LS.get("diary",{})[id]||[]) }
+function diaryHTML(t){ const list=diaryOf(t.id), sk=antaraSank();
+  return `<div class="diary" id="s-diary"><h3>📔 My visit diary</h3>
+   ${list.length?list.map((e,k)=>`<div class="dent">${e.photo?`<img src="${e.photo}" alt="">`:""}<div><b>${esc(e.d)}</b>${e.sank?`<p class="dsank">🙏 Sankalpa: ${esc(e.sank)}</p>`:""}${e.note?`<p>${esc(e.note)}</p>`:""}<button class="linkbtn" data-ddel="${k}">Delete</button></div></div>`).join(""):`<p class="note">Write down your visit: the date, what you felt, a photo, and the sankalpa (vow) you took here. It stays on this phone.</p>`}
+   <details class="dform"><summary>＋ Add a visit</summary>
+    <label>Date<input type="date" id="dDate" value="${new Date().toISOString().slice(0,10)}"></label>
+    <label>Sankalpa you took here (optional)<input type="text" id="dSank" placeholder="e.g. 108 Om Namah Shivaya daily for 40 days"></label>
+    ${sk.length?`<div class="dsk"><span class="note">From your Antara sankalpas:</span>${sk.slice(0,6).map((x,k)=>`<button class="chip" data-sk="${k}">${esc(x.title||x.dev||"Sankalpa")}</button>`).join("")}</div>`:`<p class="note">Use Antara to keep a daily sankalpa with reminders: <a href="../antar/#sank" target="_blank" rel="noopener">open Antara</a>.</p>`}
+    <label>Notes<textarea id="dNote" rows="3" placeholder="What did you see, feel or learn?"></textarea></label>
+    <label class="dph">📷 Add a photo<input type="file" accept="image/*" id="dPhoto"></label><img id="dPrev" alt="" style="display:none">
+    <button class="btn primary" id="dSave">Save to my diary</button>
+   </details></div>`; }
+function shrink(file){ return new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,640/Math.max(im.width,im.height)); const c=document.createElement("canvas"); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext("2d").drawImage(im,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",0.7)) }; im.onerror=()=>res(""); im.src=fr.result }; fr.readAsDataURL(file) }) }
+function bindDiary(t){ let photo="";
+  const sk=antaraSank(); $$("#s-diary [data-sk]").forEach(b=>b.onclick=()=>{ const x=sk[+b.dataset.sk]; $("#dSank").value=[x.title,x.dev&&x.dev!==x.title?x.dev:"",x.count&&x.unit?`${x.count} ${x.unit}`:"",x.days?`${x.days} days`:""].filter(Boolean).join(" · ") });
+  const ph=$("#dPhoto"); if(ph) ph.onchange=async()=>{ if(ph.files[0]){ photo=await shrink(ph.files[0]); const p=$("#dPrev"); p.src=photo; p.style.display=photo?"block":"none" } };
+  const sv=$("#dSave"); if(sv) sv.onclick=()=>{ const all=LS.get("diary",{}); const e={d:$("#dDate").value||new Date().toISOString().slice(0,10),note:$("#dNote").value.trim(),sank:$("#dSank").value.trim(),photo};
+    if(!e.note&&!e.sank&&!e.photo){ $("#dNote").focus(); return }
+    (all[t.id]=all[t.id]||[]).unshift(e); try{ LS.set("diary",all) }catch(err){ e.photo=""; LS.set("diary",all) }
+    if(!visited.has(t.id)){ visited.add(t.id); LS.set("visited",[...visited]) }
+    $("#s-diary").outerHTML=diaryHTML(t); bindDiary(t) };
+  $$("#s-diary [data-ddel]").forEach(b=>b.onclick=()=>{ const all=LS.get("diary",{}); (all[t.id]||[]).splice(+b.dataset.ddel,1); LS.set("diary",all); $("#s-diary").outerHTML=diaryHTML(t); bindDiary(t) });
 }
 let curT=null;
 async function openTemple(t){
@@ -677,7 +722,7 @@ async function openTemple(t){
      <button class="close" id="xClose" aria-label="Close">✕</button>
      <div class="credit" id="credit">${t.img?`Photo: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(safeDecode(t.img.split("/").pop()))}">Wikimedia Commons</a> (see author &amp; licence)`:""}</div>
    </div>
-   <div class="jump" id="jump"><button data-j="s-short">⚡ In short</button>${visitHTML(t)?'<button data-j="s-visit">🧭 Visit guide</button>':""}<button data-j="s-plan">🎒 Plan visit</button><button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
+   <div class="jump" id="jump"><button data-j="s-short">⚡ In short</button>${visitHTML(t)?'<button data-j="s-visit">🧭 Visit guide</button>':""}<button data-j="s-plan">🎒 Plan visit</button><button data-j="s-diary">📔 Diary</button><button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
    <div class="sec">
      <h2>${esc(t.n)}</h2>${t.n_en?`<div class="meta" data-notr style="font-size:13px">${esc(t.n_en)}</div>`:""}
      <div class="meta" style="font-size:14px">${esc(place)}</div>
@@ -692,6 +737,7 @@ async function openTemple(t){
      ${shortHTML(t)}
      ${visitHTML(t)}
      ${planHTML(t)}
+     ${diaryHTML(t)}
      <div id="s-story"></div>
      ${sig.length?`<h3>Why it matters (on public record)</h3><ul style="margin:4px 0;padding-left:20px;line-height:1.6">${sig.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
      ${book.map(b=>`<div class="story"><h3 style="margin-top:0">📖 ${esc(b.t)}</h3><p>${esc(b.s)}</p><div class="src">Retold from <i>${esc(b.src)}</i>${b.src.startsWith("Mystical")?" (these are devotees' beliefs, not verified facts)":""}</div></div>`).join("")}
@@ -719,6 +765,8 @@ async function openTemple(t){
   $("#shareBtn").onclick=async()=>{const url=location.href.split("#")[0]+"#t="+encodeURIComponent(t.id); try{ if(navigator.share) await navigator.share({title:t.n,text:`${t.n}, ${place}`,url}); else {await navigator.clipboard.writeText(url); $("#shareBtn").textContent="Link copied"} }catch(e){}};
   $("#listenBtn").onclick=()=>speakTemple(t);
   $$("#panel [data-open]").forEach(b=>b.onclick=()=>openTemple(byId[b.dataset.open]));
+  bindDiary(t);
+  $$("#panel .hs").forEach(h=>h.onclick=()=>{ const st=$(`#panel details.step[data-step="${h.dataset.hs}"]`); if(!st) return; const g=st.closest("details.gen"); if(g) g.open=true; $$("#panel details.step").forEach(x=>x.classList.remove("hl")); st.open=true; st.classList.add("hl"); $("#panel").scrollTo({top:st.offsetTop-70,behavior:"smooth"}) });
   $$("#panel [data-spot]").forEach(c=>c.onchange=()=>{ const all=LS.get("spot",{}); all[t.id]=$$("#panel [data-spot]").filter(x=>x.checked).map(x=>+x.dataset.spot); LS.set("spot",all) });
   if(t.w||t.wl){
     try{
@@ -905,6 +953,10 @@ function templeOfDay(wd){
   if(!pool.length) pool=T.filter(t=>t.book||t.bd.length);
   const t=pool[Math.floor(dayNo/7)%pool.length]; t._why=w.why; return t;
 }
+const STYLE_CMP=[
+ {n:"Nagara (North)",k:"Nagara",tower:"A curved, beehive-like spire (shikhara) over the sanctum, topped by a ribbed stone disc (amalaka) and a pot.",gate:"Usually no huge gateways or walls; the temple often stands on a raised platform.",where:"North and central India: Khajuraho, Odisha (as Kalinga), Gujarat and Rajasthan (as Maru-Gurjara).",ex:["Q648390","Q2365530","Q2570737"]},
+ {n:"Dravida (South)",k:"Dravida",tower:"A stepped pyramid (vimana) of shrinking storeys, crowned by a dome-like cap (shikhara).",gate:"Tall gateway towers (gopurams) in high walls; big temples have several rings of walls.",where:"Tamil Nadu and the south: Thanjavur, Madurai, Srirangam, Mamallapuram.",ex:["Q916943","Q1424358","Q1144279"]},
+ {n:"Vesara (Deccan blend)",k:"Vesara",tower:"A lower, stepped tower that mixes both, often on a star-shaped plan.",gate:"Small gates; the temple stands on a wide star-shaped platform (jagati) carved with bands of friezes.",where:"Karnataka and the Deccan: Hoysala Belur and Halebidu, Chalukya Aihole and Pattadakal.",ex:["Q3536222","Q3517561","Q3517553"]}];
 function renderLearn(){
   const sod=templeOfDay();
   $("#list").innerHTML=`<div class="hint"><b>How to learn with Tirtha.</b> Pick a journey below and read or listen to one temple a day. Each page gives its legend, its history, its architecture and its deity, and the 🔊 button reads it to you.</div>
@@ -913,6 +965,8 @@ function renderLearn(){
    ${CIRCUITS.map(c=>{const n=c.id==="book"?T.filter(t=>t.book).length:T.filter(t=>t.bd.includes(c.id)).length; const mem=c.id==="book"?[]:T.filter(t=>t.bd.includes(c.id)); const v=mem.filter(t=>visited.has(t.id)).length; const stamps=mem.length&&mem.length<=30?`<div class="stamps">${mem.map(t=>`<i class="${visited.has(t.id)?"on":""}" title="${esc(t.n)}">${visited.has(t.id)?"✓":""}</i>`).join("")}<span>${v} of ${mem.length} visited</span></div>`:""; return `<button class="circuit" data-ci="${esc(c.id)}"><h3>${esc(c.name)} <span class="note">· ${n} on the map</span></h3><div class="meta">${esc(c.blurb)}</div>${stamps}</button>`}).join("")}
    <h3 style="margin:16px 2px 8px">Deities</h3>
    ${Object.entries(DEITY_GUIDE).map(([d,g])=>`<details><summary>${dface(d,"dfs")} ${esc(d)}</summary><p>${esc(g.who)}</p><p>${esc(g.story)}</p><p><b>How to recognise.</b> ${esc(g.look)}</p><p><b>Festivals.</b> ${esc(g.festivals)}</p><div class="actions"><button class="btn" data-dshow="${esc(d)}">Show ${esc(d)} temples</button><button class="btn" data-dsay="${esc(d)}">🔊 Listen</button></div></details>`).join("")}
+   <h3 style="margin:16px 2px 8px">Nagara, Dravida, Vesara: spot the difference</h3>
+   <div class="cmp">${STYLE_CMP.map(c=>`<div class="cmpc"><b>${c.n}</b>${styleSketch(c.k)}<p><b>Tower:</b> ${esc(c.tower)}</p><p><b>Gateway and walls:</b> ${esc(c.gate)}</p><p><b>Where:</b> ${esc(c.where)}</p><div class="cmpx">${c.ex.map(id=>byId[id]?`<button class="chip card-like" data-i="${byId[id].i}">${esc(byId[id].n)}</button>`:"").join("")}</div></div>`).join("")}</div>
    <h3 style="margin:16px 2px 8px">Temple architecture</h3>
    ${Object.values(STYLE_GUIDE).map(g=>`<details><summary>🏛 ${esc(g.name)}</summary><p>${esc(g.text)}</p><p><b>What to look for.</b> ${esc(g.look)}</p></details>`).join("")}
    <p class="note" style="margin-top:16px">Book stories are short retellings in Tirtha's own words of tales in <i>Temple Tales: Secrets and Stories from India's Sacred Places</i> (Hachette, 2019) and <i>Mystical Hindu Temples of India and Their Untold Stories</i>. Get the books for the full versions.</p>`;
@@ -922,7 +976,9 @@ function renderLearn(){
 }
 function renderSaved(){
   const s=T.filter(t=>saved.has(t.id)), v=T.filter(t=>visited.has(t.id));
-  $("#list").innerHTML=`<h3 style="margin:4px 2px 8px">Saved (${s.length})</h3>${s.map(t=>card(t)).join("")||'<p class="note">Tap ☆ Save on any temple to keep it here.</p>'}
+  const di=Object.entries(LS.get("diary",{})).flatMap(([id,l])=>l.map(e=>({t:byId[id],e}))).filter(x=>x.t).sort((a,b)=>b.e.d.localeCompare(a.e.d));
+  $("#list").innerHTML=`<h3 style="margin:4px 2px 8px">📔 My pilgrimage diary (${di.length})</h3>${di.length?di.map(({t,e})=>`<button class="card dcard" data-i="${t.i}">${e.photo?`<img src="${e.photo}" alt="">`:`<div class="ph">📔</div>`}<div style="min-width:0"><h3>${esc(t.n)}</h3><div class="meta">${esc(e.d)}${e.sank?" · 🙏 "+esc(e.sank):""}</div>${e.note?`<p class="note" style="margin:4px 0 0">${esc(e.note.slice(0,120))}</p>`:""}</div></button>`).join(""):'<p class="note">Open a temple and use "My visit diary" to record your visit, a photo and your sankalpa.</p>'}
+   <h3 style="margin:16px 2px 8px">Saved (${s.length})</h3>${s.map(t=>card(t)).join("")||'<p class="note">Tap ☆ Save on any temple to keep it here.</p>'}
    <h3 style="margin:16px 2px 8px">Visited (${v.length})</h3>${v.map(t=>card(t)).join("")||'<p class="note">Mark temples as visited to build your own pilgrimage record.</p>'}
    <p class="note">Saved and visited lists live on this phone only.</p>`;
 }

@@ -104,3 +104,40 @@ window.CIRCUIT_ORDER = {
 "Navagraha temple (Tamil Nadu)":{ids:["Q11149940","Q6347890","Q3537334","Q7655931","Q4708229","Q4693267","Q7809358","Q2716522","Q6958429"],note:"The usual order starts at Suryanar Kovil (Sun) and follows the planets: Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu. All are within about 60 km of Kumbakonam, so 2 days is enough."},
 "Arupadai Veedu (Murugan's six abodes)":{ids:["Q7785423","Q7785263","Q3533841","Q7653286","Q7785451","Q7156977"],note:"The traditional order of the six abodes: Thiruparankundram, Tiruchendur, Palani, Swamimalai, Tiruttani, Pazhamudircholai."}
 };
+
+// Prasad to try, where to stay, what to eat (well-known, stable facts only)
+window.TEMPLE_FOOD = {
+"Q9375937":{prasad:"The Tirupati laddu (GI-tagged), given after darshan and sold at the laddu counters.",eat:"Free annaprasadam meals at the Tarigonda Vengamamba complex on the hill.",stay:"TTD rooms and cottages on the hill and in Tirupati, booked on the TTD site; free halls for pilgrims."},
+"Q1678260":{prasad:"Mahaprasad cooked in clay pots in the temple kitchen and sold at Ananda Bazaar inside; dry nirmalya to take home.",eat:"Khaja (flaky layered sweet) and chhena poda (baked cottage-cheese cake).",stay:"Hotels and dharamshalas along Grand Road and the beach."},
+"Q2666459":{prasad:"Palpayasam, the temple's slow-cooked milk rice pudding.",eat:"Free annadanam lunch run by the Devaswom; Kerala sadya meals in town.",stay:"Devaswom guest houses near the temple."},
+"Q1520207":{prasad:"Aravana payasam (dark jaggery rice pudding) and unniyappam, sold in tins and packets.",stay:"Rooms at Sannidhanam are basic and limited; most pilgrims return the same day or stay at Pamba or Nilakkal."},
+"Q3533841":{prasad:"Panchamritam, a GI-tagged jam of banana, jaggery, ghee, honey and cardamom."},
+"Q180422":{prasad:"Karah prasad (wheat halwa in ghee) given in cupped hands.",eat:"The langar: free meals for everyone, around the clock. Outside, try Amritsari kulcha and lassi.",stay:"Free and low-cost sarais run by the SGPC around the complex."},
+"Q611371":{prasad:"Prasad packets with dry fruit, puffed rice and a silver-coloured coin.",stay:"Shrine Board rooms at Katra and at the Bhawan, booked online."},
+"Q3675":{eat:"Kachori-sabzi and jalebi for breakfast, lassi in clay cups, malaiyyo foam in winter, and Banarasi paan.",stay:"Guesthouses on the ghats; book well ahead for Dev Deepawali."},
+"Q2721992":{prasad:"Mahakal laddus sold by the temple.",eat:"Poha-jalebi breakfast and dal bafla.",stay:"Temple trust bhakt niwas and hotels near the Mahakal Lok."},
+"Q1424358":{eat:"Jigarthanda (a cold milk drink) and Madurai's night-time idli and parotta stalls."},
+"Q13115097":{prasad:"Modaks and laddus from the temple counter."},
+"Q7503807":{eat:"Mathura peda, the city's famous milk sweet."},
+"Q4955510":{eat:"Malpua (sweet fried pancakes) near the ghats; Pushkar is strictly vegetarian and alcohol-free."},
+"Q12447476":{prasad:"By custom, prasad here is not taken home or eaten on the way; ask the priests."},
+"Q866014":{eat:"Simple dal, rice and tea at stalls along the trek.",stay:"GMVN huts and tents at Kedarnath, booked ahead; private camps on the route."},
+"Q799695":{stay:"GMVN and private lodges in Badrinath; book ahead in May–June."},
+"Q1143887":{stay:"Somnath Trust guest houses near the temple."},
+"Q752091":{eat:"Chhena poda and Odisha thalis near the temple."},
+"Q535970":{eat:"Mishti doi, rosogolla and kachori in the lanes around the temple."},
+"Q7275290":{eat:"Simple Maharashtrian thalis; the wari pilgrims are fed free along the route."},
+"Q14565670":{stay:"Temple and private lodges near the east gate."}
+};
+window.FOOD_DEFAULT = {
+tamil:"Many big Tamil temples run free annadanam lunches; look for the hall near the kitchen. Sweet pongal and puliyodarai are classic prasad.",
+kerala:"Payasam and appam are common offerings; many temples serve free lunch (annadanam).",
+south:"Many temples run free annadanam meals at midday.",
+north:"Prasad is usually sweets (laddu, peda or batasha) bought from shops at the gate.",
+bengal:"Bhog (khichuri, vegetables and sweet) is often served at midday on festival days.",
+odisha:"Ask about the temple's bhoga; many Odisha temples cook and sell it.",
+himalaya:"Carry dry fruit and water; food stalls close early.",
+sikh:"Every gurdwara runs a free langar; sit on the floor in rows with everyone.",
+jain:"Jain bhojanalayas near the temples serve simple meals without onion or garlic, before sunset.",
+buddhist:"Monastery kitchens sometimes offer butter tea; ask before entering."
+};
