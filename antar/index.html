@@ -227,6 +227,11 @@ details.guide dl{margin:0 0 14px}details.guide dt{font-weight:600;margin-top:10p
 .skcta{border-radius:var(--r);padding:18px;margin:22px 0 8px;background:linear-gradient(135deg,color-mix(in srgb,var(--pc,#ff9a62) 35%,#211b33),#211b33);border:1px solid #ffffff14}
 .skcta h3{margin:0 0 6px}.skcta p{margin:0 0 10px;color:var(--mute);font-size:15px}
 .tithi{display:inline-block;margin-top:8px;background:#0000002e;border-radius:999px;padding:4px 12px;font-size:13px;color:#fff}
+.moodchips{flex-wrap:wrap;overflow:visible;padding-bottom:6px}.moodchips button{min-height:38px;font-size:14px}
+.moodchips button[aria-pressed=true]{background:var(--mc);border-color:var(--mc);color:#141414}
+.moodcard{padding:18px;margin:6px 0 4px;border-radius:var(--r)}.moodcard h3{color:#fff;margin:4px 0}.moodcard p{color:#fffd;margin:0 0 12px;font-size:14px}
+.moodcard .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;opacity:.85}
+.moodcard button.pri{background:#fff;color:#1b1325;box-shadow:none;display:flex;gap:8px;align-items:center}
 </style>
 </head>
 <body>
@@ -295,6 +300,7 @@ details.guide dl{margin:0 0 14px}details.guide dt{font-weight:600;margin-top:10p
 <script src="anxiety.js"></script>
 <script src="lifelong.js"></script>
 <script src="more.js"></script>
+<script src="moods.js"></script>
 <script src="chart.js"></script>
 <script>
 {
@@ -312,7 +318,7 @@ const pct=(a,b)=>b?Math.round(a/b*100):0;
 function expand(p){return{...p,levels:p.levels.map(lv=>({...lv,lessons:lv.lessons.flatMap(l=>{const n=(window.REPS||{})[l.id]||1;if(n<2)return[l];return Array.from({length:n},(_,k)=>({...l,id:k?l.id+'~'+(k+1):l.id,title:l.title+` (day ${k+1} of ${n})`,base:l.id}))})}))}}
 const expand0=expand;expand=p=>{const e=expand0(p);if(p.id!=='silva'||!window.SILVA_COUNT)return e;let day=0;for(const lv of e.levels){if(lv.daily||lv.guru)continue;lv.lessons=lv.lessons.map(l=>{if(!l.parts.some(x=>x.countdown))return l;day++;const n=SILVA_COUNT(day);return{...l,parts:l.parts.map(x=>x.countdown?SILVA_IN(n):x),sum:l.sum.replace(/^Count from 100 to 1/,'Count from '+n+' to 1')}})}return e};
 const ORDER=['silva','vipassana','mindful8','focus','yoga','aware','metta','sleep','mantra','inquiry','pranayama','gayatri','chalisa','shiva','hanuman','ganesha','saraswati','vishnu','krishna','rama','durga','lakshmi','surya','guru','navagraha','mv_kali','mv_tara','mv_sundari','mv_bhuvaneshvari','mv_bhairavi','mv_chinnamasta','mv_dhumavati','mv_bagalamukhi','mv_matangi','mv_kamala','tantra','reiki','heal'];
-let BASE=[STEADY_PATH,CALM_PATH,...PATHS,SOHAM_PATH,...BUDDHA_PATHS.slice(1),...FAITH_PATHS,PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH,...(window.MORE_PATHS||[])].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
+let BASE=[STEADY_PATH,CALM_PATH,...PATHS,SOHAM_PATH,...BUDDHA_PATHS.slice(1),...FAITH_PATHS,PRANA_PATH,YOGA_PATH,...SADHANA_PATHS,REIKI_PATH,...(window.MORE_PATHS||[]),...(window.MOOD_PATH?[MOOD_PATH]:[])].map(p=>({...p,breath:p.breath||PATH_BREATH[p.id]||'calm'}));
 BASE.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 /* Aditya (2026-12-20): calm deep ambient for every course, no tanpura bed; tanpura stays in the Background menu */
 for(const p of BASE)for(const lv of p.levels)for(const l of lv.lessons)for(const x of l.parts)if(x.sound)x.sound=[...new Set(x.sound.map(k=>k==='tanpura'||(k==='sanskrit_chant'&&['silva','heal'].includes(p.id))?'deep':k))];
@@ -475,7 +481,7 @@ const PTAG={steady:['secular','stress sleep aware'],silva:['secular','mind stres
 function ptag(p){if(p.tag)return p.tag;if(PTAG[p.id])return PTAG[p.id];if(p.goal==='deity')return['hindu','devotion spirit planets'];if(p.goal==='tantra')return['hindu','spirit'];if(p.goal==='daily')return['hindu','devotion spirit'];return['secular','']}
 function recommend(a){const why=new Set(a.why||[]),tr=new Set(a.trad||[]);const pick=tr.size&&!tr.has('open');
  // Universal methods (Silva, Vipassana basics, pranayama, Reiki, healing...) suit everyone; a tradition only boosts its own paths and filters out other religions' devotional paths.
- const out=ALL.filter(p=>!p.book&&!pathLocked(p)).map(p=>{const [t,w]=ptag(p);const ts=t.split(' '),ws=w.split(' ').filter(Boolean);const hits=ws.filter(x=>why.has(x));
+ const out=ALL.filter(p=>!p.book&&!p.hidden&&!pathLocked(p)).map(p=>{const [t,w]=ptag(p);const ts=t.split(' '),ws=w.split(' ').filter(Boolean);const hits=ws.filter(x=>why.has(x));
   const universal=ts.includes('secular');const tm=ts.some(x=>tr.has(x));
   let sc=hits.length*3;if(!hits.length&&why.size)return null;
   if(pick){if(tm)sc+=4;else if(!universal)return null}
@@ -524,6 +530,18 @@ function skyHtml(hin){const now=new Date(),h=now.getHours()+now.getMinutes()/60,
  return `<div class="sky ${ph[0]}"><div class="stars"></div><div class="disc" style="--x:${x};--y:${y}"></div><svg class="hills" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C50 30 90 34 130 52s80-30 130-26 90 30 140 20V90H0z" fill="#0b0814"/></svg>
  <p class="kick">${hin?esc(ph[1])+' · ':''}${esc(wd.d)}</p><h1>${esc(ph[2])}</h1>${hin?`<p class="line">${esc(G.hi)}'s day. Honour ${esc(wd.who)}.</p><span class="tithi">${esc(LF.tithiOf().label)}${LF.special()?' · '+esc(LF.special().name):''}</span>`:`<p class="line">${esc(LINES[now.getDay()])}</p>`}
  ${pd?`<div class="stats"><span><b>${st}</b>-day streak · <b>${pd}</b> ${pd===1?'day':'days'} practised</span></div>`:''}</div>`}
+let moodSel=null;
+function moodPanel(){const m=(window.MOOD_LIST||[]).find(x=>x.id===moodSel);if(!m)return '';const p=ALL.find(x=>x.id==='mood'),l=IDX[m.lesson.id]?.l;if(!p||!l)return '';
+ const my=myPaths();const row=(id,sub)=>{const f=IDX[id];return f?`<button class="lesson" data-moodgo="${esc(id)}" style="--pc:${esc(f.p.color)}"><span class="n" style="background:${esc(f.p.color)};color:#141414">${PLAY}</span><div><b>${esc(f.l.title)}</b><br><small class="clamp">${esc(sub||f.p.name)} · ${estMin(f.l,f.p)} min</small></div></button>`:''};
+ const calm=m.calm.filter(id=>IDX[id]).slice(0,2);
+ const yours=m.fit.filter(id=>{const f=IDX[id];return f&&my.includes(f.p)&&(isDone(id)||!lockReason(id))}).slice(0,2);
+ return `<div class="art moodcard" style="--pc:${esc(m.color)}"><div class="eyebrow">Feeling ${esc(m.name.toLowerCase())}</div><h3>${esc(l.title)}</h3><p>${esc(l.sum)}</p><button class="pri" data-moodgo="${esc(l.id)}">${PLAY} Begin · ${estMin(l,p)} min</button></div>
+ ${calm.length?`<p class="note" style="margin:10px 0 6px">Also quick and helpful</p>${calm.map(id=>row(id,'Calm now')).join('')}`:''}
+ ${yours.length?`<p class="note" style="margin:10px 0 6px">From your courses</p>${yours.map(id=>row(id)).join('')}`:''}`}
+function startMood(id){const f=IDX[id];if(!f)return;const ml=LS.get('moods',[]);ml.push({d:Date.now(),m:moodSel,id});LS.set('moods',ml.slice(-200));
+ window.AFTER=()=>{go('today')};startSession(f.l,f.p,estMin(f.l,f.p),'')}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-moodgo]');if(g){e.stopPropagation();startMood(g.dataset.moodgo);return}
+ const c=e.target.closest('[data-mood]');if(c){moodSel=moodSel===c.dataset.mood?null:c.dataset.mood;const box=$('moodBox');if(box){box.innerHTML=moodPanel();document.querySelectorAll('[data-mood]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mood===moodSel))}}},true);
 function renderToday(){const el=$('v-today'),tk=today(),qa=LS.get('quiz',null);
  if(quizOpen||!qa){document.body.classList.remove('on-today');el.innerHTML=quizScreen();bindQuiz();scrollTo(0,0);return}
  document.body.classList.add('on-today');
@@ -543,7 +561,8 @@ function renderToday(){const el=$('v-today'),tk=today(),qa=LS.get('quiz',null);
  const Q=isHindu(qa)?[['calm','Calm now'],['sank','Sankalpa'],['vedic','Planets'],['chart','Birth chart']]:[['calm','Calm now'],['p:sleep','Sleep'],['p:focus','Focus'],['sounds','Sounds']];
  const hin=isHindu(qa);
  el.innerHTML=`${skyHtml(hin)}${top}
- ${spHtml}<div class="quick">${Q.map(([k,t])=>{const pk=k.startsWith('p:')?k.slice(2):null,ik=pk?(pk==='sleep'?'moon':'focus'):k;return `<button ${pk?`data-path="${pk}"`:`data-go="${k}"`} style="--qc:${QI[ik][0]}"><i>${qicon(ik)}</i>${t}</button>`}).join('')}</div>
+ ${spHtml}<div class="sub" style="margin-top:8px">How are you feeling right now?</div><div class="chips moodchips">${(window.MOOD_LIST||[]).map(m=>`<button data-mood="${m.id}" aria-pressed="${m.id===moodSel}" style="--mc:${m.color}">${esc(m.name)}</button>`).join('')}</div><div id="moodBox">${moodPanel()}</div>
+ <div class="quick" style="margin-top:14px">${Q.map(([k,t])=>{const pk=k.startsWith('p:')?k.slice(2):null,ik=pk?(pk==='sleep'?'moon':'focus'):k;return `<button ${pk?`data-path="${pk}"`:`data-go="${k}"`} style="--qc:${QI[ik][0]}"><i>${qicon(ik)}</i>${t}</button>`}).join('')}</div>
  ${due.length?`<div class="sub">Sankalpa today</div>${due.map(s=>sankRow(s)).join('')}`:''}
  ${pinL.length?`<div class="sub">Daily practice</div>${pinL.map(f=>{const ok=log[tk]?.[f.l.id];return `<div class="item"><span class="tick ${ok?'ok':''}">${ok?'✓':''}</span><div><b>${esc(f.l.title)}</b><br><small>${esc(f.p.name)}</small></div><button class="mini${ok?'':' pri'}" data-lesson="${f.l.id}">${ok?'Again':'Begin'}</button></div>`}).join('')}`:''}
  ${rest.length?`<div class="sub">${cur?'Also for you':'Also good for you'}<button class="link" data-go="home">See all</button></div><div class="rail">${rest.map(({p,hits})=>tile(p,forLine(hits)||p.blurb)).join('')}</div>`:''}
@@ -584,7 +603,7 @@ function skCta(p,sk){const pre=sk||{path:p.id,title:p.name,count:108,days:40,wee
  ${has?'':guideList('Why it works',LF.WHY_SANKALPA)}<div class="row"><button class="pri" ${has?'data-go="sank"':`data-newsank='${esc(JSON.stringify(pre))}'`}>${has?'Open my sankalpa':'Take a sankalpa'}</button></div></div>`}
 
 /* ---------- path ---------- */
-function openPath(id){if(id==='steady'){go('anx');return}const p=ALL.find(x=>x.id===id);if(!p)return;const cs=course(p),d=cs.filter(x=>isDone(x.id)).length;
+function openPath(id){if(id==='steady'){go('anx');return}if(id==='mood'){go('today');return}const p=ALL.find(x=>x.id===id);if(!p)return;const cs=course(p),d=cs.filter(x=>isDone(x.id)).length;
  $('v-path').style.setProperty('--pc',p.color||'#f4a024');
  $('v-path').innerHTML=`<div class="phero art" style="--pc:${esc(p.color||'#ff9a62')}">${motif(p)}<div class="top"><button class="mini" data-go="home">← Explore</button><button class="mini${mine.includes(p.id)?'':' pri'}" id="enrol">${mine.includes(p.id)?'✓ In My courses':'Take this course'}</button></div><h1>${esc(p.name)}</h1><p>${esc(p.blurb)}</p>
  ${cs.length?`<div class="pmeta"><span>Day ${d} of ${cs.length}</span><span>${pct(d,cs.length)}%</span></div><div class="bar"><i style="width:${pct(d,cs.length)}%"></i></div>`:''}</div>${p.note?`<div class="warn">${esc(p.note)}</div>`:''}
@@ -605,7 +624,7 @@ function estMin(l,p){const pre=p&&p.breath!=='none'?preSec():0;let s=pre;for(con
 
 /* ---------- lesson ---------- */
 function soundOpts(){return '<option value="">The lesson\'s own sounds</option>'+Object.entries(SOUNDS).map(([k,s])=>`<option value="${k}">${esc(s.n)}</option>`).join('')}
-function openLesson(id){const f=IDX[id];if(!f)return;if(!mine.includes(f.p.id)){mine.unshift(f.p.id);LS.set('mine',mine)}const {p,lv,l}=f,why=lockReason(id),est=estMin(l,p);
+function openLesson(id){const f=IDX[id];if(!f)return;if(!f.p.hidden&&!mine.includes(f.p.id)){mine.unshift(f.p.id);LS.set('mine',mine)}const {p,lv,l}=f,why=lockReason(id),est=estMin(l,p);
  const cp=l.parts.find(x=>x.chant);const m=l.mantra||(cp&&{text:cp.chant.lat,dev:cp.chant.dev});const gm=guru[p.id]||{};
  const dn=dayNo(id);const okToday=log[today()]?.[id];
  $('v-lesson').style.setProperty('--pc',p.color||'#f4a024');
