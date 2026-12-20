@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Antara meditation tutor</title>
 <meta name="claude:search" content="Antara is a day-by-day meditation and sadhana app. Courses unlock one day at a time: the full Silva method, Vipassana, concentration, yoga meditation (So'ham, Trataka, Antara Mouna, Yoga Nidra), pranayama, one mantra path per deity (Gayatri and Sandhyavandanam, Hanuman Chalisa, Shiva, Ganesha, Saraswati, Vishnu, Krishna, Rama, Durga, Lakshmi, Surya, Guru, Navagraha), the ten Mahavidyas with initiation-only advanced stages, and Reiki with a timed 21-day self-treatment. Every session opens with breath control. Track sankalpas (vows) with japa counts and calendar reminders, see each weekday's deity, and get practice suggestions from a sidereal birth chart computed with the Swiss Ephemeris. Night-sky look with a saffron orb, like Headspace or Insight Timer.">
-<meta name="theme-color" content="#0d1230">
+<meta name="theme-color" content="#100d1a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&family=Tiro+Devanagari+Sanskrit&family=Noto+Serif+JP&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Marcellus&family=Inter:wght@400;500;600&family=Tiro+Devanagari+Sanskrit&family=Noto+Serif+JP&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0d1230;--bg2:#161c45;--card:#1c2356;--ink:#f3eee6;--mute:#b4b3cf;--acc:#f4a024;--line:#2d3570}
+:root{color-scheme:dark;--bg:#100d1a;--bg2:#161c45;--card:#1c2356;--ink:#f3eee6;--mute:#b4b3cf;--acc:#f4a024;--line:#2d3570}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .4em}
@@ -105,10 +105,121 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .ob{min-height:60vh;display:flex;flex-direction:column}.ob h1{font-size:28px;line-height:1.2}.ob .opts{display:flex;flex-direction:column;gap:10px;margin:16px 0}.ob .opts button{text-align:left;padding:14px 16px;border-radius:14px;min-height:52px;font-size:16px}.ob .opts button[aria-pressed=true]{background:var(--acc);color:#141414;border-color:var(--acc);font-weight:600}
 .dots15{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:10px 0}.dots15 i{height:10px;border-radius:5px;background:var(--line)}.dots15 i.on{background:#7fd1ae}.dots15 i.now{outline:2px solid #7fd1ae}
 .calmbtn{display:flex;align-items:center;gap:10px;width:100%;background:linear-gradient(135deg,#1f4a3e,#1d3350);border:1px solid #7fd1ae55;border-radius:16px;padding:14px;margin:6px 0 12px;text-align:left}
+/* ===== v2 look: "Sandhya" (2026-12-20) ===== */
+:root{--bg:#100d1a;--bg2:#1a1529;--card:#211b33;--ink:#f7f0e6;--mute:#bdb3cc;--acc:#ff9a62;--acc2:#f5c76a;--line:#2f2747;--r:22px;--grad:linear-gradient(135deg,#ffc27a,#ff8a5b 55%,#f0637a)}
+body{background:var(--bg);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,header b,#pTitle,.mantra .txt,.wk .big{font-family:Fraunces,Marcellus,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+h1{font-size:clamp(30px,8vw,42px)}
+button{border-radius:999px;background:var(--card);border-color:var(--line);transition:transform .12s,background .2s}
+button:active{transform:scale(.97)}
+button.pri{background:var(--grad);color:#2a1205;font-weight:600;box-shadow:0 6px 20px -8px #ff8a5b99}
+select,input,textarea{background:var(--bg2);border-color:var(--line);border-radius:14px}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px 6px}
+header b{font-size:22px}
+header .logo{width:26px;height:26px}
+body.on-today header{position:absolute;left:0;right:0;z-index:3;max-width:720px}
+nav.tabs{background:rgba(16,13,26,.86);border-top:0;box-shadow:0 -1px 0 #ffffff0d;padding-top:8px}
+nav.tabs button{font-size:11px;font-weight:500;gap:4px}
+nav.tabs button[aria-current=true]{color:var(--ink)}
+nav.tabs button[aria-current=true] svg{stroke:var(--acc);background:#ff9a621f;border-radius:12px;padding:3px;width:44px;height:30px}
+/* sky hero */
+.sky{position:relative;margin:0 -16px 6px;padding:78px 20px 26px;border-radius:0 0 34px 34px;overflow:hidden;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.sky:before{content:"";position:absolute;inset:0;z-index:-2;background:var(--sk)}
+.sky:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-1px;height:90px;z-index:-1;background:radial-gradient(120% 100% at 50% 100%,#100d1aee 30%,transparent 70%)}
+.sky.brahma{--sk:linear-gradient(180deg,#221b4f,#5f3b7d 58%,#b8607a)}
+.sky.morning{--sk:linear-gradient(180deg,#f3a06b,#d9707a 55%,#6d3f7d)}
+.sky.midday{--sk:linear-gradient(180deg,#5d9ccc,#4a73b0 55%,#3c3f7f)}
+.sky.dusk{--sk:linear-gradient(180deg,#f0835c,#a24779 55%,#3d2a64)}
+.sky.night{--sk:linear-gradient(180deg,#121a43,#231c52 60%,#2d2058)}
+.sky .disc{position:absolute;width:92px;height:92px;opacity:.95;border-radius:50%;z-index:-1;left:var(--x);top:var(--y);background:radial-gradient(circle at 40% 40%,#fff6dc,#ffd28a 45%,#ffb26b 70%);box-shadow:0 0 80px 20px #ffcf8a66}
+.sky.night .disc,.sky.brahma .disc{width:70px;height:70px;background:radial-gradient(circle at 35% 35%,#fffbef,#e9e4ff 60%,#c9c2ef);box-shadow:0 0 50px 8px #d7d0ff44}
+.sky .stars{position:absolute;inset:0;z-index:-1;background-image:radial-gradient(1.4px 1.4px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 30% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 52% 30%,#fffa,transparent),radial-gradient(1px 1px at 70% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 40%,#fffc,transparent),radial-gradient(1px 1px at 20% 48%,#fff9,transparent),radial-gradient(1px 1px at 92% 10%,#fff,transparent);opacity:0}
+.sky.night .stars,.sky.brahma .stars{opacity:1}
+.sky .hills{position:absolute;left:0;right:0;bottom:40px;height:90px;z-index:-1;opacity:.35}
+.sky .kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:.85;margin:0 0 6px}
+.sky h1{color:#fff;margin:0 0 6px;font-size:clamp(34px,9vw,46px)}
+.sky .line{color:#fff;opacity:.9;margin:0;font-size:15px}
+.stats{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.stats span{background:#ffffff1f;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #ffffff26;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px}
+.stats b{font-weight:600}
+/* art cards */
+.art{--pc:#ff9a62;position:relative;overflow:hidden;border-radius:var(--r);color:#fff;background:linear-gradient(155deg,color-mix(in srgb,var(--pc) 88%,#fff 0%) 0%,color-mix(in srgb,var(--pc) 45%,#1a1230) 62%,color-mix(in srgb,var(--pc) 18%,#0f0b19) 100%);border:0;text-align:left;isolation:isolate}
+.art .motif{position:absolute;right:-18px;top:-18px;width:62%;max-width:220px;z-index:-1;opacity:.55;mix-blend-mode:soft-light}
+.art .motif *{fill:none;stroke:#fff;stroke-width:1.6}
+.art .motif .f{fill:#fff;stroke:none;opacity:.7}
+.art:after{content:"";position:absolute;inset:auto 0 0 0;height:65%;z-index:-1;background:linear-gradient(0deg,#0d0a16cc,transparent)}
+.big1.art{padding:22px 20px 20px;margin:6px 0 18px;min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 20px 40px -24px var(--pc)}
+.big1 .eyebrow{color:#fff;opacity:.85;font-weight:600;font-size:12px;letter-spacing:.12em}
+.big1 h2{font-size:28px;color:#fff;max-width:85%}
+.big1 .meta{display:flex;gap:10px;align-items:center;font-size:13px;opacity:.9;margin:2px 0 4px}
+.big1 .bar{background:#ffffff26;border:0;height:5px}.big1 .bar i{background:#fff}
+.big1 button.pri{background:#fff;color:#1b1325;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.big1 .note{color:#fff;opacity:.8}
+.big1 .mute{color:#fffd}
+.play{width:14px;height:14px;fill:currentColor}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.tile{flex:none;width:156px;height:200px;scroll-snap-align:start;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font-size:13px}
+.tile b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:18px;line-height:1.15}
+.tile small{opacity:.85;font-size:12px}
+.tile .tbar{height:3px;background:#ffffff33;border-radius:2px;margin-top:6px}.tile .tbar i{display:block;height:100%;background:#fff;border-radius:2px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tgrid .tile{width:auto}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 6px}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;min-height:0;font-size:12px;color:var(--mute)}
+.quick i{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.quick svg{width:26px;height:26px;fill:none;stroke:var(--qc,var(--acc));stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sub{font-family:Fraunces,Georgia,serif;text-transform:none;letter-spacing:0;font-size:21px;color:var(--ink);margin:26px 0 12px;display:flex;justify-content:space-between;align-items:baseline}
+.sub .link{font-family:Inter,sans-serif;font-size:14px}
+.gsec{margin:24px 0 4px}.gsec h2{font-size:22px;margin:0}.gsec p{margin:2px 0 10px;font-size:13px;color:var(--mute)}
+.search{position:relative;margin:4px 0 12px}.search input{padding-left:42px;border-radius:999px;min-height:46px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2}
+.chips button{border-radius:999px;background:transparent}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* path + lesson heroes */
+.phero{margin:0 -16px 14px;padding:16px 18px 22px;border-radius:0 0 32px 32px;min-height:270px;display:flex;flex-direction:column}
+.phero .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.phero .top button{background:#0000004d;border:1px solid #ffffff33;color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.phero .top button.pri{background:#fff;color:#1b1325}
+.phero h1{color:#fff;margin:auto 0 6px;padding-top:40px}
+.phero p{color:#fffe;margin:0 0 12px;font-size:15px}
+.phero .bar{background:#ffffff2e;border:0;height:6px}.phero .bar i{background:#fff!important}
+.phero .pmeta{display:flex;justify-content:space-between;font-size:13px;color:#fff;margin-bottom:6px}
+.lhero{margin:0 -16px 14px;padding:16px 18px 22px;border-radius:0 0 30px 30px;min-height:220px;display:flex;flex-direction:column}
+.lhero h1{color:#fff;margin:auto 0 6px;padding-top:30px;font-size:clamp(28px,7.5vw,38px)}
+.lhero .note{color:#fffd;margin:0}
+.lhero>button{align-self:flex-start;background:#0000004d;border:1px solid #ffffff33;color:#fff}
+.level h2{font-size:20px}
+.lesson{background:var(--card);border-radius:18px;border-color:transparent}
+.lesson .n{background:var(--bg2);border:1px solid var(--line)}
+.lesson.done .n{border-color:transparent}
+.item{background:var(--card);border-color:transparent;border-radius:18px}
+.card{border-radius:var(--r);border-color:transparent}
+.mantra{background:linear-gradient(135deg,color-mix(in srgb,var(--pc,#ff9a62) 30%,#1a1529),#1a1529);border:1px solid #ffffff12;border-radius:var(--r)}
+.startbar{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));padding:12px 0 4px;background:linear-gradient(0deg,var(--bg) 70%,transparent)}
+.startbar button.pri{width:100%;min-height:56px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.menu .item .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--bg2)}
+.menu .item .ic svg{width:22px;height:22px;fill:none;stroke:var(--qc,var(--acc));stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.calmbtn{border-radius:var(--r)}
+/* player */
+#player{--pc:#ff9a62;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--pc) 55%,#100d1a),transparent 70%),radial-gradient(90% 60% at 50% 100%,color-mix(in srgb,var(--pc) 25%,#100d1a),#100d1a)}
+#player .ptop{display:flex;align-items:center;gap:10px;width:100%;max-width:620px;margin:auto}
+#player .ptop>div{flex:1}
+#pStop{width:44px;height:44px;padding:0;border-radius:50%;background:#ffffff1a;border:0;font-size:0;flex:none;position:relative}
+#pStop:before,#pStop:after{content:"";position:absolute;left:13px;right:13px;top:21px;height:2px;background:#fff;border-radius:1px;transform:rotate(45deg)}#pStop:after{transform:rotate(-45deg)}
+#pTitle{font-size:20px}#pPart{color:#fff;opacity:.75;font-size:13px}
+#pBar{background:#ffffff26;border:0;height:4px}#pBar i{background:#fff}
+#pOrb{background:radial-gradient(circle at 50% 42%,#fff8e6,color-mix(in srgb,var(--pc) 70%,#ffd38a) 38%,color-mix(in srgb,var(--pc) 75%,#8a3a3a) 64%,transparent 71%);box-shadow:0 0 90px color-mix(in srgb,var(--pc) 55%,transparent)}
+.pctl{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0}
+.pctl #pSkip,.pctl #pNext{background:#ffffff14;border:0;font-size:14px;min-height:44px;color:#fff}
+#pPause{width:76px;height:76px;border-radius:50%;padding:0;background:#fff;border:0;font-size:0;position:relative;flex:none;box-shadow:0 10px 30px -10px #000}
+#pPause:before{content:"";position:absolute;left:28px;top:26px;width:7px;height:24px;background:#1b1325;border-radius:2px;box-shadow:13px 0 0 #1b1325}
+#pPause.paused:before{left:31px;top:24px;width:0;height:0;background:none;box-shadow:none;border-style:solid;border-width:14px 0 14px 22px;border-color:transparent transparent transparent #1b1325;border-radius:0}
+@media (min-width:760px){.sky,.phero,.lhero{border-radius:32px;margin:6px 0 14px}.rail{margin:0;padding:2px 0 8px}}
 </style>
 </head>
 <body>
-<header><b>Antara</b></header>
+<header><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc27a"/><stop offset="1" stop-color="#f0637a"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"><path d="M16 26C11 21 11 13 16 7c5 6 5 14 0 19z"/><path d="M16 26c-6-1-10-6-10-11 5 0 9 4 10 11z"/><path d="M16 26c6-1 10-6 10-11-5 0-9 4-10 11z"/></g></svg><b>Antara</b></header>
 <main>
 <section id="v-today"></section>
 <section id="v-mine" class="hide"></section>
@@ -117,10 +228,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <section id="v-vedic" class="hide"></section>
 <section id="v-more" class="hide"></section>
 <section id="v-home" class="hide">
- <h1>Explore</h1><p class="mute" style="margin-top:0">Every course opens one lesson a day.</p>
+ <h1 style="margin-top:8px">Explore</h1><p class="mute" style="margin-top:0">Every course opens one lesson a day.</p>
+ <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pq" type="search" placeholder="Search Silva, Gayatri, Zen, Reiki…" aria-label="Search courses"></div>
  <div class="chips" id="goals"></div>
  <p id="goalSub" class="note" style="margin:-6px 0 12px"></p>
- <div class="grid" id="paths"></div>
+ <div id="paths"></div>
 </section>
 <section id="v-path" class="hide"></section>
 <section id="v-lesson" class="hide"></section>
@@ -154,12 +266,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 </main>
 <nav id="nav" class="tabs"><button data-v="today" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button><button data-v="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg><span>My courses</span></button><button data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore</span></button><button data-v="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg><span>More</span></button></nav>
 <div id="player" role="dialog" aria-label="Meditation session">
- <div style="width:100%"><div id="pTitle"></div><div id="pPart"></div><div id="pBar" class="bar"><i id="pBarI"></i></div><div id="pTime"></div></div>
+ <div style="width:100%;max-width:620px"><div class="ptop"><button id="pStop" aria-label="End session">End</button><div><div id="pTitle"></div><div id="pPart"></div></div><span style="width:44px;flex:none"></span></div><div id="pBar" class="bar"><i id="pBarI"></i></div><div id="pTime"></div></div>
  <div id="stage"><svg id="flame" viewBox="0 0 40 80" aria-hidden="true"><defs><radialGradient id="fg" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffb02e"/><stop offset="1" stop-color="#e4572e" stop-opacity="0"/></radialGradient></defs><path d="M20 4C26 22 34 30 34 48a14 14 0 0 1-28 0C6 32 16 24 20 4z" fill="url(#fg)"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M20 4C26 22 34 30 34 48a14 14 0 0 1-28 0C6 32 16 24 20 4z;M21 6C25 22 35 32 33 48a14 14 0 0 1-27 0C6 31 17 24 21 6z;M20 4C26 22 34 30 34 48a14 14 0 0 1-28 0C6 32 16 24 20 4z"/></path></svg>
  <div id="pFig" class="hide"></div>
  <button id="pOrb" aria-label="Session orb"></button></div>
  <div style="width:100%;max-width:620px"><div id="pDev" lang="sa"></div><p id="pText"></p><p id="pJapa" class="note hide"></p>
- <div class="row" style="justify-content:center"><button id="pPause">Pause</button><button id="pSkip">Skip instructions</button><button id="pNext">Next part</button><button id="pStop">End</button></div>
+ <div class="pctl"><button id="pSkip">Skip intro</button><button id="pPause" aria-label="Pause">Pause</button><button id="pNext">Next part</button></div>
  <p id="pHint" class="note"></p></div>
 </div>
 <script src="hc.js"></script>
@@ -215,7 +327,7 @@ const practisedDays=()=>Object.keys(log).filter(d=>Object.keys(log[d]).length).l
 /* ---------- views ---------- */
 const VIEWS=['today','calm','anx','mine','vedic','more','home','path','lesson','sank','chart','import','sounds','about'];
 const TABOF={path:'home',lesson:'home',anx:'today',calm:'more',vedic:'more',sank:'more',chart:'more',import:'more',sounds:'more',about:'more'};
-function show(v){for(const s of VIEWS)$('v-'+s).classList.toggle('hide',s!==v);for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.v===(TABOF[v]||v));scrollTo(0,0)}
+function show(v){if(v!=='today')document.body.classList.remove('on-today');for(const s of VIEWS)$('v-'+s).classList.toggle('hide',s!==v);for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.v===(TABOF[v]||v));scrollTo(0,0)}
 function go(v){if(v==='today')renderToday();if(v==='calm')renderCalm();if(v==='anx')renderAnx();if(v==='mine')renderMine();if(v==='vedic')renderVedic();if(v==='more')renderMore();if(v==='home')renderHome();if(v==='sank')renderSank();if(v==='chart')renderChart();show(v)}
 $('nav').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){if(v==='today')quizOpen=false;go(v)}};
 document.addEventListener('click',e=>{const t=e.target;
@@ -227,11 +339,36 @@ document.addEventListener('click',e=>{const t=e.target;
 
 function pathCard(p){const cs=course(p),d=cs.filter(x=>isDone(x.id)).length,lk=pathLocked(p);const gname=(GOALS.find(g=>g.id===p.goal)||{name:'From your books'}).name;
  return `<button class="card" style="--pc:${esc(p.color||'#f4a024')}" data-path="${esc(p.id)}"><small>${esc(gname)}</small><h3>${esc(p.name)}</h3><p class="clamp">${esc(p.blurb)}</p><p style="margin:0;font-size:13px">${lk?'Locked for now':d?`Day ${d} of ${cs.length}`:cs.length?`${cs.length} days`:'Daily practice'}</p>${d?`<div class="bar" style="height:5px;margin-top:6px"><i style="width:${pct(d,cs.length)}%;background:${esc(p.color||'#f4a024')}"></i></div>`:''}</button>`}
+const RAYS=[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,c=Math.cos(a),n=Math.sin(a);return `<path d="M${(100+c*48).toFixed(1)} ${(100+n*48).toFixed(1)}L${(100+c*78).toFixed(1)} ${(100+n*78).toFixed(1)}"/>`}).join('');
+const WAVE=y=>`<path d="M0 ${y}q25-20 50 0t50 0 50 0 50 0"/>`;
+const MOTIF={mind:'<circle cx="100" cy="100" r="28"/><circle cx="100" cy="100" r="50"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="94"/>',
+ focus:'<circle class="f" cx="100" cy="100" r="9"/><circle cx="100" cy="100" r="38"/><circle cx="100" cy="100" r="66" stroke-dasharray="2 8"/><circle cx="100" cy="100" r="92"/>',
+ aware:'<path d="M100 160C72 130 72 82 100 46c28 36 28 84 0 114z"/><path d="M100 160c-40-6-62-38-58-78 34 4 56 36 58 78z"/><path d="M100 160c40-6 62-38 58-78-34 4-56 36-58 78z"/>',
+ anxiety:WAVE(70)+WAVE(105)+WAVE(140),
+ breath:'<path d="M14 72h112a22 22 0 1 0-22-22"/><path d="M14 106h142a22 22 0 1 1-22 22"/><path d="M14 140h78"/>',
+ daily:'<circle cx="100" cy="100" r="34"/>'+RAYS,
+ deity:'<path d="M100 36c16 36 26 52 26 72a26 26 0 0 1-52 0c0-20 12-34 26-72z"/><path d="M100 84c6 14 10 20 10 28a10 10 0 0 1-20 0c0-8 4-14 10-28z"/><path d="M48 156h104l-16 20H64z"/>',
+ buddhist:'<path d="M152 66A62 62 0 1 0 162 112" stroke-width="12" stroke-linecap="round"/>',
+ faith:'<path d="M56 176V92a44 44 0 0 1 88 0v84"/><path d="M78 176V98a22 22 0 0 1 44 0v78"/><circle class="f" cx="100" cy="62" r="5"/>',
+ tantra:'<path d="M100 28l70 120H30z"/><path d="M100 172L30 52h140z"/><circle class="f" cx="100" cy="100" r="6"/>',
+ heal:'<path d="M100 160C50 124 34 94 54 70c16-18 36-10 46 8 10-18 30-26 46-8 20 24 4 54-46 90z"/><circle cx="100" cy="100" r="88" stroke-dasharray="3 9"/>',
+ book:'<path d="M30 60c25-10 50-10 70 6v100c-20-16-45-16-70-6z"/><path d="M170 60c-25-10-50-10-70 6v100c20-16 45-16 70-6z"/>'};
+const motif=p=>`<svg class="motif" viewBox="0 0 200 200" aria-hidden="true">${MOTIF[p.book?'book':p.goal]||MOTIF.focus}</svg>`;
+const PLAY='<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const isBook=p=>!!(p.book||p.goal==='book');
+function tile(p,sub){const cs=course(p),d=cs.filter(x=>isDone(x.id)).length,lk=pathLocked(p);
+ return `<button class="art tile" style="--pc:${esc(p.color||'#ff9a62')}" data-path="${esc(p.id)}">${motif(p)}<b>${esc(p.name)}</b><small class="clamp">${esc(sub||(lk?'Locked for now':d?`Day ${d} of ${cs.length}`:cs.length?`${cs.length} ${cs.length>1?'days':'day'}`:'Daily practice'))}</small>${d&&cs.length?`<span class="tbar"><i style="width:${pct(d,cs.length)}%"></i></span>`:''}</button>`}
+let pq='';
 function renderHome(){
  const gs=[{id:'all',name:'All'},...GOALS,...(books.length?[{id:'book',name:'From your books'}]:[])];
  $('goals').innerHTML=gs.map(g=>`<button aria-pressed="${g.id===goal}" data-g="${g.id}">${esc(g.name)}</button>`).join('');
- $('goalSub').textContent='';
- $('paths').innerHTML=ALL.filter(p=>!p.hidden&&(goal==='all'||p.goal===goal)).map(pathCard).join('')}
+ const list=ALL.filter(p=>!p.hidden),qq=pq.trim().toLowerCase();
+ if(qq){const m=list.filter(p=>(p.name+' '+(p.blurb||'')).toLowerCase().includes(qq));$('goalSub').textContent=m.length?m.length+' found':'Nothing found. Try another word.';$('paths').innerHTML=`<div class="tgrid">${m.map(p=>tile(p)).join('')}</div>`;return}
+ if(goal==='all'){$('goalSub').textContent='';
+  $('paths').innerHTML=[...GOALS,{id:'book',name:'From your books',sub:'Courses built from books you added'}].map(g=>{const ps=list.filter(p=>g.id==='book'?isBook(p):p.goal===g.id&&!isBook(p));return ps.length?`<div class="gsec"><h2>${esc(g.name)}</h2><p>${esc(g.sub||'')}</p></div><div class="rail">${ps.map(p=>tile(p)).join('')}</div>`:''}).join('');return}
+ const g=GOALS.find(x=>x.id===goal);$('goalSub').textContent=g?.sub||'';
+ $('paths').innerHTML=`<div class="tgrid">${list.filter(p=>goal==='book'?isBook(p):p.goal===goal).map(p=>tile(p)).join('')}</div>`}
+$('pq').oninput=e=>{pq=e.target.value;renderHome()};
 $('goals').onclick=e=>{const g=e.target.dataset?.g;if(g){goal=g;renderHome()}};
 
 /* ---------- today ---------- */
@@ -348,31 +485,53 @@ function firstStep(p){if(p.id==='steady')return LS.get('anxp',null)?'Continue my
 function pickBtn(p){const n=nextOf(p)||p.levels.flatMap(lv=>lv.lessons)[0];return p.id==='steady'?`<button class="pri" data-go="anx">${firstStep(p)}</button>`:n?`<button class="pri" data-lesson="${esc(n.id)}">${firstStep(p)}</button>`:''}
 function miniRow(p,sub){return `<button class="lesson" data-path="${p.id}" style="--pc:${esc(p.color)}"><span class="n" style="background:${esc(p.color)};color:#141414">›</span><div><b>${esc(p.name)}</b><br><small class="clamp">${esc(sub)}</small></div></button>`}
 function forLine(hits){const lab=Object.fromEntries(QZ.why);return hits.length?'Good for: '+hits.map(h=>lab[h].toLowerCase()).join(', '):''}
+const QI={calm:['#7fd1ae','<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 14h15a3 3 0 1 1-3 3"/><path d="M3 19h7"/>'],
+ sank:['#ffb36b','<path d="M12 3c2.5 4 4 6 4 9a4 4 0 0 1-8 0c0-3 1.5-5 4-9z"/><path d="M5 20h14l-2 2H7z"/>'],
+ vedic:['#a9a2ff','<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/>'],
+ chart:['#f5c76a','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18M21 3L3 21M12 3l9 9-9 9-9-9z"/>'],
+ import:['#ff8fa3','<path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1z"/><path d="M20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/>'],
+ sounds:['#8ecae6','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'],
+ about:['#bdb3cc','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'],
+ apk:['#90be6d','<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/>']};
+const qicon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${QI[k][1]}</svg>`;
+function dayStreak(){let n=0;for(let k=0;k<800;k++){const d=addDays(today(),-k);if(log[d]&&Object.keys(log[d]).length)n++;else if(k>0)break}return n}
+function skyHtml(){const now=new Date(),h=now.getHours()+now.getMinutes()/60,wd=WEEKDAYS[now.getDay()],G=GRAHAS[wd.g];
+ const ph=h>=4&&h<6?['brahma','Brahma muhurta','The quiet hour']:h>=6&&h<11?['morning','Pratah sandhya','Good morning']:h>=11&&h<16?['midday','Madhyahna','Good afternoon']:h>=16&&h<19.5?['dusk','Sayam sandhya','Good evening']:['night','Ratri','A calm night'];
+ const t=Math.max(0,Math.min(1,(h-6)/13.5));const night=ph[0]==='night'||ph[0]==='brahma';
+ const x=night?'70%':(48+t*36)+'%',y=night?'40px':(64-Math.sin(Math.PI*t)*44)+'px';
+ const st=dayStreak(),nd=Object.keys(done).length,pd=practisedDays();
+ return `<div class="sky ${ph[0]}"><div class="stars"></div><div class="disc" style="--x:${x};--y:${y}"></div><svg class="hills" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C50 30 90 34 130 52s80-30 130-26 90 30 140 20V90H0z" fill="#0b0814"/></svg>
+ <p class="kick">${esc(ph[1])} · ${esc(wd.d)}</p><h1>${esc(ph[2])}</h1><p class="line">${esc(G.hi)}'s day. Honour ${esc(wd.who)}.</p>
+ <div class="stats"><span><b>${st}</b> day streak</span><span><b>${pd}</b> ${pd===1?'day':'days'} practised</span><span><b>${nd}</b> ${nd===1?'lesson':'lessons'} done</span></div></div>`}
 function renderToday(){const el=$('v-today'),tk=today(),qa=LS.get('quiz',null);
- if(quizOpen||!qa){el.innerHTML=quizScreen();bindQuiz();scrollTo(0,0);return}
+ if(quizOpen||!qa){document.body.classList.remove('on-today');el.innerHTML=quizScreen();bindQuiz();scrollTo(0,0);return}
+ document.body.classList.add('on-today');
  const due=sank.filter(s=>!s.ended&&sankDue(s,tk));const my=myPaths();
  const cur=my.find(p=>nextOf(p)&&!lockReason(nextOf(p).id))||my.find(p=>nextOf(p));
  const reco=recommend(qa).filter(r=>!my.includes(r.p));
  let top='';
- if(cur){const cs=course(cur),d=cs.filter(x=>isDone(x.id)).length,n=nextOf(cur),why=lockReason(n.id);
-  top=cur.id==='steady'?`<div class="big1"><div class="eyebrow">Your anxiety plan · day ${d+1} of ${cs.length}</div><h2>${esc(n.title)}</h2><div class="bar" style="height:6px"><i style="width:${pct(d,cs.length)}%"></i></div><button class="pri" data-go="anx">${why?'See your plan':'Begin today · '+(n.min||10)+' min'}</button></div>`
-  :`<div class="big1" style="--pc:${esc(cur.color)}"><div class="eyebrow">${esc(cur.name)} · day ${d+1} of ${cs.length}</div><h2>${esc(n.title)}</h2><div class="bar" style="height:6px"><i style="width:${pct(d,cs.length)}%"></i></div><button class="pri" data-lesson="${esc(n.id)}">${why?'See today\'s lesson':'Begin today\'s lesson'}</button>${why?`<p class="note" style="margin:.6em 0 0">${esc(why)}</p>`:''}</div>`}
- else if(reco.length){const {p,hits}=reco[0];top=`<div class="big1"><div class="eyebrow">Your best start</div><h2>${esc(p.id==='steady'?'A 15-day plan to calm anxiety':p.name)}</h2><p class="mute clamp" style="margin:0">${esc(p.blurb)}</p>${hits.length?`<p class="note" style="margin:.5em 0 0">${esc(forLine(hits))}</p>`:''}${pickBtn(p)}</div>`}
- const rest=(cur?reco:reco.slice(1)).slice(0,3);
- const anx=(qa.why||[]).includes('stress')||LS.get('anxp',null);
+ if(cur){const cs=course(cur),d=cs.filter(x=>isDone(x.id)).length,n=nextOf(cur),why=lockReason(n.id);const mins=cur.id==='steady'?(n.min||10):estMin(n,cur);
+  top=`<div class="big1 art" style="--pc:${esc(cur.color||'#ff9a62')}">${motif(cur)}<div class="eyebrow">${cur.id==='steady'?'Your anxiety plan':esc(cur.name)}</div><h2>${esc(n.title)}</h2><div class="meta"><span>Day ${d+1} of ${cs.length}</span><span>·</span><span>${mins} min</span></div><div class="bar"><i style="width:${pct(d,cs.length)}%"></i></div>`+
+   (cur.id==='steady'?`<button class="pri" data-go="anx">${why?'See your plan':PLAY+' Begin today'}</button>`:`<button class="pri" data-lesson="${esc(n.id)}">${why?'See today\'s lesson':PLAY+' Begin today\'s lesson'}</button>`)+
+   `${why?`<p class="note" style="margin:.6em 0 0">${esc(why)}</p>`:''}</div>`}
+ else if(reco.length){const {p,hits}=reco[0];top=`<div class="big1 art" style="--pc:${esc(p.color||'#ff9a62')}">${motif(p)}<div class="eyebrow">Your best start</div><h2>${esc(p.id==='steady'?'A 15-day plan to calm anxiety':p.name)}</h2><p class="mute clamp" style="margin:0">${esc(p.blurb)}</p>${hits.length?`<p class="note" style="margin:.5em 0 0">${esc(forLine(hits))}</p>`:''}${pickBtn(p).replace('">','">'+PLAY+' ')}</div>`}
+ const rest=(cur?reco:reco.slice(1)).slice(0,6);
  const pinL=pins.map(id=>IDX[id]).filter(Boolean);
- el.innerHTML=`${top}
- ${anx?`<button class="item" data-go="calm" style="width:100%;text-align:left;color:var(--ink)"><span class="tick" style="background:#7fd1ae33">🌬️</span><div><b>Calm now</b><br><small>2 to 10 minute practices for anxious moments</small></div><span class="mute">›</span></button>`:''}
+ const Q=[['calm','Calm now'],['sank','Sankalpa'],['vedic','Planets'],['chart','Birth chart']];
+ el.innerHTML=`${skyHtml()}${top}
+ <div class="quick">${Q.map(([k,t])=>`<button data-go="${k}" style="--qc:${QI[k][0]}"><i>${qicon(k)}</i>${t}</button>`).join('')}</div>
  ${due.length?`<div class="sub">Sankalpa today</div>${due.map(s=>sankRow(s)).join('')}`:''}
  ${pinL.length?`<div class="sub">Daily practice</div>${pinL.map(f=>{const ok=log[tk]?.[f.l.id];return `<div class="item"><span class="tick ${ok?'ok':''}">${ok?'✓':''}</span><div><b>${esc(f.l.title)}</b><br><small>${esc(f.p.name)}</small></div><button class="mini${ok?'':' pri'}" data-lesson="${f.l.id}">${ok?'Again':'Begin'}</button></div>`}).join('')}`:''}
- ${rest.length?`<div class="sub">${cur?'Also for you':'Also good for you'}</div>${rest.map(({p,hits})=>miniRow(p,forLine(hits)||p.blurb)).join('')}`:''}
+ ${rest.length?`<div class="sub">${cur?'Also for you':'Also good for you'}<button class="link" data-go="home">See all</button></div><div class="rail">${rest.map(({p,hits})=>tile(p,forLine(hits)||p.blurb)).join('')}</div>`:''}
+ ${my.length>1?`<div class="sub">Your courses<button class="link" data-go="mine">Open</button></div><div class="rail">${my.filter(p=>p!==cur).slice(0,8).map(p=>tile(p)).join('')}</div>`:''}
  ${!cur&&!reco.length?'<p class="note">Nothing matched those answers. Try "Open to all".</p>':''}
- <div class="row" style="margin-top:18px;gap:18px"><button class="link" id="qzRedo">Change my answers</button><button class="link" data-go="home">All courses</button><button class="link" data-go="vedic">Vedic route for your planets</button></div>`;
+ <div class="row" style="margin-top:22px;gap:18px"><button class="link" id="qzRedo">Change my answers</button><button class="link" data-go="home">All courses</button></div>`;
  $('qzRedo').onclick=()=>{quizOpen=true;qzStep=1;qzDraft=null;renderToday()}}
-function renderMore(){const rows=[['calm','🌬️','Calm now','Quick practices for anxious moments'],['sank','🪔','Sankalpa','Your vows and daily counts'],['vedic','🪐','Vedic route','Heal your planets'],['chart','✶','Birth chart','Your chart reading'],['import','📖','Add a book','Turn a book into a course'],['sounds','🎧','Sounds','Preview the sound library'],['about','⚙️','Settings','Pace, voice, backup']];
- $('v-more').innerHTML=`<h1>More</h1><div class="menu">${rows.map(([v,ic,t,s])=>`<button class="item" data-go="${v}"><span class="ic">${ic}</span><div><b>${t}</b><br><small>${s}</small></div><span class="mute">›</span></button>`).join('')}</div>`}
+const APP=/AntaraApp\//.test(navigator.userAgent);
+function renderMore(){const rows=[['calm','Calm now','Quick practices for anxious moments'],['sank','Sankalpa','Your vows and daily counts'],['vedic','Vedic route','Heal your planets'],['chart','Birth chart','Your chart reading'],['import','Add a book','Turn a book into a course'],['sounds','Sounds','Preview the sound library'],['about','Settings','Pace, voice, backup']];
+ $('v-more').innerHTML=`<h1 style="margin-top:8px">More</h1><div class="menu">${rows.map(([v,t,sub])=>`<button class="item" data-go="${v}" style="--qc:${QI[v][0]}"><span class="ic">${qicon(v)}</span><div><b>${t}</b><br><small>${sub}</small></div><span class="mute">›</span></button>`).join('')}${APP||inClaude?'':`<a class="item" href="Antara.apk" download style="color:var(--ink);text-decoration:none;--qc:${QI.apk[0]}"><span class="ic">${qicon('apk')}</span><div><b>Android app</b><br><small>Install Antara as an app on an Android phone</small></div><span class="mute">↓</span></a>`}</div>`}
 function renderMine(){const my=myPaths();const act=my.filter(p=>nextOf(p)),fin=my.filter(p=>!nextOf(p));
- $('v-mine').innerHTML=`<h1>My courses</h1><p class="mute">Courses you have taken up. Open any lesson and its course is added here; remove one from its page.</p>
+ $('v-mine').innerHTML=`<h1 style="margin-top:8px">My courses</h1><p class="mute">Courses you have taken up. Open any lesson and its course is added here; remove one from its page.</p>
  ${act.length?`<div class="sec"><h2>In progress</h2></div>${act.map(courseRow).join('')}`:`<p class="note">No courses yet.</p><div class="row"><button class="pri" data-go="today">Start your training</button><button data-go="home">Browse paths</button></div>`}
  ${fin.length?`<div class="sec"><h2>Completed</h2></div>${fin.map(courseRow).join('')}`:''}
  ${sank.some(s=>!s.ended)?`<div class="sec"><h2>Sankalpas</h2><button class="mini" data-go="sank">Open</button></div><p class="note">${sank.filter(s=>!s.ended).length} active.</p>`:''}`}
@@ -390,8 +549,8 @@ function renderVedic(){const now=new Date(),wd=WEEKDAYS[now.getDay()],G=GRAHAS[w
 /* ---------- path ---------- */
 function openPath(id){if(id==='steady'){go('anx');return}const p=ALL.find(x=>x.id===id);if(!p)return;const cs=course(p),d=cs.filter(x=>isDone(x.id)).length;
  $('v-path').style.setProperty('--pc',p.color||'#f4a024');
- $('v-path').innerHTML=`<div class="row" style="justify-content:space-between"><button data-go="home">← All paths</button><button class="mini${mine.includes(p.id)?'':' pri'}" id="enrol">${mine.includes(p.id)?'✓ In My courses':'Take this course'}</button></div><h1 style="margin-top:14px">${esc(p.name)}</h1><p class="mute">${esc(p.blurb)}</p>${p.note?`<div class="warn">${esc(p.note)}</div>`:''}
- ${cs.length?`<div class="row" style="justify-content:space-between"><span>Day ${d} of ${cs.length}</span><span class="mute">${pct(d,cs.length)}%</span></div><div class="bar" style="margin:6px 0"><i style="width:${pct(d,cs.length)}%;background:var(--pc)"></i></div>`:''}
+ $('v-path').innerHTML=`<div class="phero art" style="--pc:${esc(p.color||'#ff9a62')}">${motif(p)}<div class="top"><button class="mini" data-go="home">← Explore</button><button class="mini${mine.includes(p.id)?'':' pri'}" id="enrol">${mine.includes(p.id)?'✓ In My courses':'Take this course'}</button></div><h1>${esc(p.name)}</h1><p>${esc(p.blurb)}</p>
+ ${cs.length?`<div class="pmeta"><span>Day ${d} of ${cs.length}</span><span>${pct(d,cs.length)}%</span></div><div class="bar"><i style="width:${pct(d,cs.length)}%"></i></div>`:''}</div>${p.note?`<div class="warn">${esc(p.note)}</div>`:''}
  ${pathLocked(p)?'<p class="lock" style="margin-top:12px">This course opens when you finish the Basic level of Silva Mind Control and Vipassana.</p>':''}
  ${p.levels.map(lv=>{const c=lv.lessons.filter(x=>isDone(x.id)).length;return `<div class="level"><h2>${esc(lv.name)}</h2><span class="mute">${lv.daily?'Repeat every day':lv.guru?'Initiation required':c+'/'+lv.lessons.length+(lvDone(lv)?' · complete':'')}</span></div>${lv.lessons.map(x=>{const why=lockReason(x.id),dn=dayNo(x.id),ok=lv.daily?log[today()]?.[x.id]:isDone(x.id);return `<button class="lesson${ok?' done':''}${why?' locked':''}" data-lesson="${esc(x.id)}"><span class="n">${ok?'✓':dn||'·'}</span><div><b>${esc(x.title)}</b><br><small>${estMin(x,p)} min · ${esc(x.sum)}${why?'<br>'+esc(why):''}</small></div></button>`}).join('')}`}).join('')}
  ${p.book?`<p style="margin-top:20px"><button id="delB">Remove this book's course</button></p>`:''}`;
@@ -413,15 +572,14 @@ function openLesson(id){const f=IDX[id];if(!f)return;if(!mine.includes(f.p.id)){
  const cp=l.parts.find(x=>x.chant);const m=l.mantra||(cp&&{text:cp.chant.lat,dev:cp.chant.dev});const gm=guru[p.id]||{};
  const dn=dayNo(id);const okToday=log[today()]?.[id];
  $('v-lesson').style.setProperty('--pc',p.color||'#f4a024');
- $('v-lesson').innerHTML=`<button data-backpath="${esc(p.id)}">← ${esc(p.name)}</button>
- <p class="note" style="margin-top:14px">${dn?`Day ${dn} · ${esc(lv.name)}`:esc(lv.name)}${isDone(l.id)?' · completed':''}</p><h1>${esc(l.title)}</h1><p>${esc(l.sum)}</p>${l.note?`<div class="warn">${esc(l.note)}</div>`:''}
+ $('v-lesson').innerHTML=`<div class="lhero art" style="--pc:${esc(p.color||'#ff9a62')}">${motif(p)}<button class="mini" data-backpath="${esc(p.id)}">← ${esc(p.name)}</button><h1>${esc(l.title)}</h1><p class="note">${dn?`Day ${dn} · ${esc(lv.name)}`:esc(lv.name)} · about ${est} min${isDone(l.id)?' · completed':''}</p></div><p>${esc(l.sum)}</p>${l.note?`<div class="warn">${esc(l.note)}</div>`:''}
  ${m?`<div class="mantra">${m.dev?`<div class="dev" lang="sa">${esc(m.dev)}</div>`:''}<div class="txt">${esc(m.text)}</div>${m.meaning?`<p class="mute" style="margin:.4em 0 0">${esc(m.meaning)}</p>`:''}</div>`:''}
  ${lv.guru?`<div class="warn">Only for those who have received this mantra through diksha from a guru of the lineage. Bija mantras of the Mahavidyas are powerful and, by tradition, are not practised from books or apps.<label style="color:var(--ink);display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="gAck" style="width:auto" ${gm.ack?'checked':''}> I have received this mantra from my guru</label><label for="gMan">Your mantra, exactly as given (kept only on this device)</label><input id="gMan" value="${esc(gm.mantra||'')}" placeholder="Type it in Devanagari or Latin letters"></div>`:''}
  <h3>In this session</h3><ol class="parts">${p.breath!=='none'?`<li>Breath control: ${p.breath==='nadi'?'Nadi Shodhana':'slow breathing'} <span class="note">· ${Math.round(preSec()/60)} min</span></li>`:''}${l.parts.map(x=>`<li>${esc(x.t)}${x.sound?.some(s=>SOUNDS[s]?.f)?` <span class="note">· ${esc(x.sound.filter(s=>SOUNDS[s]?.f).map(s=>SOUNDS[s].n).join(' + '))}</span>`:''}</li>`).join('')}</ol>
  ${why?`<p class="lock">${esc(why)}</p>`:''}
  ${!why||isDone(id)?`<div class="row"><div style="flex:1 1 140px"><label for="len">Length (minutes)</label><select id="len">${[...new Set([5,8,10,12,15,20,25,30,40,45,60,est])].filter(n=>n>=Math.min(est,5)).sort((a,b)=>a-b).map(n=>`<option${n===est?' selected':''}>${n}</option>`).join('')}</select></div>
  <div style="flex:1 1 220px"><label for="snd">Background</label><select id="snd">${soundOpts()}</select></div></div>
- <div class="row" style="margin-top:14px"><button class="pri" id="start">Start</button>${lv.daily?`<button id="pin">${pins.includes(id)?'Unpin from Today':'Pin to Today'}</button>`:`<button id="mark">${isDone(id)?'Mark as not done':'Mark as done'}</button>`}${l.sankalpa?`<button data-newsank='${esc(JSON.stringify(l.sankalpa))}'>Take a sankalpa</button>`:''}</div>
+ <div class="startbar"><button class="pri" id="start">${PLAY} Begin session</button></div><div class="row" style="margin-top:4px">${lv.daily?`<button id="pin">${pins.includes(id)?'Unpin from Today':'Pin to Today'}</button>`:`<button id="mark">${isDone(id)?'Mark as not done':'Mark as done'}</button>`}${l.sankalpa?`<button data-newsank='${esc(JSON.stringify(l.sankalpa))}'>Take a sankalpa</button>`:''}</div>
  ${okToday?'<p class="note">Done today ✓</p>':''}
  ${l.parts.some(x=>x.sound?.some(s=>SOUNDS[s]?.bw))?'<p class="note">Use headphones for the brainwave tone.</p>':''}`:''}`;
  if($('gAck')){const sv=()=>{guru[p.id]={ack:$('gAck').checked,mantra:$('gMan').value.trim()};LS.set('guru',guru)};$('gAck').onchange=sv;$('gMan').onchange=sv}
@@ -443,15 +601,19 @@ function fade(a,to,ms){const from=a.volume,t0=performance.now();return new Promi
 const full=k=>SOUNDS[k]?.bw?.35:.75;
 
 /* ---------- voice ---------- */
+const NAT=window.AntaraTTS||null,natWait={};let natN=0,wl=null;
+window.__antaraTTSDone=id=>{const f=natWait[id];if(f){delete natWait[id];f()}};
+function awake(on){try{if(window.AntaraTTS)AntaraTTS.awake(!!on)}catch(e){}try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(x=>{wl=x}).catch(()=>{});else if(!on&&wl){wl.release();wl=null}}catch(e){}}
 function voiceFor(lang){if(!('speechSynthesis' in window))return null;const vs=speechSynthesis.getVoices();return lang==='hi'?(vs.find(v=>/^hi/i.test(v.lang))||vs.find(v=>/en[-_]IN/i.test(v.lang))):(vs.find(v=>/en[-_](IN|GB)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang)))}
 async function say(text,lang,show=true){
  if(!text)return;if(lang!=='hi'&&show)$('pText').textContent=text;
  if(LS.get('voice','on')==='off')return wait(Math.min(12000,1500+text.length*(lang==='hi'?90:55)),1);
  const rate=+LS.get('rate','0.9');
+ if(NAT){return new Promise(r=>{const id='u'+(++natN);natWait[id]=r;try{NAT.speak(text,lang==='hi'?0.8:rate,lang==='hi'?'hi-IN':'en-IN',id)}catch(e){r()}setTimeout(()=>window.__antaraTTSDone(id),45000)})}
  if(tts){try{await tts.speak(text,{rate:lang==='hi'?0.8:rate,language:lang||'en'});return}catch(e){if(e?.code==='not_granted')tts=null;else return}}
  if('speechSynthesis' in window){return new Promise(r=>{const u=new SpeechSynthesisUtterance(text);u.rate=lang==='hi'?0.75:rate;u.pitch=lang==='hi'?.85:.95;u.lang=lang==='hi'?'hi-IN':'en-IN';const v=voiceFor(lang);if(v)u.voice=v;u.onend=u.onerror=()=>r();speechSynthesis.speak(u);setTimeout(r,40000)})}
  return wait(1500+text.length*55)}
-function hush(){try{tts?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function hush(){try{if(NAT){NAT.stop();Object.keys(natWait).forEach(k=>window.__antaraTTSDone(k))}}catch(e){}try{tts?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 
 /* ---------- figures ---------- */
 function bodySvg(view,hands){const fig=`<g fill="#2b3577" stroke="#5a66b5" stroke-width="2"><circle cx="100" cy="46" r="28"/><rect x="90" y="72" width="20" height="12" rx="4"/><path d="M58 92q42-14 84 0l-6 110h-72z"/><path d="M64 204h72l-6 90h-22l-8-60-8 60h-22z"/><path d="M58 94l-18 90 12 2 16-70M142 94l18 90-12 2-16-70"/></g>`;
@@ -479,7 +641,7 @@ const SEQS={nadi:[[4,1,'In through the left'],[2,1,'Hold'],[6,.6,'Out through th
 function prelude(p){const s=preSec();if(p.breath==='nadi')return{t:'Breath control: Nadi Shodhana',sound:['tanpura'],seq:'nadi',fixed:s,say:['We begin with breath control. Sit upright. Right thumb by the right nostril, ring finger by the left.','Follow the orb: in through one nostril, out through the other.']};
  return{t:'Breath control',sound:['tanpura'],breath:[4,0,6,0],words:['In','','Out',''],fixed:s,say:['We begin with breath control. Breathe slowly through the nose: in for four, out for six.']}}
 async function startSession(l,p,minutes,override){
- hush();ctx();if(preview){preview.pause();preview=null}
+ hush();ctx();$('player').style.setProperty('--pc',p.color||'#ff9a62');awake(true);if(preview){preview.pause();preview=null}
  const parts=[...(p.breath!=='none'?[prelude(p)]:[]),...l.parts];
  const my=S={l,p,paused:false,stop:false,skip:false,next:false,count:0,partCount:0,assumed:0,audio:{},keys:[],t0:Date.now(),pausedMs:0};
  const allKeys=override?[override]:[...new Set(parts.flatMap(x=>x.sound||[]))];
@@ -541,7 +703,7 @@ $('pPause').onclick=()=>{if(!S)return;S.paused=!S.paused;$('pPause').textContent
 $('pSkip').onclick=()=>{if(S){S.skip=true;hush()}};
 $('pNext').onclick=()=>{if(S){S.next=true;S.skip=true;hush()}};
 $('pStop').onclick=()=>{if(S)end(false)};
-function end(complete){if(!S)return;const s=S;const ranEnough=elapsed(s)>=s.total*0.8;s.stop=true;S=null;hush();Object.values(s.audio).forEach(a=>{a.pause();a.removeAttribute('src')});
+function end(complete){if(!S)return;awake(false);const s=S;const ranEnough=elapsed(s)>=s.total*0.8;s.stop=true;S=null;hush();Object.values(s.audio).forEach(a=>{a.pause();a.removeAttribute('src')});
  $('player').classList.remove('on');$('pPause').textContent='Pause';
  if(complete||ranEnough){bell();if(!done[s.l.id])done[s.l.id]=Date.now();LS.set('done',done);logIt(s.l.id);
   const reps=s.count+s.assumed,recits=s.l.parts.reduce((a,x)=>a+(x.recite&&x.recite.lines.length>40?x.recite.times||1:0),0);
@@ -690,6 +852,10 @@ async function removeBook(pid){books=books.filter(p=>p.id!==pid);LS.set('books',
 
 
 /* boot */
+window.__antaraBack=()=>{if($('player').classList.contains('on'))return true;const cur=VIEWS.find(v=>!$('v-'+v).classList.contains('hide'));if(!cur||cur==='today')return false;
+ if(cur==='lesson'){const b=document.querySelector('#v-lesson [data-backpath]');if(b){openPath(b.dataset.backpath);return true}}
+ if(cur==='path'){go('home');return true}const t=TABOF[cur];go(t&&t!=='home'?t:'today');return true};
+new MutationObserver(()=>{const b=$('pPause'),pa=b.textContent==='Resume';b.classList.toggle('paused',pa);b.setAttribute('aria-label',pa?'Resume':'Pause')}).observe($('pPause'),{childList:true,characterData:true,subtree:true});
 renderToday();
 if(!inClaude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
