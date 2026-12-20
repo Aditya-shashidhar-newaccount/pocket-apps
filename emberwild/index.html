@@ -368,6 +368,23 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
 .jrows{display:grid;gap:3px;margin:8px 0 12px}.jrows div{display:flex;justify-content:space-between;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-size:13.5px}.jrows .pos{color:#7fe0a8}.jrows .neg{color:#ff9a8a}.jrows .tot{background:rgba(242,193,78,.15)}
 .seg.tx{justify-content:flex-start;margin:6px 0}
 #woB .opt small{display:block;margin-top:3px}#woB .opt i{font-style:normal;color:var(--ink)}
+
+.tl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big.saga{background:linear-gradient(135deg,#f2c14e,#c9742a);color:#1d1606;box-shadow:0 8px 24px rgba(242,193,78,.35)}
+.sgtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rchip{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-size:13px;white-space:nowrap}.rchip b{color:var(--gold)}
+.pill .dot,.tile .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a3a;vertical-align:middle;margin-left:4px}
+.sgtasks{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.tchip{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.07);font-size:12.5px}.tchip small{color:var(--mut);margin-left:4px}.tchip.ok{outline:1px solid var(--gold)}.tchip.got{opacity:.6}
+#svS p{margin:4px 0}#svS .pill{margin:4px 0}
+.hmwrap{flex:1;max-height:none;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-top:10px;text-align:left;align-items:start}
+.hmb{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.hmside{display:flex;flex-direction:column;gap:10px}
+.hb{display:flex;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.07)}.hb.busy{outline:1px solid var(--gold)}.hbi{font-size:32px;line-height:1}.hbt{flex:1;min-width:0}.hbt b{display:block}.hbt .lv{color:var(--gold);font-size:12px;margin-left:4px}.hbt small{display:block;color:var(--mut);font-size:12px;margin:2px 0 6px}.hbt .pill{font-size:12px;padding:7px 9px;text-align:left;width:100%}
+.hcard{padding:12px;border-radius:14px;background:rgba(255,255,255,.07)}.hh{display:flex;flex-direction:column;margin-bottom:8px}.hh small{color:var(--mut);font-size:12px}
+.big.sm{padding:9px 12px;font-size:14px}.big:disabled{filter:saturate(.2);opacity:.6}
+.hbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0}.hbar i{display:block;height:100%;background:var(--gold)}
+.sdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}.sdays span{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:8px;background:rgba(255,255,255,.06);font-size:11px;white-space:nowrap}.sdays i{font-style:normal;color:var(--mut);font-size:10px}.sdays .got{opacity:.45}.sdays .now{outline:2px solid var(--gold)}
+.task{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.task .tt{flex:1;min-width:0}.task b{display:block;font-size:13px}.task small{color:var(--mut);font-size:11.5px}.task.got{opacity:.55}
+#endR .hrw{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(242,193,78,.12);font-size:13.5px;text-align:left}#endR .hrw small{color:var(--mut)}
+@media (max-height:430px){.tl-two{gap:8px}.big.saga small,.big.cont small{font-size:11px}.sgtasks{display:none}.hb{padding:9px}.hbi{font-size:26px}}
+@media (orientation:portrait),(max-width:700px){.hmwrap{grid-template-columns:1fr}.tl-two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -420,7 +437,10 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
     <div id="rot">Tip: turn your phone sideways for the best view.</div>
   </div>
   <div class="tl-r">
-    <button id="contBtn" class="big cont"><small id="contS">Loading 3D world…</small><b id="contT">Please wait</b></button>
+    <div class="tl-two">
+      <button id="contBtn" class="big cont"><small id="contS">Loading 3D world…</small><b id="contT">Please wait</b></button>
+      <button id="sagaBtn" class="big cont saga"><small>📅 Daily Saga</small><b>A new story chapter every day</b></button>
+    </div>
     <div class="tl-grid">
       <button id="play" class="tile"><i>🗺️</i><b id="playT">Campaigns</b><small>18 kingdoms, 100+ missions</small></button>
       <button id="custom" class="tile"><i>⚔️</i><b>Custom battle</b><small>Pick rivals and land</small></button>
@@ -469,6 +489,31 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
     <div class="scroll" id="bBody"></div>
     <button id="bGo" class="big">▶ Begin</button>
   </div>
+</div></div>
+
+<div id="sagas" class="screen full"><div class="fsw">
+  <div class="fs-top"><button class="back" data-back="title" aria-label="Back">‹</button><h2>📅 Daily Saga</h2><div id="sgTop" class="sgtop"></div></div>
+  <small class="mut dh">Pick a story. One new chapter opens every day, each 5 to 10 minutes long. Rewards build up your home kingdom.</small>
+  <div class="railw"><button class="pg prev" aria-label="Previous">‹</button><div class="rail" id="sagaList"></div><button class="pg next" aria-label="Next">›</button></div>
+  <div class="dots pdots"></div>
+  <div id="sgTasks" class="sgtasks"></div>
+</div></div>
+
+<div id="sagaView" class="screen full"><div class="fsw cv">
+  <div class="cv-l">
+    <div class="cv-pic"><img id="svImg" alt=""><span class="pcred"></span><button class="back" data-back="sagas" aria-label="Back">‹</button></div>
+    <h2 id="svT"></h2><div id="svS" class="civinfo"></div>
+  </div>
+  <div class="cv-r">
+    <div class="cv-h"><b>Chapters</b><small id="svP" class="mut"></small></div>
+    <div class="railw"><button class="pg prev" aria-label="Previous">‹</button><div class="rail" id="svList"></div><button class="pg next" aria-label="Next">›</button></div>
+    <div class="dots pdots"></div>
+  </div>
+</div></div>
+
+<div id="homeS" class="screen full"><div class="fsw">
+  <div class="fs-top"><button class="back" data-back="sagas" aria-label="Back">‹</button><h2>🏯 Your home kingdom</h2><div id="hmRes" class="sgtop"></div></div>
+  <div class="scroll hmwrap"><div id="hmB" class="hmb"></div><div id="hmSide" class="hmside"></div></div>
 </div></div>
 
 <div id="guide" class="screen full"><div class="fsw">
@@ -532,6 +577,7 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
     <h2 id="endT">Victory</h2>
     <div id="endS" style="color:var(--mut)"></div>
     <div id="endH"></div>
+    <div id="endR"></div>
     <div id="endStats"></div>
     <button id="again" class="big">Play again</button>
     <button id="toTitle" class="ghost">Title screen</button>
