@@ -75,12 +75,23 @@ window.DEVI_TYPES = [
 ["lalita","Parvati & Lalita",/parvati|gauri|\buma\b|kamakshi|meenakshi|lalitha?|tripura ?sundari|rajarajes|akilandes|annapurn|ambika|kamakhya|visalakshi|abirami/i],
 ["bhagavathy","Bhagavathy (Kerala)",/bhagavath|bhagavati|bhadrakali|kodungallur|chottanikkara|attukal|kurumba|kodungallur/i],
 ["amman","Amman & village mothers",/mariamm|mariyamm|amman|ellamma|yellamma|renuka|poleramma|gangamma|maisamma|pochamma|sammakka|kanaka ?maha|kateel|mookambika/i],
-["mahavidya","Mahavidyas (Tara, Bagalamukhi...)",/\btara\b|tarapith|tarini|bagalamukhi|baglamukhi|chhinnamast|dhumavati|bhuvaneshwari|bhuvaneswari|matangi|kamala devi|\bbhairavi\b/i],
+["mahavidya","Mahavidya sthanas",null],
 ["hill","Hill goddesses (Himalaya)",/vaishno|jwala|naina|chintpurni|mansa|hadimba|hidimba|dhari devi|surkanda|kunjapuri|chandi devi|bhimakali|chamunda devi|bajreshwari|brajeshwari|sharda mai|purnagiri/i],
-["peetha","Shakti Peethas",null]
+["peetha","18 Maha Shakti Peethas",null]
 ];
 window.deviType = function(t,id){
   const d=DEVI_TYPES.find(x=>x[0]===id); if(!d) return true;
   if(id==="peetha") return t.bd.includes("Shakti Peetha");
+  if(id==="mahavidya") return t.bd.includes("Mahavidya sthana");
   return d[2].test(t.n_en||t.n);
 };
+
+// The 18 Maha Shakti Peethas of the Ashtadasha Shakti Peetha stotram (attributed to Adi Shankara): the goddess's name at each seat.
+// Four are not on the map: Shankari (Trincomalee, Sri Lanka), Sharada (Kashmir, across the Line of Control), Shrinkhala (site disputed) and Madhaveshwari (Alopi Devi, Prayagraj; not in our data yet).
+window.PEETHA_NAME={"Q2738610":"Kamakshi","Q1061529":"Chamundeshwari","Q101314175":"Jogulamba","Q2767976":"Bhramaramba","Q3595240":"Mahalakshmi",
+ "Q97142868":"Ekaveerika (Renuka)","ov:d60d34a4-2625-4a":"Mahakali (worshipped here as Harsiddhi)","ov:cffc9ea7-079c-48":"Puruhutika",
+ "Q4915588":"Girija (Biraja)","Q70957775":"Manikyamba","Q3629418":"Kamarupa (Kamakhya)","Q124213960":"Vaishnavi (Jwalamukhi)",
+ "Q6749050":"Mangala Gauri","Q7935940":"Vishalakshi"};
+// Main seats of the ten Mahavidyas (wisdom goddesses of Tantra)
+window.MAHAVIDYA_OF={"Q3629418":"all ten Mahavidyas, each with her own shrine on Nilachal hill","Q131549574":"Tara","Q96407828":"Tara","Q15209592":"Chhinnamasta","ov:b8603c3b-f86c-4d":"Chhinnamasta (as Chhinnamastika)",
+ "Q61363549":"Bagalamukhi","Q114024074":"Bagalamukhi","Q7843873":"Tripura Sundari (Shodashi)","Q12986343":"Bhuvaneshwari"};

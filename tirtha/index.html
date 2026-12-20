@@ -107,6 +107,7 @@ select,input[type=text],input[type=search]{font:inherit;border:1px solid var(--l
 .langs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.lchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;color:#3a2a1a}.lchip.on{background:var(--deep,#6b2a0e);color:#fff;border-color:transparent}.lchip small{opacity:.7;font-size:11px}
 #onb .lchip{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}#onb .lchip.on{background:#fff;color:#7a2e12}
 .short{background:#fff7ea;border:1px solid #efd9b0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.short .leg{border-top:1px dashed #e3c99a;margin-top:10px;padding-top:8px}.short .leg .note{font-size:12px;margin:0}
 .short b{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#9a5a1c}.short p{margin:6px 0 4px;font-size:16px;line-height:1.55}
 .linkbtn{background:none;border:0;color:var(--accent,#c2561a);font-weight:600;padding:0;font-size:14px}
 .walk{margin-top:18px}.walk h3{margin-bottom:4px}
@@ -238,6 +239,7 @@ details.step .si{font-size:20px}details.step p{margin:0 0 10px;line-height:1.55}
 <script src="guide.js"></script>
 <script src="forms.js"></script>
 <script src="extra.js"></script>
+<script src="legends.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -290,7 +292,7 @@ function norm(x){ return String(x||"").toLowerCase().normalize("NFD").replace(/[
 function matches(t){
   if(routeSet) return routeSet.has(t.i);
   if(t.tier<F.tier && !(F.circuit)) return false;
-  if(F.deity.size && !t.de.some(d=>F.deity.has(d))) return false;
+  if(F.deity.size && !t.de.some(d=>F.deity.has(d)) && !(F.deity.has("Devi / Shakti")&&(t.bd.includes("Shakti Peetha")||t.bd.includes("Mahavidya sthana")))) return false;
   if(F.devi && !(F.deity.size===1&&F.deity.has("Devi / Shakti") ? deviType(t,F.devi) : true)) return false;
   if(F.state.size && !F.state.has(t.s)) return false;
   if(F.rel.size && !F.rel.has(t.r)) return false;
@@ -343,7 +345,7 @@ function buildQuick(){
     apply();});
 }
 function renderDevibar(){ const show=tab==="explore"&&F.deity.size===1&&F.deity.has("Devi / Shakti"); const bar=$("#devibar"); if(!bar) return; bar.style.display=show?"flex":"none"; if(!show){ if(F.devi){F.devi=""} return }
-  const base=T.filter(t=>t.de.includes("Devi / Shakti")||t.bd.includes("Shakti Peetha"));
+  const base=T.filter(t=>t.de.includes("Devi / Shakti")||t.bd.includes("Shakti Peetha")||t.bd.includes("Mahavidya sthana"));
   bar.innerHTML=`<span class="note" style="align-self:center;white-space:nowrap">Which goddess?</span><button class="chip${!F.devi?" on":""}" data-dv="">All</button>`+DEVI_TYPES.map(([id,l])=>{const n=base.filter(t=>deviType(t,id)).length; return n?`<button class="chip${F.devi===id?" on":""}" data-dv="${id}">${esc(l)} <span class="note">${n}</span></button>`:""}).join("");
   bar.onclick=e=>{const b=e.target.closest("[data-dv]"); if(!b) return; F.devi=b.dataset.dv; if(F.devi) F.tier=1; apply(true)} }
 function renderQuickState(){ renderDevibar(); $$("#quick .chip").forEach(b=>{const k=b.dataset.k; b.classList.toggle("on", k==="tier"?F.tier===3:k==="all"?F.tier===1:k==="heritage"?F.heritage:F.deity.has(k))});
@@ -409,10 +411,14 @@ function styleOf(t){
   if(/hoysala|chalukya|vesara/i.test(s+" "+t.ds)) return "Vesara";
   return STATE_STYLE[t.s]||"Nagara";
 }
+function safeDecode(x){try{return decodeURIComponent(x)}catch(e){return x}}
 function imgUrl(t,w){ if(!t.img) return null; const f=t.img.split("/").pop(); return `https://upload.wikimedia.org/wikipedia/commons/thumb/${t.img}/${w}px-${f}${/\.svg$/i.test(f)?".png":""}` }
 function heritageText(h){return ["","Protected heritage site","Monument of National Importance (Archaeological Survey of India)","Part of a UNESCO World Heritage Site"][h]||""}
 function significance(t){
-  const out=[]; t.bd.forEach(b=>{const c=CIRCUITS.find(c=>c.id===b); out.push(`${b}${c?": "+c.blurb:""}`)});
+  const out=[]; t.bd.forEach(b=>{
+    if(b==="Shakti Peetha"&&PEETHA_NAME[t.id]){out.push(`One of the 18 Maha Shakti Peethas. The Goddess is worshipped here as ${PEETHA_NAME[t.id]}. These are the great seats where parts of Sati's body are said to have fallen.`);return}
+    if(b==="Mahavidya sthana"&&MAHAVIDYA_OF[t.id]){out.push(`${/^all /.test(MAHAVIDYA_OF[t.id])?"A seat of "+MAHAVIDYA_OF[t.id]:"A seat of the Mahavidya "+MAHAVIDYA_OF[t.id]}. The ten Mahavidyas are the wisdom goddesses of Tantra.`);return}
+    const c=CIRCUITS.find(c=>c.id===b); out.push(`${b}${c?": "+c.blurb:""}`)});
   if(t.hz) out.push(heritageText(t.hz)); if(t.book) out.push("Its legend appears in the books you shared");
   if(t.tier===3&&t.w) out.push("Documented in detail on Wikipedia");
   return out;
@@ -459,13 +465,30 @@ function inShort(t){
   const who=t.g?`the planet ${GSHORT[t.g]}`:(de[0]?(de[0]==="Folk / village deity"?"a local village deity":de[0]==="Devi / Shakti"?"the Goddess (Devi)":de[0]==="Jain Tirthankara"?"the Jain Tirthankaras":de[0]==="Sikh Gurus"?"the Sikh Gurus":de[0]):"");
   bits.push(`${t.n} is ${t.r==="Sikh"?"a gurdwara":t.r==="Buddhist"?"a Buddhist site":t.r==="Jain"?"a Jain temple":"a temple"}${who&&t.r!=="Sikh"?" of "+who:""} in ${place}${t.s&&place!==t.s?", "+t.s:""}.`);
   if(t.y!==""&&t.y!=null){const y=+t.y; bits.push(`Its founding is dated to ${y<0?(-y)+" BCE":y<1000?"the year "+y+" CE":y}.`)}
-  if(book){ const first=book.s.split(/(?<=[.!?])\s+/).slice(0,2).join(" "); bits.push(first) }
-  else if(t._intro){ bits.push(t._intro) }
+  if(t._intro){ bits.push(t._intro) }
   else if(t.ds&&!/^(hindu |jain |buddhist )?(temple|shrine|place of worship|building|church)/i.test(t.ds)) bits.push(t.ds.charAt(0).toUpperCase()+t.ds.slice(1)+".");
   if(t.hz) bits.push(heritageText(t.hz)+".");
   return bits.join(" ");
 }
-function shortHTML(t){return `<div class="short" id="s-short"><b>In short</b><p id="shortP">${esc(inShort(t))}</p><button class="linkbtn" data-j="s-story">Read the full story ↓</button></div>`}
+function sentences(x,n){return x.replace(/\s+/g," ").split(/(?<=[.!?।])\s+(?=\S)/).slice(0,n).join(" ")}
+function legendHTML(t,wl){
+  const book=(BOOK[t.id]||[])[0];
+  if(book) return `<b>📖 The story</b><p>${esc(sentences(book.s,4))}</p><p class="note">Retold from the books you shared.</p>`;
+  if(wl) return `<b>📜 The legend</b><p${wl.lang!=="en"?" data-notr":""}>${esc(wl.t)}</p><p class="note">From the temple's Wikipedia article (CC BY-SA).</p>`;
+  const g=legendOf(t); if(!g) return "";
+  const c=t.bd.find(b=>CIRCUIT_LEGEND[b]), f=t.g?null:formOf(t);
+  const whose=c?`The story told of every temple in this circuit.`:f&&FORM_LEGEND[f.id]?`The story of ${f.name.replace(/ \(.*/,"")}, told at temples like this one.`:`The old story of the god worshipped here. This temple's own legend is not recorded in our sources.`;
+  return `<b>📜 The story behind it</b><p>${esc(g)}</p><p class="note">${esc(whose)}</p>`;
+}
+const LEG_RE=/legend|myth|sthala|purana|puranic|folklore|story|tradition|belief|origin/i;
+function wikiLegend(a){
+  for(const s of a.secs){ let txt="";
+    if(LEG_RE.test(s.h)) txt=s.t; else { const m=s.t.split(/\n(?=§)/).find(x=>x.startsWith("§")&&LEG_RE.test(x.split("\n")[0])); if(m) txt=m.split("\n").slice(1).join("\n") }
+    txt=txt.split(/\n+/).filter(x=>x&&!x.startsWith("§")&&x.length>60).join(" ");
+    if(txt.length>120){ let o=sentences(txt,4); if(o.length>650) o=sentences(txt,3); return {t:o,lang:a.lang} } }
+  return null;
+}
+function shortHTML(t){return `<div class="short" id="s-short"><b>In short</b><p id="shortP">${esc(inShort(t))}</p><div id="shortLeg" class="leg">${legendHTML(t)}</div><button class="linkbtn" data-j="s-story">Read the full story ↓</button></div>`}
 function archWalk(t){
   const sk=styleOf(t); const steps=(t.de[0]==="Folk / village deity"&&t.tier<3?["guards","garbha","prakara"]:(ARCH_TOUR[sk]||ARCH_TOUR.Nagara)).map(k=>ARCH_STEP[k]).filter(Boolean);
   const sg=STYLE_GUIDE[sk]; const dn=ARCH_DEITY[t.g?"Navagraha":t.de[0]];
@@ -487,7 +510,7 @@ async function openTemple(t){
    <div class="hero" id="hero" style="${im?`background-image:url('${im}')`:`background:linear-gradient(135deg,${DCOL[t.de[0]]||"#a2683c"},#3a1c0c)`}">
      ${im?"":`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:80px;opacity:.6">${DICON[t.de[0]]||"🛕"}</div>`}
      <button class="close" id="xClose" aria-label="Close">✕</button>
-     <div class="credit" id="credit">${t.img?`Photo: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(t.img.split("/").pop().replace(/%[0-9A-F]{2}/gi,m=>decodeURIComponent(m)))}">Wikimedia Commons</a> (see author &amp; licence)`:""}</div>
+     <div class="credit" id="credit">${t.img?`Photo: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(safeDecode(t.img.split("/").pop()))}">Wikimedia Commons</a> (see author &amp; licence)`:""}</div>
    </div>
    <div class="jump" id="jump"><button data-j="s-short">⚡ In short</button>${visitHTML(t)?'<button data-j="s-visit">🧭 Visit guide</button>':""}<button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
    <div class="sec">
@@ -535,6 +558,7 @@ async function openTemple(t){
       if(!a){$("#wiki").innerHTML=""; return}
       if(!t.img && a.img){ $("#hero").style.backgroundImage=`url('${a.img}')`; $("#hero").firstElementChild?.remove?.(); $("#credit").innerHTML=`Photo via <a target="_blank" rel="noopener" href="${a.url}">Wikipedia</a> (see file page for licence)`; }
       const intro=a.secs[0]?.h===""?a.secs.shift():null;
+      { const wl=wikiLegend(a); if(wl&&!(BOOK[t.id]||[]).length){ const el=$("#shortLeg"); if(el) el.innerHTML=legendHTML(t,wl) } }
       const ranked=a.secs.map((s,i)=>({s,i,r:WIKI_ORDER.findIndex(re=>re.test(s.h))})).sort((x,y)=>((x.r<0?9:x.r)-(y.r<0?9:y.r))||x.i-y.i);
       const para=txt=>{ const L=txt.split(/\n+/).map(x=>x.trim()).filter(x=>x&&!/\{\\displaystyle|^[\s\p{P}\p{S}]+$/u.test(x)); let h="",li=[];
         const flush=()=>{ if(li.length){ h+= li.length>1?`<ul>${li.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p>${esc(li[0])}</p>`; li=[] } };
@@ -575,7 +599,8 @@ function speakTemple(t){
   if(LANG!=="en" && t._wiki && t._wiki.lang===LANG){ const box=$("#wiki"); speak(t.n+". "+[...box.querySelectorAll("h3,h4,p:not(.note),li")].map(e=>e.textContent).join(". "), t.n, LANG); return }
   const place=[t.town,t.s].filter(Boolean).join(", ");
   let s=`${t.n}. ${place}. In short. ${inShort(t)} `;
-  (BOOK[t.id]||[]).forEach(b=>s+=`${b.t}. ${b.s} `);
+  if((BOOK[t.id]||[]).length) (BOOK[t.id]||[]).forEach(b=>s+=`${b.t}. ${b.s} `);
+  else { const lp=$("#shortLeg p:not(.note)"); if(lp) s+=`The story. ${lp.textContent} ` }
   {const f=t.g?null:formOf(t); if(f) s+=`About ${f.name}. ${f.about} Famous for: ${f.famous} `;}
   {const vv=DEITY_VISIT[t.de[0]], tv=TEMPLE_VISIT[t.id]||{}; const seek=tv.seek||vv?.seek; if(seek) s+=`What devotees pray for here. ${seek} `; const w=(tv.watch||vv?.watch||[]).slice(0,3); if(w.length) s+=`Don't miss: ${w.join(" ")} `;}
   if(t._wiki){ t._wiki.secs.slice(0,0); const box=$("#wiki"); s+=[...box.querySelectorAll("h3,p:not(.note)")].map(e=>e.textContent).join(". ")+" "; }
