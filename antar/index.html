@@ -550,7 +550,7 @@ const QI={calm:['#7fd1ae','<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 14h15a3 
 const qicon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${QI[k][1]}</svg>`;
 function dayStreak(){let n=0;for(let k=0;k<800;k++){const d=addDays(today(),-k);if(log[d]&&Object.keys(log[d]).length)n++;else if(k>0)break}return n}
 const LINES=['One breath at a time.','Nothing to fix. Just notice.','Arrive here, now.','Small and steady wins.','Be kind to your mind today.','Slow down. You are here.','Rest is part of the practice.'];
-const isHindu=qa=>!!qa&&((qa.trad||[]).includes('hindu')||(qa.why||[]).includes('planets'));
+const isHindu=qa=>!!qa&&(qa.trad||[]).includes('hindu');
 function skyHtml(hin){const now=new Date(),h=now.getHours()+now.getMinutes()/60,wd=WEEKDAYS[now.getDay()],G=GRAHAS[wd.g];
  const ph=h>=4&&h<6?['brahma','Brahma muhurta','The quiet hour']:h>=6&&h<11?['morning','Pratah sandhya','Good morning']:h>=11&&h<16?['midday','Madhyahna','Good afternoon']:h>=16&&h<19.5?['dusk','Sayam sandhya','Good evening']:['night','Ratri','A calm night'];
  const t=Math.max(0,Math.min(1,(h-6)/13.5));const night=ph[0]==='night'||ph[0]==='brahma';
@@ -587,7 +587,7 @@ function renderToday(){const el=$('v-today'),tk=today(),qa=LS.get('quiz',null);
  const pinL=pins.map(id=>IDX[id]).filter(Boolean);
  const sp=isHindu(qa)&&LF.special();const spP=sp?sp.paths.map(id=>ALL.find(p=>p.id===id)).filter(Boolean):[];const spMine=spP.find(p=>my.includes(p))||spP[0];
  const spHtml=spMine?`<button class="item" data-path="${esc(spMine.id)}" style="width:100%;text-align:left;color:var(--ink)"><span class="tick" style="background:${esc(spMine.color)};color:#141414">☾</span><div><b>Today is ${esc(sp.name)}</b><br><small>A special day for ${esc(spP.map(p=>p.name).join(', '))}. ${my.includes(spMine)?'Add an extra mala today.':'Tap to see the practice.'}</small></div><span class="mute">›</span></button>`:'';
- const Q=isHindu(qa)?[['calm','Calm now'],['sank','Sankalpa'],['vedic','Planets'],['chart','Birth chart']]:[['calm','Calm now'],['p:sleep','Sleep'],['p:focus','Focus'],['sounds','Sounds']];
+ const Q=isHindu(qa)?[['calm','Calm now'],['sank','Sankalpa'],['vedic','Planets'],['chart','Birth chart']]:[['calm','Calm now'],['p:sleep','Sleep'],['p:focus','Focus'],(qa.why||[]).includes('planets')?['vedic','Planets']:['sounds','Sounds']];
  const hin=isHindu(qa);
  el.innerHTML=`${skyHtml(hin)}${top}
  ${spHtml}<div class="sub" style="margin-top:6px">How do you feel?</div><div class="chips moodchips">${(window.MOOD_LIST||[]).map(m=>`<button data-mood="${m.id}" aria-pressed="${m.id===moodSel}" style="--mc:${m.color}">${esc(m.name)}</button>`).join('')}</div><div id="moodBox">${moodPanel()}</div>
@@ -1007,7 +1007,11 @@ window.__antaraBack=()=>{if($('player').classList.contains('on'))return true;con
  if(cur==='path'){go('home');return true}const t=TABOF[cur];go(t&&t!=='home'?t:'today');return true};
 new MutationObserver(()=>{const b=$('pPause'),pa=b.textContent==='Resume';b.classList.toggle('paused',pa);b.setAttribute('aria-label',pa?'Resume':'Pause')}).observe($('pPause'),{childList:true,characterData:true,subtree:true});
 renderToday();if(location.hash==='#sank'&&LS.get('quiz',null))go('sank');
-if(!inClaude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!inClaude&&'serviceWorker' in navigator){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+ /* an old cache-first worker may have shown a stale page: reload once when the new worker takes over */
+ /* the Android app can stay open for days: after an hour away, check for a new version and reload (never during a session) */
+ let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});if(hidAt&&Date.now()-hidAt>36e5&&!$('player').classList.contains('on'))location.reload()});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!sessionStorage.getItem('antar.swr')){sessionStorage.setItem('antar.swr','1');location.reload()}})}
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 if(inClaude){
  claude.use('tts').then(t=>{tts=t}).catch(()=>{});
