@@ -216,6 +216,17 @@ nav.tabs button[aria-current=true] svg{stroke:var(--acc);background:#ff9a621f;bo
 #pPause:before{content:"";position:absolute;left:28px;top:26px;width:7px;height:24px;background:#1b1325;border-radius:2px;box-shadow:13px 0 0 #1b1325}
 #pPause.paused:before{left:31px;top:24px;width:0;height:0;background:none;box-shadow:none;border-style:solid;border-width:14px 0 14px 22px;border-color:transparent transparent transparent #1b1325;border-radius:0}
 @media (min-width:760px){.sky,.phero,.lhero{border-radius:32px;margin:6px 0 14px}.rail{margin:0;padding:2px 0 8px}}
+details.guide{background:var(--card);border-radius:18px;margin:10px 0;padding:0 16px}
+details.guide summary{cursor:pointer;list-style:none;min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:600;gap:10px}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide summary:after{content:"+";font-size:22px;color:var(--acc);font-weight:400}
+details.guide[open] summary:after{content:"–"}
+details.guide ol,details.guide ul{margin:0 0 14px;padding-left:1.2em;color:var(--ink)}details.guide li{margin:.35em 0}
+details.guide dl{margin:0 0 14px}details.guide dt{font-weight:600;margin-top:10px;color:var(--acc2)}details.guide dd{margin:2px 0 0}
+.lifehd{margin:28px 0 6px}.lifehd p{margin:2px 0 8px;color:var(--mute);font-size:14px}
+.skcta{border-radius:var(--r);padding:18px;margin:22px 0 8px;background:linear-gradient(135deg,color-mix(in srgb,var(--pc,#ff9a62) 35%,#211b33),#211b33);border:1px solid #ffffff14}
+.skcta h3{margin:0 0 6px}.skcta p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.tithi{display:inline-block;margin-top:8px;background:#0000002e;border-radius:999px;padding:4px 12px;font-size:13px;color:#fff}
 </style>
 </head>
 <body>
@@ -281,6 +292,7 @@ nav.tabs button[aria-current=true] svg{stroke:var(--acc);background:#ff9a621f;bo
 <script src="buddha.js"></script>
 <script src="faiths.js"></script>
 <script src="anxiety.js"></script>
+<script src="lifelong.js"></script>
 <script src="chart.js"></script>
 <script>
 {
@@ -501,7 +513,7 @@ function skyHtml(){const now=new Date(),h=now.getHours()+now.getMinutes()/60,wd=
  const x=night?'70%':(48+t*36)+'%',y=night?'40px':(64-Math.sin(Math.PI*t)*44)+'px';
  const st=dayStreak(),nd=Object.keys(done).length,pd=practisedDays();
  return `<div class="sky ${ph[0]}"><div class="stars"></div><div class="disc" style="--x:${x};--y:${y}"></div><svg class="hills" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C50 30 90 34 130 52s80-30 130-26 90 30 140 20V90H0z" fill="#0b0814"/></svg>
- <p class="kick">${esc(ph[1])} · ${esc(wd.d)}</p><h1>${esc(ph[2])}</h1><p class="line">${esc(G.hi)}'s day. Honour ${esc(wd.who)}.</p>
+ <p class="kick">${esc(ph[1])} · ${esc(wd.d)}</p><h1>${esc(ph[2])}</h1><p class="line">${esc(G.hi)}'s day. Honour ${esc(wd.who)}.</p><span class="tithi">${esc(LF.tithiOf().label)}${LF.special()?' · '+esc(LF.special().name):''}</span>
  <div class="stats"><span><b>${st}</b> day streak</span><span><b>${pd}</b> ${pd===1?'day':'days'} practised</span><span><b>${nd}</b> ${nd===1?'lesson':'lessons'} done</span></div></div>`}
 function renderToday(){const el=$('v-today'),tk=today(),qa=LS.get('quiz',null);
  if(quizOpen||!qa){document.body.classList.remove('on-today');el.innerHTML=quizScreen();bindQuiz();scrollTo(0,0);return}
@@ -517,9 +529,11 @@ function renderToday(){const el=$('v-today'),tk=today(),qa=LS.get('quiz',null);
  else if(reco.length){const {p,hits}=reco[0];top=`<div class="big1 art" style="--pc:${esc(p.color||'#ff9a62')}">${motif(p)}<div class="eyebrow">Your best start</div><h2>${esc(p.id==='steady'?'A 15-day plan to calm anxiety':p.name)}</h2><p class="mute clamp" style="margin:0">${esc(p.blurb)}</p>${hits.length?`<p class="note" style="margin:.5em 0 0">${esc(forLine(hits))}</p>`:''}${pickBtn(p).replace('">','">'+PLAY+' ')}</div>`}
  const rest=(cur?reco:reco.slice(1)).slice(0,6);
  const pinL=pins.map(id=>IDX[id]).filter(Boolean);
+ const sp=LF.special();const spP=sp?sp.paths.map(id=>ALL.find(p=>p.id===id)).filter(Boolean):[];const spMine=spP.find(p=>my.includes(p))||spP[0];
+ const spHtml=spMine?`<button class="item" data-path="${esc(spMine.id)}" style="width:100%;text-align:left;color:var(--ink)"><span class="tick" style="background:${esc(spMine.color)};color:#141414">☾</span><div><b>Today is ${esc(sp.name)}</b><br><small>A special day for ${esc(spP.map(p=>p.name).join(', '))}. ${my.includes(spMine)?'Add an extra mala today.':'Tap to see the practice.'}</small></div><span class="mute">›</span></button>`:'';
  const Q=[['calm','Calm now'],['sank','Sankalpa'],['vedic','Planets'],['chart','Birth chart']];
  el.innerHTML=`${skyHtml()}${top}
- <div class="quick">${Q.map(([k,t])=>`<button data-go="${k}" style="--qc:${QI[k][0]}"><i>${qicon(k)}</i>${t}</button>`).join('')}</div>
+ ${spHtml}<div class="quick">${Q.map(([k,t])=>`<button data-go="${k}" style="--qc:${QI[k][0]}"><i>${qicon(k)}</i>${t}</button>`).join('')}</div>
  ${due.length?`<div class="sub">Sankalpa today</div>${due.map(s=>sankRow(s)).join('')}`:''}
  ${pinL.length?`<div class="sub">Daily practice</div>${pinL.map(f=>{const ok=log[tk]?.[f.l.id];return `<div class="item"><span class="tick ${ok?'ok':''}">${ok?'✓':''}</span><div><b>${esc(f.l.title)}</b><br><small>${esc(f.p.name)}</small></div><button class="mini${ok?'':' pri'}" data-lesson="${f.l.id}">${ok?'Again':'Begin'}</button></div>`}).join('')}`:''}
  ${rest.length?`<div class="sub">${cur?'Also for you':'Also good for you'}<button class="link" data-go="home">See all</button></div><div class="rail">${rest.map(({p,hits})=>tile(p,forLine(hits)||p.blurb)).join('')}</div>`:''}
@@ -546,6 +560,20 @@ function renderVedic(){const now=new Date(),wd=WEEKDAYS[now.getDay()],G=GRAHAS[w
  <div class="sec"><h2>The nine planets</h2></div>
  ${Object.entries(GRAHAS).map(([k,g])=>`<div class="item"><div style="flex:1"><b>${esc(g.n)} · ${esc(g.hi)}</b><br><small>${esc(g.rules)}${g.day!=null?' · '+esc(WEEKDAYS[g.day].d):''}</small></div>${g.paths.slice(0,1).map(id=>ALL.find(p=>p.id===id)).filter(Boolean).map(p=>`<button class="mini" data-path="${p.id}">${esc(p.name)}</button>`).join('')}<button class="mini" data-lesson="ng_${k}">Mantra</button></div>`).join('')}`}
 
+/* ---------- lifelong + puja + sankalpa call ---------- */
+function lifeHtml(p){const L=LF.lifeFor(p),P=LF.pujaFor(p);if(!L&&!P)return '';const sk=p.levels.flatMap(l=>l.lessons).find(l=>l.sankalpa)?.sankalpa;
+ return `${L?`<div class="lifehd"><h2>For life, after the course</h2><p>The course teaches the practice. This is how to keep it, every day, for years.</p></div>
+ ${guideList('Every day',L.daily,1)}${guideList('On busy days',[LF.BUSY])}
+ <details class="guide"><summary>Each week, month and year</summary><dl><dt>Each week</dt><dd>${esc(L.week)}</dd><dt>Each month</dt><dd>${esc(L.month)}</dd><dt>Each year</dt><dd>${esc(L.year)}</dd></dl></details>
+ ${guideList('Going deeper over the years',[L.deep])}`:''}
+ ${P?`<div class="lifehd"><h2>Puja and offerings</h2><p>Customs differ by family, region and lineage. Where yours differ, follow them.</p></div>
+ <details class="guide"><summary>What to offer ${esc(p.name)}</summary><dl><dt>Lamp</dt><dd>${esc(P.lamp)}</dd><dt>Flowers</dt><dd>${esc(P.flowers)}</dd><dt>Offerings</dt><dd>${esc(P.offer)}</dd>${P.avoid?`<dt>By custom, avoid</dt><dd>${esc(P.avoid)}</dd>`:''}</dl></details>
+ ${guideList('A simple daily puja, step by step',LF.PUJA_STEPS)}${guideList('If offering a lot is hard: simple alternatives',LF.PUJA_SIMPLE)}`:''}
+ ${skCta(p,sk)}`}
+function skCta(p,sk){const pre=sk||{path:p.id,title:p.name,count:108,days:40,weekdays:p.days||[]};const has=sank.some(k=>!k.ended&&k.path===p.id);
+ return `<div class="skcta" style="--pc:${esc(p.color||'#ff9a62')}"><h3>${has?'Your sankalpa is running':'Grow faster with a sankalpa'}</h3><p>${has?'Keep the count each day. Antara reminds you at your times.':'A clear vow (a count, a number of days, a reason) turns occasional practice into steady growth. Antara keeps the count and reminds you.'}</p>
+ ${has?'':guideList('Why it works',LF.WHY_SANKALPA)}<div class="row"><button class="pri" ${has?'data-go="sank"':`data-newsank='${esc(JSON.stringify(pre))}'`}>${has?'Open my sankalpa':'Take a sankalpa'}</button></div></div>`}
+
 /* ---------- path ---------- */
 function openPath(id){if(id==='steady'){go('anx');return}const p=ALL.find(x=>x.id===id);if(!p)return;const cs=course(p),d=cs.filter(x=>isDone(x.id)).length;
  $('v-path').style.setProperty('--pc',p.color||'#f4a024');
@@ -553,7 +581,7 @@ function openPath(id){if(id==='steady'){go('anx');return}const p=ALL.find(x=>x.i
  ${cs.length?`<div class="pmeta"><span>Day ${d} of ${cs.length}</span><span>${pct(d,cs.length)}%</span></div><div class="bar"><i style="width:${pct(d,cs.length)}%"></i></div>`:''}</div>${p.note?`<div class="warn">${esc(p.note)}</div>`:''}
  ${pathLocked(p)?'<p class="lock" style="margin-top:12px">This course opens when you finish the Basic level of Silva Mind Control and Vipassana.</p>':''}
  ${p.levels.map(lv=>{const c=lv.lessons.filter(x=>isDone(x.id)).length;return `<div class="level"><h2>${esc(lv.name)}</h2><span class="mute">${lv.daily?'Repeat every day':lv.guru?'Initiation required':c+'/'+lv.lessons.length+(lvDone(lv)?' · complete':'')}</span></div>${lv.lessons.map(x=>{const why=lockReason(x.id),dn=dayNo(x.id),ok=lv.daily?log[today()]?.[x.id]:isDone(x.id);return `<button class="lesson${ok?' done':''}${why?' locked':''}" data-lesson="${esc(x.id)}"><span class="n">${ok?'✓':dn||'·'}</span><div><b>${esc(x.title)}</b><br><small>${estMin(x,p)} min · ${esc(x.sum)}${why?'<br>'+esc(why):''}</small></div></button>`}).join('')}`}).join('')}
- ${p.book?`<p style="margin-top:20px"><button id="delB">Remove this book's course</button></p>`:''}`;
+ ${lifeHtml(p)}${p.book?`<p style="margin-top:20px"><button id="delB">Remove this book's course</button></p>`:''}`;
  if(p.book)$('delB').onclick=()=>removeBook(p.id);
  $('enrol').onclick=()=>{if(mine.includes(p.id))mine=mine.filter(x=>x!==p.id);else mine.unshift(p.id);LS.set('mine',mine);openPath(p.id)};
  show('path')}
@@ -581,7 +609,7 @@ function openLesson(id){const f=IDX[id];if(!f)return;if(!mine.includes(f.p.id)){
  <div style="flex:1 1 220px"><label for="snd">Background</label><select id="snd">${soundOpts()}</select></div></div>
  <div class="startbar"><button class="pri" id="start">${PLAY} Begin session</button></div><div class="row" style="margin-top:4px">${lv.daily?`<button id="pin">${pins.includes(id)?'Unpin from Today':'Pin to Today'}</button>`:`<button id="mark">${isDone(id)?'Mark as not done':'Mark as done'}</button>`}${l.sankalpa?`<button data-newsank='${esc(JSON.stringify(l.sankalpa))}'>Take a sankalpa</button>`:''}</div>
  ${okToday?'<p class="note">Done today ✓</p>':''}
- ${l.parts.some(x=>x.sound?.some(s=>SOUNDS[s]?.bw))?'<p class="note">Use headphones for the brainwave tone.</p>':''}`:''}`;
+ ${l.parts.some(x=>x.sound?.some(s=>SOUNDS[s]?.bw))?'<p class="note">Use headphones for the brainwave tone.</p>':''}`:''}${(LF.lifeFor(p)||LF.pujaFor(p))&&!lv.guru?skCta(p,l.sankalpa||p.levels.flatMap(x=>x.lessons).find(x=>x.sankalpa)?.sankalpa)+(lv.daily||isDone(id)&&!nextOf(p)?'<p class="note">How to keep this for life, and what to offer: see the end of the <button class="link" data-path="'+esc(p.id)+'">course page</button>.</p>':''):''}`;
  if($('gAck')){const sv=()=>{guru[p.id]={ack:$('gAck').checked,mantra:$('gMan').value.trim()};LS.set('guru',guru)};$('gAck').onchange=sv;$('gMan').onchange=sv}
  if($('start'))$('start').onclick=()=>{if(lv.guru&&!(guru[p.id]?.ack&&guru[p.id]?.mantra)){alertNote('Tick the box and enter your guru-given mantra first.');return}startSession(l,p,+$('len').value,$('snd').value)};
  if($('mark'))$('mark').onclick=()=>{if(isDone(id))delete done[id];else{done[id]=Date.now();logIt(id)}LS.set('done',done);openLesson(id)};
@@ -712,40 +740,93 @@ function end(complete){if(!S)return;awake(false);const s=S;const ranEnough=elaps
  if(window.AFTER){const f=window.AFTER;window.AFTER=null;f(!!(complete||ranEnough),s)}else openLesson(s.l.id)}
 
 /* ---------- sankalpa ---------- */
+const LF=window.ANTARA_LIFE;
 function sankDays(s){/* list of the due dates of this sankalpa */const out=[];let d=s.start;for(let i=0;out.length<s.days&&i<2000;i++){const wd=new Date(d+'T12:00:00').getDay();if(!s.weekdays.length||s.weekdays.includes(wd))out.push(d);d=addDays(d,1)}return out}
-function sankDue(s,k){const ds=sankDays(s);return ds.includes(k)&&(s.log[k]||0)<s.count}
-function sankStats(s){const ds=sankDays(s),tk=today();const kept=ds.filter(d=>(s.log[d]||0)>=s.count).length,past=ds.filter(d=>d<tk),missed=past.filter(d=>(s.log[d]||0)<s.count).length;let st=0;for(const d of [...ds.filter(d=>d<=tk)].reverse()){if((s.log[d]||0)>=s.count)st++;else if(d!==tk)break}return{ds,kept,missed,streak:st,end:ds[ds.length-1],total:Object.values(s.log).reduce((a,b)=>a+b,0)}}
+const sTimes=s=>(s.times&&s.times.length?s.times:[s.time||'06:00']).filter(Boolean);
+/* the count due on day k: the latest manual change on or before k, then any step-up from there */
+function countFor(s,k){const ds=sankDays(s);let base=s.count,from=s.start;for(const c of (s.changes||[]))if(c.from<=k){base=c.count;from=c.from}
+ if(!s.step||!s.step.by||!s.step.every)return base;const i=ds.filter(d=>d>=from&&d<=k).length-1;if(i<0)return base;const c=base+Math.floor(i/s.step.every)*s.step.by;return s.step.max?Math.min(s.step.max,c):c}
+function sankDue(s,k){const ds=sankDays(s);return ds.includes(k)&&(s.log[k]||0)<countFor(s,k)}
+function sankStats(s){const ds=sankDays(s),tk=today();const ok=d=>(s.log[d]||0)>=countFor(s,d);const kept=ds.filter(ok).length,past=ds.filter(d=>d<tk),missed=past.filter(d=>!ok(d)).length;let st=0;for(const d of [...ds.filter(d=>d<=tk)].reverse()){if(ok(d))st++;else if(d!==tk)break}return{ds,kept,missed,streak:st,end:ds[ds.length-1],total:Object.values(s.log).reduce((a,b)=>a+b,0)}}
 function unitWord(s,n){return s.unit==='repetitions'?(n===1?'repetition':'repetitions'):s.unit==='recitations'?(n===1?'recitation':'recitations'):s.unit}
-function sankRow(s){const st=sankStats(s),n=s.log[today()]||0;return `<div class="item" style="flex-wrap:wrap"><span class="tick ${n>=s.count?'ok':''}">${n>=s.count?'✓':''}</span><div style="min-width:180px"><b>${esc(s.title)}</b><br><small>${n} of ${s.count} ${unitWord(s,s.count)} today · day ${st.kept} of ${s.days} kept</small><div class="bar" style="margin-top:6px;height:6px"><i style="width:${pct(st.kept,s.days)}%"></i></div></div><div class="row">${s.unit==='repetitions'?`<button class="mini" data-sk="${s.id}" data-add="108">+1 mala</button>`:`<button class="mini" data-sk="${s.id}" data-add="1">+1</button>`}${s.path&&ALL.find(p=>p.id===s.path)?`<button class="mini pri" data-sk-go="${s.id}">Practise</button>`:''}</div></div>`}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const s=sank.find(x=>x.id===a.dataset.sk);if(s){s.log[today()]=(s.log[today()]||0)+(+a.dataset.add);LS.set('sank',sank);if(!$('v-today').classList.contains('hide'))renderToday();else renderSank()}return}
+function sankRow(s){const st=sankStats(s),n=s.log[today()]||0,c=countFor(s,today());return `<div class="item" style="flex-wrap:wrap"><span class="tick ${n>=c?'ok':''}">${n>=c?'✓':''}</span><div style="min-width:180px"><b>${esc(s.title)}</b><br><small>${n} of ${c} ${unitWord(s,c)} today · day ${st.kept} of ${s.days} kept${sTimes(s).length?' · '+sTimes(s).join(', '):''}</small><div class="bar" style="margin-top:6px;height:6px"><i style="width:${pct(st.kept,s.days)}%"></i></div></div><div class="row">${s.unit==='repetitions'?`<button class="mini" data-sk="${s.id}" data-add="108">+1 mala</button>`:`<button class="mini" data-sk="${s.id}" data-add="1">+1</button>`}${s.path&&ALL.find(p=>p.id===s.path)?`<button class="mini pri" data-sk-go="${s.id}">Practise</button>`:''}</div></div>`}
+function saveSank(){LS.set('sank',sank);syncReminders()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const s=sank.find(x=>x.id===a.dataset.sk);if(s){s.log[today()]=(s.log[today()]||0)+(+a.dataset.add);saveSank();if(!$('v-today').classList.contains('hide'))renderToday();else renderSank()}return}
  const g=e.target.closest('[data-sk-go]');if(g){const s=sank.find(x=>x.id===g.dataset.skGo);const p=ALL.find(x=>x.id===s?.path);if(!p)return;const dl=p.levels.find(l=>l.daily);const n=nextOf(p);const target=dl&&(!n||lockReason(dl.lessons[0].id)==='')?dl.lessons[0]:n||p.levels[0].lessons[0];openLesson(target.id)}});
 const SUGGEST_UNITS={repetitions:'repetitions (japa)',recitations:'recitations',minutes:'minutes',sessions:'sessions'};
 function newSank(pre={}){renderSank(pre);show('sank');setTimeout(()=>$('skForm')?.scrollIntoView({behavior:'smooth'}),50)}
 function pathOptions(sel){return '<option value="">Other or my own practice</option>'+ALL.filter(p=>!p.book).map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)}</option>`).join('')}
+const guideList=(t,arr,open)=>`<details class="guide"${open?' open':''}><summary>${esc(t)}</summary><ol>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`;
+
+/* ---------- reminders: phone notifications ---------- */
+/* Every active sankalpa gives one reminder per chosen time on each due day, for the next 120 days.
+   In the Android app the phone schedules them (they ring with the app closed). In a browser they
+   can only show while Antara is open, so the calendar buttons stay for that case. */
+function reminderList(){const now=Date.now(),tk=today(),out=[];
+ for(const s of sank){if(s.ended||s.notify===false)continue;const ds=sankDays(s);let prev=null;
+  ds.forEach((d,i)=>{const c=countFor(s,d);const up=prev!=null&&c>prev;prev=c;if(d<tk||d>addDays(tk,120))return;if(d===tk&&(s.log[d]||0)>=c)return;
+   sTimes(s).forEach((tm,j)=>{const [h,m]=tm.split(':').map(Number);const t=new Date(d+'T00:00:00');t.setHours(h,m,0,0);if(t.getTime()<=now)return;
+    const what=`${c} ${unitWord(s,c)}${s.dev?' of '+s.dev:''}`;
+    out.push({id:s.id+'|'+d+'|'+j,t:t.getTime(),title:(up&&j===0?'Count goes up today: ':'Sankalpa: ')+s.title,body:(up&&j===0?`From today ${c} a day (was ${countFor(s,ds[i-1])}). `:'')+`Today: ${what}. Day ${i+1} of ${ds.length}.${j>0?' Not finished yet? There is still time.':''}`})})})}
+ return out.sort((a,b)=>a.t-b.t).slice(0,400)}
+let remTimer=null;
+function syncReminders(){const list=reminderList();
+ try{if(window.AntaraTTS&&AntaraTTS.setReminders){AntaraTTS.setReminders(JSON.stringify(list));return}}catch(e){}
+ clearInterval(remTimer);if(!list.length||!('Notification' in window))return;
+ remTimer=setInterval(()=>{if(Notification.permission!=='granted')return;const fired=LS.get('fired',{}),now=Date.now();
+  for(const r of reminderList()){if(r.t>now||r.t<now-15*60e3||fired[r.id])continue;fired[r.id]=1;LS.set('fired',fired);
+   navigator.serviceWorker?.getRegistration().then(reg=>reg?reg.showNotification(r.title,{body:r.body,icon:'icon-192.png',tag:r.id}):new Notification(r.title,{body:r.body,icon:'icon-192.png'})).catch(()=>{try{new Notification(r.title,{body:r.body})}catch(e){}})}},20000)}
+function notifyNow(title,body){try{if(window.AntaraTTS&&AntaraTTS.notifyNow){AntaraTTS.notifyNow(title,body);return}}catch(e){}
+ try{if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(reg=>reg?reg.showNotification(title,{body,icon:'icon-192.png'}):new Notification(title,{body}))}catch(e){}}
+function askNotify(){try{if(window.AntaraTTS&&AntaraTTS.askNotify){AntaraTTS.askNotify();return}}catch(e){}try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(()=>syncReminders())}catch(e){}}
+const NATIVE_REM=()=>!!(window.AntaraTTS&&AntaraTTS.setReminders);
+
 function renderSank(pre){const act=sank.filter(s=>!s.ended),old=sank.filter(s=>s.ended);
  const f=pre||null;const pp=f?.path?ALL.find(p=>p.id===f.path):null;const wds=f?.weekdays||pp?.days||[];
- $('v-sank').innerHTML=`<h1>Sankalpa</h1><p class="mute">A sankalpa is a formal resolve: a practice, a daily count and a number of days, offered with a clear intention. Keep it simple and achievable; a kept small vow is worth more than a broken large one.</p>
- ${act.length?act.map(s=>{const st=sankStats(s),n=s.log[today()]||0,due=sankDays(s).includes(today());return `<div class="card" style="margin-bottom:12px"><small>${esc(s.start)} to ${esc(st.end)}${s.weekdays.length?' · '+s.weekdays.map(d=>WD[d]).join(', '):' · daily'}${s.time?' · '+esc(s.time):''}</small><h3>${esc(s.title)}</h3>${s.dev?`<div class="dev" lang="sa" style="font-family:'Tiro Devanagari Sanskrit',serif;color:#ffd38a;font-size:22px">${esc(s.dev)}</div>`:''}${s.why?`<p>${esc(s.why)}</p>`:''}
-  <p style="margin:.3em 0">${s.count} ${unitWord(s,s.count)} per day · ${st.kept} of ${s.days} days kept · ${st.streak}-day streak${st.missed?` · ${st.missed} missed`:''} · ${st.total} in total</p><div class="bar"><i style="width:${pct(st.kept,s.days)}%"></i></div>
-  ${due?`<p style="margin:.6em 0 .3em">Today: ${n} of ${s.count}</p>`:'<p class="note">Not a practice day today.</p>'}
+ const remNote=NATIVE_REM()?'Reminders ring on this phone at the times you set, even with Antara closed.':'Reminders show while Antara is open. For reminders with the app closed, install the Android app (More tab) or add them to your calendar.';
+ $('v-sank').innerHTML=`<h1 style="margin-top:8px">Sankalpa</h1><p class="mute">A sankalpa is a formal resolve: a practice, a daily count and a number of days, offered with a clear intention. Keep it achievable: a kept small vow is worth more than a broken large one.</p>
+ ${guideList('Why a sankalpa makes you grow faster',LF.WHY_SANKALPA)}
+ ${act.length?act.map(s=>{const st=sankStats(s),n=s.log[today()]||0,c=countFor(s,today()),due=sankDays(s).includes(today());const nx=st.ds.find(d=>d>today()&&countFor(s,d)>c);
+  return `<div class="card" style="margin-bottom:12px"><small>${esc(s.start)} to ${esc(st.end)}${s.weekdays.length?' · '+s.weekdays.map(d=>WD[d]).join(', '):' · daily'} · ${sTimes(s).map(esc).join(', ')}</small><h3>${esc(s.title)}</h3>${s.dev?`<div class="dev" lang="sa" style="font-family:'Tiro Devanagari Sanskrit',serif;color:#ffd38a;font-size:22px">${esc(s.dev)}</div>`:''}${s.why?`<p>${esc(s.why)}</p>`:''}
+  <p style="margin:.3em 0">${c} ${unitWord(s,c)} per day${s.step?.by?` · goes up by ${s.step.by} every ${s.step.every} days${s.step.max?' to '+s.step.max:''}`:''} · ${st.kept} of ${s.days} days kept · ${st.streak}-day streak${st.missed?` · ${st.missed} missed`:''} · ${st.total} in total</p><div class="bar"><i style="width:${pct(st.kept,s.days)}%"></i></div>
+  ${nx?`<p class="note" style="margin:.5em 0 0">Next step up: ${countFor(s,nx)} a day from ${esc(nx)}.</p>`:''}
+  ${due?`<p style="margin:.6em 0 .3em">Today: ${n} of ${c}</p>`:'<p class="note">Not a practice day today.</p>'}
   <div class="row" style="margin-top:8px">${s.unit==='repetitions'?`<button class="mini" data-sk="${s.id}" data-add="108">+1 mala (108)</button><button class="mini" data-sk="${s.id}" data-add="11">+11</button>`:`<button class="mini" data-sk="${s.id}" data-add="1">+1</button>`}<input class="mini" style="width:90px" type="number" min="1" placeholder="count" data-custom="${s.id}"><button class="mini" data-addc="${s.id}">Add</button>${s.path&&ALL.find(p=>p.id===s.path)?`<button class="mini pri" data-sk-go="${s.id}">Practise</button>`:''}</div>
-  <div class="row" style="margin-top:8px"><a class="btnlike mini" target="_blank" rel="noopener" href="${gcal(s)}">Add reminders to Google Calendar</a><button class="mini" data-ics="${s.id}">Download calendar file</button><button class="mini" data-endsk="${s.id}">End this sankalpa</button></div></div>`}).join(''):'<p class="note">No sankalpa yet.</p>'}
+  <details class="guide"><summary>Change count, times or reminders</summary>
+   <label>New daily count from today</label><div class="row"><input type="number" min="1" style="width:120px" value="${c}" data-newc="${s.id}"><button class="mini" data-setc="${s.id}">Save count</button></div>
+   <label>Reminder times</label><div class="row">${[0,1,2].map(j=>`<input type="time" style="width:130px" value="${esc(sTimes(s)[j]||'')}" data-tm="${s.id}">`).join('')}<button class="mini" data-settm="${s.id}">Save times</button></div>
+   <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto" data-ntf="${s.id}" ${s.notify===false?'':'checked'}> Notify me at these times</label>
+   <div class="row" style="margin-top:8px"><a class="btnlike mini" target="_blank" rel="noopener" href="${gcal(s)}">Add to Google Calendar</a><button class="mini" data-ics="${s.id}">Calendar file</button><button class="mini" data-endsk="${s.id}">End this sankalpa</button></div></details></div>`}).join(''):'<p class="note">No sankalpa yet.</p>'}
+ ${act.length?guideList('What to do each day',LF.DAILY_SANKALPA)+guideList('When the days are complete',LF.END_SANKALPA):''}
  <h2 style="margin-top:22px" id="skForm">Take a new sankalpa</h2>
+ ${guideList('How to take a sankalpa (the ritual)',LF.HOW_SANKALPA,!act.length)}
  <label for="skPath">Practice</label><select id="skPath">${pathOptions(f?.path)}</select>
  <label for="skTitle">Name</label><input id="skTitle" value="${esc(f?.title||(pp?pp.name:''))}" placeholder="For example: Om Namah Shivaya, 1 mala daily">
  <label for="skMantra">Mantra or text (optional)</label><input id="skMantra" value="${esc(f?.dev||f?.mantra||'')}">
  <div class="row"><div style="flex:1 1 120px"><label for="skCount">Daily count</label><input id="skCount" type="number" min="1" value="${esc(f?.count||108)}"></div><div style="flex:1 1 160px"><label for="skUnit">Unit</label><select id="skUnit">${Object.entries(SUGGEST_UNITS).map(([k,v])=>`<option value="${k}"${(f?.unit==='recitation'?'recitations':f?.unit||'repetitions')===k?' selected':''}>${v}</option>`).join('')}</select></div></div>
- <div class="row"><div style="flex:1 1 120px"><label for="skDays">Number of days</label><select id="skDays">${[1,7,9,11,16,21,40,48,108].map(n=>`<option${n===(f?.days||40)?' selected':''}>${n}</option>`).join('')}</select></div><div style="flex:1 1 140px"><label for="skStart">Start</label><input id="skStart" type="date" value="${today()}"></div><div style="flex:1 1 110px"><label for="skTime">Reminder time</label><input id="skTime" type="time" value="06:00"></div></div>
+ <div class="row"><div style="flex:1 1 120px"><label for="skDays">Number of days</label><select id="skDays">${[1,7,9,11,16,21,40,48,108].map(n=>`<option${n===(f?.days||40)?' selected':''}>${n}</option>`).join('')}</select></div><div style="flex:1 1 140px"><label for="skStart">Start</label><input id="skStart" type="date" value="${today()}"></div></div>
+ <label>Reminder times (up to three: for example morning, and an evening nudge)</label><div class="row"><input id="skTime" type="time" style="width:130px" value="06:00"><input id="skTime2" type="time" style="width:130px" value=""><input id="skTime3" type="time" style="width:130px" value=""></div>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:12px"><input type="checkbox" id="skStep" style="width:auto"> Increase the count as I go</label>
+ <div id="skStepBox" class="row hide"><div style="flex:1 1 90px"><label for="skBy">Add</label><input id="skBy" type="number" min="1" value="108"></div><div style="flex:1 1 110px"><label for="skEvery">every … days</label><input id="skEvery" type="number" min="1" value="7"></div><div style="flex:1 1 110px"><label for="skMax">up to</label><input id="skMax" type="number" min="1" value="1008"></div></div>
  <label>Only on these weekdays (leave empty for every day)</label><div class="wdays" id="skWd">${WD.map((d,i)=>`<label><input type="checkbox" value="${i}"${wds.includes(i)?' checked':''}>${d}</label>`).join('')}</div>
  ${f?.why?`<p class="note">Tradition: ${esc(f.why)}</p>`:''}
  <label for="skWhy">Your intention</label><textarea id="skWhy" rows="2" placeholder="Why you are taking it, in your own words"></textarea>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:10px"><input type="checkbox" id="skNtf" style="width:auto" checked> Notify me at the reminder times</label><p class="note" style="margin:.2em 0 0">${remNote}</p>
  <div class="row" style="margin-top:12px"><button class="pri" id="skSave">Take this sankalpa</button></div>
  ${old.length?`<h2 style="margin-top:26px">Completed and ended</h2>${old.map(s=>{const st=sankStats(s);return `<p>${esc(s.title)} <span class="note">· ${st.kept} of ${s.days} days kept · ${st.total} in total</span></p>`}).join('')}`:''}`;
+ $('skStep').onchange=e=>$('skStepBox').classList.toggle('hide',!e.target.checked);
  $('skPath').onchange=e=>{const p=ALL.find(x=>x.id===e.target.value);if(!p)return;$('skTitle').value=p.name;const m=p.levels.flatMap(l=>l.lessons).find(l=>l.mantra);if(m){$('skMantra').value=m.mantra.dev||m.mantra.text}for(const c of $('skWd').querySelectorAll('input'))c.checked=(p.days||[]).includes(+c.value)};
- $('skSave').onclick=()=>{const t=$('skTitle').value.trim()||'My sankalpa';const s={id:'k'+Date.now().toString(36),path:$('skPath').value,title:t,dev:$('skMantra').value.trim(),count:Math.max(1,+$('skCount').value||1),unit:$('skUnit').value,days:+$('skDays').value,start:$('skStart').value||today(),time:$('skTime').value,weekdays:[...$('skWd').querySelectorAll('input:checked')].map(c=>+c.value),why:$('skWhy').value.trim(),log:{}};sank.unshift(s);LS.set('sank',sank);renderSank();scrollTo(0,0)};
- $('v-sank').querySelectorAll('[data-addc]').forEach(b=>b.onclick=()=>{const s=sank.find(x=>x.id===b.dataset.addc);const v=+$('v-sank').querySelector(`[data-custom="${s.id}"]`).value;if(v>0){s.log[today()]=(s.log[today()]||0)+v;LS.set('sank',sank);renderSank()}});
- $('v-sank').querySelectorAll('[data-endsk]').forEach(b=>b.onclick=()=>{if(b.dataset.c){const s=sank.find(x=>x.id===b.dataset.endsk);s.ended=today();LS.set('sank',sank);renderSank()}else{b.dataset.c=1;b.textContent='Tap again to end'}});
- $('v-sank').querySelectorAll('[data-ics]').forEach(b=>b.onclick=()=>{const s=sank.find(x=>x.id===b.dataset.ics);saveFile((s.title.replace(/[^\w ]+/g,'').slice(0,40).trim()||'sankalpa')+'.ics',ics(s),'text/calendar')})}
+ $('skSave').onclick=()=>{const t=$('skTitle').value.trim()||'My sankalpa';const times=[$('skTime').value,$('skTime2').value,$('skTime3').value].filter(Boolean);
+  const s={id:'k'+Date.now().toString(36),path:$('skPath').value,title:t,dev:$('skMantra').value.trim(),count:Math.max(1,+$('skCount').value||1),unit:$('skUnit').value,days:+$('skDays').value,start:$('skStart').value||today(),time:times[0]||'',times,weekdays:[...$('skWd').querySelectorAll('input:checked')].map(c=>+c.value),why:$('skWhy').value.trim(),notify:$('skNtf').checked,log:{}};
+  if($('skStep').checked){const by=+$('skBy').value,ev=+$('skEvery').value,mx=+$('skMax').value;if(by>0&&ev>0)s.step={by,every:ev,max:mx>0?mx:0}}
+  sank.unshift(s);saveSank();if(s.notify)askNotify();notifyNow('Sankalpa taken: '+s.title,`${s.count} ${unitWord(s,s.count)} a day for ${s.days} days${times.length?', reminders at '+times.join(', '):''}.`);renderSank();scrollTo(0,0)};
+ const q=sel=>$('v-sank').querySelectorAll(sel);
+ q('[data-addc]').forEach(b=>b.onclick=()=>{const s=sank.find(x=>x.id===b.dataset.addc);const v=+$('v-sank').querySelector(`[data-custom="${s.id}"]`).value;if(v>0){s.log[today()]=(s.log[today()]||0)+v;saveSank();renderSank()}});
+ q('[data-setc]').forEach(b=>b.onclick=()=>{const s=sank.find(x=>x.id===b.dataset.setc);const v=+$('v-sank').querySelector(`[data-newc="${s.id}"]`).value;const old=countFor(s,today());if(v>0&&v!==old){s.changes=(s.changes||[]).filter(c=>c.from!==today());s.changes.push({from:today(),count:v});saveSank();notifyNow('New count: '+s.title,`From today ${v} ${unitWord(s,v)} a day (was ${old}). Your reminders now say ${v}.`);renderSank()}});
+ q('[data-settm]').forEach(b=>b.onclick=()=>{const s=sank.find(x=>x.id===b.dataset.settm);s.times=[...$('v-sank').querySelectorAll(`[data-tm="${s.id}"]`)].map(i=>i.value).filter(Boolean);s.time=s.times[0]||'';saveSank();askNotify();renderSank()});
+ q('[data-ntf]').forEach(c=>c.onchange=()=>{const s=sank.find(x=>x.id===c.dataset.ntf);s.notify=c.checked;saveSank();if(c.checked)askNotify()});
+ q('[data-endsk]').forEach(b=>b.onclick=()=>{if(b.dataset.c){const s=sank.find(x=>x.id===b.dataset.endsk);s.ended=today();saveSank();renderSank()}else{b.dataset.c=1;b.textContent='Tap again to end'}});
+ q('[data-ics]').forEach(b=>b.onclick=()=>{const s=sank.find(x=>x.id===b.dataset.ics);saveFile((s.title.replace(/[^\w ]+/g,'').slice(0,40).trim()||'sankalpa')+'.ics',ics(s),'text/calendar')})}
 const BYDAY=['SU','MO','TU','WE','TH','FR','SA'];
 function rrule(s){return s.weekdays.length?`RRULE:FREQ=WEEKLY;BYDAY=${s.weekdays.map(d=>BYDAY[d]).join(',')};COUNT=${s.days}`:`RRULE:FREQ=DAILY;COUNT=${s.days}`}
 function dt(s,add=0){const [h,m]=(s.time||'06:00').split(':').map(Number);const first=sankDays(s)[0]||s.start;const d=new Date(first+'T00:00:00');d.setHours(h,m+add);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`}
@@ -852,11 +933,13 @@ async function removeBook(pid){books=books.filter(p=>p.id!==pid);LS.set('books',
 
 
 /* boot */
+setTimeout(syncReminders,1500);
+window.__antaraGo=v=>{if(VIEWS.includes(v))go(v)};
 window.__antaraBack=()=>{if($('player').classList.contains('on'))return true;const cur=VIEWS.find(v=>!$('v-'+v).classList.contains('hide'));if(!cur||cur==='today')return false;
  if(cur==='lesson'){const b=document.querySelector('#v-lesson [data-backpath]');if(b){openPath(b.dataset.backpath);return true}}
  if(cur==='path'){go('home');return true}const t=TABOF[cur];go(t&&t!=='home'?t:'today');return true};
 new MutationObserver(()=>{const b=$('pPause'),pa=b.textContent==='Resume';b.classList.toggle('paused',pa);b.setAttribute('aria-label',pa?'Resume':'Pause')}).observe($('pPause'),{childList:true,characterData:true,subtree:true});
-renderToday();
+renderToday();if(location.hash==='#sank'&&LS.get('quiz',null))go('sank');
 if(!inClaude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 if(inClaude){
