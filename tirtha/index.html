@@ -693,10 +693,28 @@ function listRoute(){
 function clearRoute(){routeSet=null; routeAll=null; if(routeLine){map.removeLayer(routeLine); routeLine=null} apply(); if(tab==="route") renderRoute(); else renderList()}
 
 // ----- learn
+// Temple of the day follows the weekday's god, by the phone's own date
+const WEEKDAY=[
+ {day:"Sunday",why:"Sunday is the Sun's day",de:["Surya"],g:"surya"},
+ {day:"Monday",why:"Monday (Somavara) is Shiva's day",de:["Shiva"],g:"chandra"},
+ {day:"Tuesday",why:"Tuesday is for Hanuman and Murugan",de:["Hanuman","Murugan"],g:"mangala"},
+ {day:"Wednesday",why:"Wednesday is for Ganesha and Krishna",de:["Ganesha","Krishna"],g:"budha"},
+ {day:"Thursday",why:"Thursday (Guruvara) is for Vishnu and the gurus",de:["Vishnu","Rama"],g:"guru"},
+ {day:"Friday",why:"Friday is the Goddess's day",de:["Devi / Shakti"],g:"shukra"},
+ {day:"Saturday",why:"Saturday is for Hanuman and Shani",de:["Hanuman"],g:"shani"}];
+function templeOfDay(){
+  const now=new Date(), w=WEEKDAY[now.getDay()];
+  const dayNo=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+  const fits=t=>t.de.some(d=>w.de.includes(d))||t.g===w.g;
+  let pool=T.filter(t=>fits(t)&&(t.book||t.bd.length));
+  if(pool.length<8) pool=pool.concat(T.filter(t=>fits(t)&&!(t.book||t.bd.length)&&t.tier===3&&t.img));
+  if(!pool.length) pool=T.filter(t=>t.book||t.bd.length);
+  const t=pool[Math.floor(dayNo/7)%pool.length]; t._why=w.why; return t;
+}
 function renderLearn(){
-  const famous=T.filter(t=>t.book||t.bd.length); const sod=famous[Math.floor(Date.now()/864e5)%famous.length];
+  const sod=templeOfDay();
   $("#list").innerHTML=`<div class="hint"><b>How to learn with Tirtha.</b> Pick a journey below and read or listen to one temple a day. Each page gives its legend, its history, its architecture and its deity, and the 🔊 button reads it to you.</div>
-   <h3 style="margin:8px 2px">Temple of the day</h3>${card(sod)}
+   <h3 style="margin:8px 2px">Temple of the day</h3><p class="note" style="margin:0 2px 8px">${esc(sod._why)}</p>${card(sod)}
    <h3 style="margin:16px 2px 8px">Journeys</h3>
    ${CIRCUITS.map(c=>{const n=c.id==="book"?T.filter(t=>t.book).length:T.filter(t=>t.bd.includes(c.id)).length; return `<button class="circuit" data-ci="${esc(c.id)}"><h3>${esc(c.name)} <span class="note">· ${n} on the map</span></h3><div class="meta">${esc(c.blurb)}</div></button>`}).join("")}
    <h3 style="margin:16px 2px 8px">Deities</h3>
@@ -758,7 +776,7 @@ function miniCard(t){return `<button class="mini card-like" data-i="${t.i}"><div
 document.addEventListener("click",e=>{const c=e.target.closest(".card-like[data-i]"); if(c) openTemple(T[+c.dataset.i])});
 function renderHome(){
   const pref=LS.get("prefs",{goal:"",deities:[]});
-  const famous=T.filter(t=>t.book||t.bd.length); const sod=famous[Math.floor(Date.now()/864e5)%famous.length];
+  const sod=templeOfDay();
   const recent=LS.get("recent",[]).map(id=>byId[id]).filter(Boolean).slice(0,10);
   const mine=pref.deities.length?T.filter(t=>t.tier===3&&t.de.some(d=>pref.deities.includes(d))).sort((a,b)=>(b.bd.length+(b.book?1:0))-(a.bd.length+(a.book?1:0))).slice(0,12):[];
   const books=T.filter(t=>t.book).slice(0,20);
@@ -773,7 +791,7 @@ function renderHome(){
      <button class="intent" style="background:#b8860b" id="iJour"><span class="ic">🕉️</span><div><b>Famous journeys</b><br><span>Jyotirlingas, Char Dham…</span></div></button>
      <button class="intent" style="background:#3b5ba5" id="iMap"><span class="ic">🗺️</span><div><b>Browse the map</b><br><span>Filter by deity or state</span></div></button>
    </div></div>
-   <div class="hsec"><h3>Temple of the day</h3>
+   <div class="hsec"><h3>Temple of the day</h3><p class="note" style="margin:-4px 2px 8px">${esc(sod._why)}</p>
      <button class="feat card-like" data-i="${sod.i}"><div class="fi" style="${photoBg(sod,960)}"><span class="lab">${esc(sod.bd[0]||(sod.book?"From your books":"Featured"))}</span></div>
      <div class="fb"><h4>${esc(sod.n)}</h4><div class="meta">${esc([sod.town,sod.s].filter(Boolean).join(", "))}</div><p class="note" style="margin:6px 0 0">${esc((BOOK[sod.id]?.[0]?.s||sod.ds||"").slice(0,150))}…</p></div></button></div>
    <div class="hsec"><h3>What are you praying for?</h3><div class="hscroll">${INTENTS.map(i=>`<button class="pray" data-int="${i.k}"><span class="ic">${i.ic}</span>${esc(i.l)}</button>`).join("")}</div></div>
