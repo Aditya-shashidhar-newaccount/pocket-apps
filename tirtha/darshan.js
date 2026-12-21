@@ -114,3 +114,16 @@ window.ringBell=function(strength){ try{ const A=window.__ac||(window.__ac=new (
   // wobble of a real bell: two close partials beating
   const o2=A.createOscillator(), g2=A.createGain(); o2.frequency.value=base*1.004; g2.gain.setValueAtTime(.12,t); g2.gain.exponentialRampToValueAtTime(.0001,t+4); o2.connect(g2); g2.connect(out); o2.start(t); o2.stop(t+4.1);
 }catch(e){} };
+
+// YouTube channels (UC… ids) or single videos (v:…) of the official streams above, so they play inside Tirtha
+window.LIVE_YT={
+"Q1143887":"UCT1egsvA08YcdMLiEu1DTRg","Q9375937":"UCS2Y83GD-fc7qqgNW5uj41g","Q30624722":"UCq3Gm9-s--yqkOw5E_iC3Cg","Q3766931":"UCOd6QWk4msomHg1Ijv6r3KQ",
+"Q6363266":"UCqwX6GoSx3sIfx3UzY1AUig","Q6360375":"UCh82LJ6iwg68CLTHmy4BX1w","Q3634500":"UCT-3fEwrrxlwMrWgMvoqt-w","Q7142072":"UC5AftTLtLX2j2kdiBHtZBeg",
+"Q27963505":"UCJhH7NV0ArTSUA3r4uXnGCw","Q48728537":"UC2m4o6e6TtbEQDj360pqBUw","Q2767976":"UCNIzL2dT2gZxQae2LHXvl0A","Q7843873":"UC3kbW3zJQWqRCI2kebTpcRg",
+"Q6733045":"UCr04yyBnhEqi-EyhTBgtssg","Q2721992":"v:_re1jbuXlfc","Q116311650":"v:3mBHcrPjvjY","Q19798643":"v:QKfNTnJFKfo"};
+// official booking sites (tickets are sold only by the temple or government)
+window.BOOK_URL={
+"Q9375937":"https://ttdevasthanams.ap.gov.in","Q3675":"https://shrikashivishwanath.org","Q2721992":"https://shrimahakaleshwar.com",
+"Q611371":"https://www.maavaishnodevi.org","Q1520207":"https://sabarimalaonline.org","Q2666459":"https://guruvayurdevaswom.in",
+"Q866014":"https://registrationandtouristcare.uk.gov.in","Q799695":"https://registrationandtouristcare.uk.gov.in","Q8048118":"https://registrationandtouristcare.uk.gov.in",
+"Q1143887":"https://somnath.org","Q13115097":"https://www.siddhivinayak.org","Q1678260":"https://jagannath.nic.in"};

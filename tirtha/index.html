@@ -340,6 +340,32 @@ details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,
 .shbtns button i{font-style:normal;font-size:24px}.shbtns button:active{background:#5a1a10}
 .shinfo{padding:0 16px 30px}.shinfo .note{color:#e9c9a8}.shdone{font-weight:600}
 .shchant{background:#2c0f0a;border-radius:14px;padding:10px 12px;margin:10px 0}.shchant b{color:#f2a413;font-size:16px}.shchant p{margin:4px 0 0;font-size:14px;color:#f1dcc4}
+
+.hhero.slim{min-height:0}.hhero.slim .hht{padding:26px 22px 50px}.hhero.slim h2{font-size:26px}
+.tdline{margin:10px 14px 0;background:#fff7ec;border:1px solid #f4d9b8;border-radius:14px}
+.tdline>summary{list-style:none;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;font-size:14px;cursor:pointer}
+.tdline>summary::-webkit-details-marker{display:none}.tdline>summary .vr{color:#8e1b12}
+.tdline[open]>summary{border-bottom:1px solid #f4d9b8}.tdline .today{margin:0;border:0;background:none}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px}
+.tiles button{border:1px solid #f0dcc4;background:#fff;border-radius:16px;padding:12px 4px;font-size:13px;font-weight:600;color:#4a1a0a;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 2px 8px rgba(80,20,5,.06)}
+.tiles i{font-style:normal;font-size:26px}
+.hsec.more details{border-top:1px solid var(--line);padding:10px 2px}.hsec.more summary{font-weight:600;font-size:15px;cursor:pointer}
+.hsec.more details[open] summary{margin-bottom:10px}
+.homefoot{text-align:center;margin:10px 14px 30px}
+.tkcard{display:flex;gap:10px;align-items:center;width:calc(100% - 28px);margin:10px 14px 0;border:0;border-radius:14px;padding:10px 12px;background:#2e7d32;color:#fff;text-align:left}
+.tkcard .tki{font-size:26px}.tkcard b{display:block;font-size:15px}.tkcard small{opacity:.9}
+.tkrow{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.tkimg{display:block;max-width:100%;border-radius:8px;margin-top:6px}
+.sec.tabbed [data-grp]{display:none}.sec.tabbed [data-grp].tabon{display:block}.sec.tabbed details[data-grp].tabon{display:block}
+.jump button.on{background:#ea5a0c;color:#fff;border-color:#ea5a0c}
+.moreacts{display:contents}.moreacts[hidden]{display:none}
+#liveview{position:fixed;inset:0;z-index:3000;background:#1a0705;color:#fff;display:none;flex-direction:column;overflow:auto}
+.lvnote{color:#e9c9a8;margin:8px 14px}.lvh{margin:12px 14px 0}
+.lvlist{padding:4px 10px 30px}.lvrow{display:flex;gap:12px;align-items:center;width:100%;border:0;background:#2c0f0a;color:#fff;border-radius:14px;padding:8px;margin:6px 0;text-align:left}
+.lvimg{width:64px;height:64px;border-radius:12px;flex:none;background-size:cover;background-position:center}
+.lvt b{display:block;font-size:15px}.lvt small{color:#e9c9a8}
+.lvplayer{position:relative;width:100%;aspect-ratio:16/9;background:#000}.lvplayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.lvtabs{display:flex;gap:8px;padding:10px 14px 0}.lvtabs .chip{background:#2c0f0a;color:#fff;border-color:#4a1a10}.lvtabs .chip.on{background:#ea5a0c;border-color:#ea5a0c}
+#liveview .tkcard{width:calc(100% - 28px)}
 </style>
 </head>
 <body>
@@ -754,6 +780,8 @@ function foodHTML(t){ const f=TEMPLE_FOOD[t.id]||{}; const dk=pujaKey(t); const 
 function locNow(){ return LS.get("loc",null)||{name:"New Delhi",lat:28.61,lon:77.21,def:1} }
 function tzFor(l){ return l.lat>6&&l.lat<37&&l.lon>68&&l.lon<98?"Asia/Kolkata":undefined }
 function hm(d,l){ return d.toLocaleTimeString("en-IN",{timeZone:tzFor(l),hour:"numeric",minute:"2-digit"}) }
+function todayLine(){ const l=locNow(), p=panchang(l.lat,l.lon);
+  return `<details class="tdline"><summary><span>📅 <b>${esc(p.tithi.replace(/^(Shukla|Krishna) /,""))}</b>${p.vrat?` · <b class="vr">${esc(p.vrat[0])}</b>`:""}</span><span>⛔ Rahu ${hm(p.rahu[0],l)}–${hm(p.rahu[1],l)}</span></summary>${todayHTML()}</details>` }
 function todayHTML(){ const l=locNow(), p=panchang(l.lat,l.lon), g=gitaToday();
   const dt=new Date().toLocaleDateString("en-IN",{timeZone:tzFor(l),weekday:"long",day:"numeric",month:"long"});
   return `<div class="hsec today"><div class="tdhead"><div><h3 style="margin:0">Today · ${esc(dt)}</h3><p class="note" style="margin:2px 0 0">${esc(p.tithi.replace(/^(Shukla|Krishna) /,""))} tithi · ${esc(p.paksha.replace(" (","  paksha (").replace("  "," "))} · ${esc(p.nak)} nakshatra</p></div></div>
@@ -802,6 +830,76 @@ function drawShrine(){ const st=shState(), el=$("#shrine");
     if(a==="flowers"){ const P=$("#shPetals"); for(let k=0;k<18;k++){ const f=document.createElement("i"); f.textContent=["🌸","🌼","🏵️","🌺"][k%4]; f.style.left=(20+Math.random()*60)+"%"; f.style.animationDelay=(Math.random()*.9)+"s"; f.style.fontSize=(16+Math.random()*12)+"px"; P.appendChild(f); setTimeout(()=>f.remove(),3200) } mark("flowers") }
     if(a==="aarti"){ const pl=$("#shPlate"); pl.classList.remove("go"); void pl.offsetWidth; pl.classList.add("go"); S.classList.add("lit"); ringBell(.7); setTimeout(()=>ringBell(.6),1500); setTimeout(()=>ringBell(.5),3000); mark("aarti") }
     if(a==="chant"&&ch) speak(ch[0],"Chant") }) }
+
+
+// ---- v21: temple page as tabs
+const TABS=["s-short","s-visit","s-plan","s-book","s-diary","s-story","s-deity","s-arch","s-facts"];
+function tabify(t){ const sec=$("#panel .sec"); if(!sec) return; let g=null;
+  [...sec.children].forEach(el=>{ if(TABS.includes(el.id)) g=el.id; if(g) el.dataset.grp=g; });
+  const show=id=>{ $$("#panel [data-grp]").forEach(el=>el.classList.toggle("tabon",el.dataset.grp===id)); $$("#panel [data-j]").forEach(b=>b.classList.toggle("on",b.dataset.j===id)); sec.classList.add("tabbed"); const j=$("#jump"); if(j&&$("#panel").scrollTop>j.offsetTop) $("#panel").scrollTo({top:j.offsetTop}) };
+  $$("#panel [data-j]").forEach(b=>b.onclick=()=>{ show(b.dataset.j); const nx=document.getElementById(b.dataset.j); if(nx&&nx.nextElementSibling&&nx.nextElementSibling.tagName==="DETAILS") nx.nextElementSibling.open=true });
+  show("s-short") }
+
+// ---- v21: live darshan inside Tirtha
+function ytEmbed(t){ const y=LIVE_YT[t.id]; if(!y) return null; return y.startsWith("v:")?{live:`https://www.youtube.com/embed/${y.slice(2)}?autoplay=1&playsinline=1`}:{live:`https://www.youtube.com/embed/live_stream?channel=${y}&autoplay=1&playsinline=1`,recent:`https://www.youtube.com/embed/videoseries?list=UU${y.slice(2)}&playsinline=1`} }
+function liveOverlay(){ let el=$("#liveview"); if(!el){ el=document.createElement("div"); el.id="liveview"; document.body.appendChild(el) } if(el.style.display!=="flex"){ history.pushState({live:1},""); el.style.display="flex" } return el }
+function closeLive(fromPop){ const el=$("#liveview"); if(!el||el.style.display!=="flex") return; el.innerHTML=""; el.style.display="none"; if(!fromPop&&history.state&&history.state.live) history.back() }
+window.addEventListener("popstate",()=>closeLive(true));
+function liveList(){ return T.filter(t=>LIVE_DARSHAN[t.id]).sort((a,b)=>(!!LIVE_YT[b.id]-!!LIVE_YT[a.id])||fame(b)-fame(a)) }
+function openLive(){ const el=liveOverlay(), L=liveList();
+  el.innerHTML=`<div class="shtop"><button class="btn" id="lvX">✕</button><b>Live darshan</b><span></span></div>
+   <p class="note lvnote">Official streams from the temples themselves, played here in Tirtha. Streams run at the temple's aarti and darshan times; between them you can watch the latest recordings.</p>
+   <div class="lvlist">${L.map(t=>`<button class="lvrow" data-lv="${t.id}"><span class="lvimg" style="background-image:${t.img?`url('${imgUrl(t,250)}'),`:""}linear-gradient(135deg,${DCOL[t.de[0]]||"#a2683c"},#3a1c0c)"></span><span class="lvt"><b>${esc(t.n)}</b><small>${esc(t.town||t.di||t.s)} · ${LIVE_YT[t.id]?"▶ plays in Tirtha":"temple's own player"}</small></span></button>`).join("")}</div>`;
+  $("#lvX").onclick=()=>closeLive(); $$("[data-lv]").forEach(b=>b.onclick=()=>playLive(byId[b.dataset.lv],true)) }
+function playLive(t,fromList){ const el=liveOverlay(), e=ytEmbed(t), url=LIVE_DARSHAN[t.id];
+  el.innerHTML=`<div class="shtop"><button class="btn" id="lvBack">${fromList?"←":"✕"}</button><b>${esc(t.n)}</b><span></span></div>
+   <div class="lvplayer"><iframe id="lvFrame" src="${e?e.live:url}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+   ${e&&e.recent?`<div class="lvtabs"><button class="chip on" data-lvm="live">🔴 Live now</button><button class="chip" data-lvm="recent">▶ Latest darshan videos</button></div>`:""}
+   <p class="note lvnote">${e?(e.recent?"If it says the stream is offline, the temple isn't streaming right now: tap Latest darshan videos to watch the most recent aarti.":"A recorded darshan from the temple's channel."):"This is the temple's own live darshan page. Some temple sites don't allow playing inside other apps; if it stays blank, open it directly."}</p>
+   <div class="actions" style="padding:0 14px"><a class="btn" target="_blank" rel="noopener" href="${url}">Open the official page ↗</a><button class="btn" id="lvTemple">🛕 About this temple</button></div>`;
+  $("#lvBack").onclick=()=>{ if(fromList) openLive(); else closeLive() };
+  $("#lvTemple").onclick=()=>{ closeLive(); if(!curT||curT.id!==t.id) openTemple(t) };
+  $$("[data-lvm]").forEach(b=>b.onclick=()=>{ $$("[data-lvm]").forEach(x=>x.classList.toggle("on",x===b)); $("#lvFrame").src=b.dataset.lvm==="live"?e.live:e.recent }) }
+
+// ---- v21: paid darshan booking (official sites only) and my tickets
+function bookUrl(t){ return BOOK_URL[t.id]||(VISIT_RULES[t.id]||{}).site||null }
+function bookHTML(t){ const vp=(window.VIP_PASS||{})[t.id], ag=autoGuide(t), u=bookUrl(t), mine=ticketsOf(t.id);
+  const q=`https://www.google.com/search?q=${encodeURIComponent((t.n_en||t.n)+" "+(t.town||t.s)+" official darshan ticket booking")}`;
+  return `<div class="visit plan" id="s-book"><h3>🎟 Book a darshan</h3>
+   ${vp?`<ul>${vp.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p>${esc(ag.vip)}</p>`}
+   <div class="actions">${u?`<a class="btn primary" target="_blank" rel="noopener" href="${u}">Book on the official site ↗</a>`:`<a class="btn" target="_blank" rel="noopener" href="${q}">Find the official booking page ↗</a>`}</div>
+   <p class="note">${u?"Tickets are sold only by the temple itself. Booking needs your ID and phone number on their site; Tirtha never sees your payment.":"We don't have this temple's booking page. Only trust sites run by the temple or the government (often ending in .gov.in or .org of the trust), never agents."}</p>
+   <h3 style="margin-top:14px">My tickets for this temple</h3>
+   ${mine.length?mine.map(k=>`<div class="tkrow">${tkLine(k)}<button class="linkbtn" data-tkdel="${k.id}">Remove</button></div>`).join(""):`<p class="note">Booked already? Save the ticket here: Tirtha reminds you on the Home screen and keeps a photo of it for the gate.</p>`}
+   <details class="dform"><summary>＋ Save a ticket</summary>
+    <label>Type<input id="tkType" placeholder="e.g. Special Entry Darshan ₹300"></label>
+    <label>Date<input type="date" id="tkDate" value="${todayKey()}"></label><label>Reporting time<input type="time" id="tkTime"></label>
+    <label>Booking or ticket number<input id="tkRef"></label>
+    <label>People<input type="number" id="tkPpl" min="1" value="1"></label>
+    <label class="dph">📷 Photo or screenshot of the ticket<input type="file" accept="image/*" id="tkPhoto"></label><img id="tkPrev" alt="" style="display:none">
+    <button class="btn primary" id="tkSave">Save ticket</button></details></div>` }
+function allTickets(){ return LS.get("tickets",[]) }
+function ticketsOf(id){ return allTickets().filter(k=>k.tid===id).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)) }
+function nextTicket(){ const now=todayKey(); return allTickets().filter(k=>k.date>=now).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]||null }
+function tkWhen(k){ const d=new Date(k.date+"T"+(k.time||"12:00")); const days=Math.round((new Date(k.date)-new Date(todayKey()))/864e5);
+  return (days===0?"Today":days===1?"Tomorrow":d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}))+(k.time?" · "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"") }
+function tkLine(k){ return `<b>${esc(k.type||"Darshan")}</b> · ${esc(tkWhen(k))}${k.ppl>1?` · ${k.ppl} people`:""}${k.ref?`<br><span class="note">No. ${esc(k.ref)}</span>`:""}${k.photo?`<img class="tkimg" src="${k.photo}" alt="ticket">`:""}` }
+function ticketCard(k){ const t=byId[k.tid]; return `<button class="tkcard" data-i="${t?t.i:""}"><span class="tki">🎟</span><span><b>${esc(tkWhen(k))}: ${esc(t?t.n:"your darshan")}</b><small>${esc(k.type||"Darshan")}${k.ref?" · No. "+esc(k.ref):""} · carry the ID you booked with</small></span></button>` }
+function bindTicketCard(){ $$("#home .tkcard").forEach(b=>b.onclick=()=>{ const t=T[+b.dataset.i]; if(!t) return; openTemple(t); setTimeout(()=>{ const x=$('#panel [data-j="s-book"]'); if(x) x.click() },60) }) }
+function bindBook(t){ let photo=""; const ph=$("#tkPhoto"); if(ph) ph.onchange=async()=>{ if(ph.files[0]){ photo=await shrink(ph.files[0]); const p=$("#tkPrev"); p.src=photo; p.style.display="block" } };
+  const sv=$("#tkSave"); if(sv) sv.onclick=()=>{ const k={id:Date.now().toString(36),tid:t.id,type:$("#tkType").value.trim(),date:$("#tkDate").value,time:$("#tkTime").value,ref:$("#tkRef").value.trim(),ppl:+$("#tkPpl").value||1,photo};
+    if(!k.date){ $("#tkDate").focus(); return } const all=allTickets(); all.push(k); try{ LS.set("tickets",all) }catch(e){ k.photo=""; LS.set("tickets",all) } redrawBook(t) };
+  $$("#s-book [data-tkdel]").forEach(b=>b.onclick=()=>{ LS.set("tickets",allTickets().filter(k=>k.id!==b.dataset.tkdel)); redrawBook(t) }) }
+function redrawBook(t){ const el=$("#s-book"); const on=el.classList.contains("tabon"); el.outerHTML=bookHTML(t); const n=$("#s-book"); n.dataset.grp="s-book"; if(on) n.classList.add("tabon"); bindBook(t) }
+function clip(x,n){x=x||"";if(x.length<=n)return x;x=x.slice(0,n);return x.slice(0,Math.max(x.lastIndexOf(" "),n-15)).replace(/[,;:(\s]+$/,"")+"…"}
+function openBookList(){ const el=liveOverlay(); const L=T.filter(t=>bookUrl(t)).sort((a,b)=>fame(b)-fame(a)); const mine=allTickets().filter(k=>k.date>=todayKey()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  el.innerHTML=`<div class="shtop"><button class="btn" id="lvX">✕</button><b>Book darshan</b><span></span></div>
+   ${mine.length?`<h3 class="lvh">My upcoming tickets</h3>${mine.map(k=>ticketCard(k)).join("")}`:""}
+   <p class="note lvnote">Paid and free darshan passes are sold only by each temple's own site; agents are not allowed. Pick a temple to see its passes and prices, book on its official site, then save your ticket in Tirtha. For any other temple, open it and tap 🎟 Book.</p>
+   <div class="lvlist">${L.map(t=>`<button class="lvrow" data-bk="${t.id}"><span class="lvimg" style="background-image:${t.img?`url('${imgUrl(t,250)}'),`:""}linear-gradient(135deg,${DCOL[t.de[0]]||"#a2683c"},#3a1c0c)"></span><span class="lvt"><b>${esc(t.n)}</b><small>${esc(clip(((VIP_PASS[t.id]||{}).items||[""])[0],70))}</small></span></button>`).join("")}</div>`;
+  $("#lvX").onclick=()=>closeLive();
+  const go=id=>{ closeLive(); const t=byId[id]; openTemple(t); setTimeout(()=>{ const b=$('#panel [data-j="s-book"]'); if(b) b.click() },60) };
+  $$("[data-bk]").forEach(b=>b.onclick=()=>go(b.dataset.bk)); $$("#liveview .tkcard").forEach(b=>b.onclick=()=>{ const t=T[+b.dataset.i]; if(t) go(t.id) }) }
 
 // ---- pilgrimage diary (on this phone), linked with Antara's sankalpas on the same site
 function antaraSank(){ try{ return JSON.parse(localStorage.getItem("antar.sank")||"[]") }catch(e){ return [] } }
@@ -881,7 +979,7 @@ async function openTemple(t){
      <button class="close" id="xClose" aria-label="Close">✕</button>
      <div class="credit" id="credit">${t.img?`Photo: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(safeDecode(t.img.split("/").pop()))}">Wikimedia Commons</a> (see author &amp; licence)`:""}</div>
    </div>
-   <div class="jump" id="jump"><button data-j="s-short">⚡ In short</button>${visitHTML(t)?'<button data-j="s-visit">🧭 Visit guide</button>':""}<button data-j="s-plan">🎒 Plan visit</button><button data-j="s-diary">📔 Diary</button><button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
+   <div class="jump" id="jump"><button data-j="s-short">⚡ In short</button>${visitHTML(t)?'<button data-j="s-visit">🧭 Visit guide</button>':""}<button data-j="s-plan">🎒 Plan visit</button><button data-j="s-book">🎟 Book</button><button data-j="s-diary">📔 Diary</button><button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
    <div class="sec">
      <h2>${esc(t.n)}</h2>${t.n_en?`<div class="meta" data-notr style="font-size:13px">${esc(t.n_en)}</div>`:""}
      <div class="meta" style="font-size:14px">${esc(place)}</div>
@@ -889,13 +987,14 @@ async function openTemple(t){
      <div class="actions">
        <button class="btn primary" id="listenBtn">🔊 Listen</button>
        <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${t.la},${t.lo}">🧭 Directions</a>
-       ${LIVE_DARSHAN[t.id]?`<a class="btn live" target="_blank" rel="noopener" href="${LIVE_DARSHAN[t.id]}">📺 Live darshan</a>`:""}<button class="btn" id="tripBtn">${RT.via.some(v=>v.temple===t.id)?"✓ On my trip":"➕ Add to trip"}</button><button class="btn ${saved.has(t.id)?"on":""}" id="saveBtn">${saved.has(t.id)?"★ Saved":"☆ Save"}</button>
+       ${LIVE_DARSHAN[t.id]?`<button class="btn live" id="liveBtn">📺 Live darshan</button>`:""}<button class="btn ${saved.has(t.id)?"on":""}" id="saveBtn">${saved.has(t.id)?"★ Saved":"☆ Save"}</button><button class="btn" id="moreBtn">⋯</button><span class="moreacts" id="moreActs" hidden><button class="btn" id="tripBtn">${RT.via.some(v=>v.temple===t.id)?"✓ On my trip":"➕ Add to trip"}</button>
        <button class="btn ${visited.has(t.id)?"on":""}" id="visitBtn">${visited.has(t.id)?"✓ Visited":"Mark visited"}</button>
-       <button class="btn" id="shareBtn">Share</button>
+       <button class="btn" id="shareBtn">Share</button></span>
      </div>
      ${shortHTML(t)}
      ${visitHTML(t)}
      ${planHTML(t)}
+     ${bookHTML(t)}
      ${diaryHTML(t)}
      <div id="s-story"></div>
      ${sig.length?`<h3>Why it matters (on public record)</h3><ul style="margin:4px 0;padding-left:20px;line-height:1.6">${sig.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
@@ -918,7 +1017,10 @@ async function openTemple(t){
    </div>`;
   $("#sheet").style.display="block"; $("#panel").scrollTop=0;
   $("#xClose").onclick=()=>closeSheet();
-  $$("#panel [data-j]").forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.j); if(!el) return; const nx=el.nextElementSibling; if(nx&&nx.tagName==="DETAILS") nx.open=true; $("#panel").scrollTo({top:el.offsetTop-50,behavior:"smooth"})});
+  tabify(t);
+  $("#moreBtn").onclick=()=>{ const m=$("#moreActs"); m.hidden=!m.hidden };
+  const lb=$("#liveBtn"); if(lb) lb.onclick=()=>playLive(t);
+  bindBook(t);
   $("#tripBtn").onclick=e=>{ if(RT.via.some(v=>v.temple===t.id)){ switchTab("route"); return } if(RT.via.length>=8){ e.target.textContent="Trip is full (8 stops)"; return } RT.via.push({name:t.n,lat:t.la,lon:t.lo,temple:t.id}); LS.set("route",RT); e.target.textContent="✓ Added: open Trip"; e.target.onclick=()=>{closeSheet(); switchTab("route")} };
   $("#saveBtn").onclick=e=>{saved.has(t.id)?saved.delete(t.id):saved.add(t.id); LS.set("saved",[...saved]); e.target.classList.toggle("on"); e.target.textContent=saved.has(t.id)?"★ Saved":"☆ Save"};
   $("#visitBtn").onclick=e=>{visited.has(t.id)?visited.delete(t.id):visited.add(t.id); LS.set("visited",[...visited]); e.target.classList.toggle("on"); e.target.textContent=visited.has(t.id)?"✓ Visited":"Mark visited"};
@@ -1230,46 +1332,39 @@ function renderHome(){
   const sod=templeOfDay();
   const recent=LS.get("recent",[]).map(id=>byId[id]).filter(Boolean).slice(0,10);
   const mine=pref.deities.length?T.filter(t=>t.tier===3&&t.de.some(d=>pref.deities.includes(d))).sort((a,b)=>(b.bd.length+(b.book?1:0))-(a.bd.length+(a.book?1:0))).slice(0,12):[];
-  const books=T.filter(t=>t.book).slice(0,20);
+  const rail=mine.length?["For you",mine,true]:recent.length?["Recently viewed",recent,false]:null;
   const hr=new Date().getHours(); const greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
   const cnt=d=>T.filter(t=>t.de.includes(d)&&t.tier>=2).length;
+  const tk=nextTicket();
   $("#home").innerHTML=`
-   <div class="hhero">${HERO_ART}<div class="hht"><h2>${greet} 🙏</h2><p>Discover ${T.length.toLocaleString()} temples of India: their legends, their gods, and how to visit.</p></div></div>
-   <form class="hsearch" id="hs"><input id="hq" type="search" placeholder="Temple, town or deity, e.g. Madurai" autocomplete="off"><button>Search</button></form>
-   ${todayHTML()}
-   <button class="shrinecard" id="openShrine"><span class="sc-art">${shrineMini()}</span><div><b>My shrine</b><p>Light a diya, ring the bell, offer flowers and do aarti to your god, at home. ${shrineDays()?`🔥 ${shrineDays()} day${shrineDays()>1?"s":""} of puja`:""}</p></div></button>
-   ${liveHomeHTML()}
-   <div class="hsec"><h3>Start here</h3><div class="intents">
-     <button class="intent" style="background:linear-gradient(135deg,#ea5a0c,#f28a1c)" id="iNear"><span class="ic">📍</span><div><b>Temples near me</b><br><span>What's close by right now</span></div></button>
-     <button class="intent" style="background:linear-gradient(135deg,#8e1b12,#b8360f)" id="iTrip"><span class="ic">🛣️</span><div><b>Plan a trip</b><br><span>Temples along your road</span></div></button>
-     <button class="intent" style="background:linear-gradient(135deg,#e09a00,#f2b62e)" id="iJour"><span class="ic">🕉️</span><div><b>Famous journeys</b><br><span>Jyotirlingas, Char Dham…</span></div></button>
-     <button class="intent" style="background:linear-gradient(135deg,#4c6a7c,#6f8fa1)" id="iMap"><span class="ic">🗺️</span><div><b>Browse the map</b><br><span>Filter by deity or state</span></div></button>
-   </div></div>
-   <div class="hsec"><h3>Temple of the day</h3>
-     <div class="wdays">${WEEKDAY.map((w,k)=>`<button class="wd${k===new Date().getDay()?" on":""}" data-wd="${k}"><span>${LT(w.day.slice(0,3))}</span><i>${w.ic}</i></button>`).join("")}</div>
-     <p class="note" id="sodWhy" style="margin:8px 2px">${esc(sod._why)}</p>
-     <button class="feat card-like" id="sodCard" data-i="${sod.i}">${featInner(sod)}</button></div>
+   <div class="hhero slim">${HERO_ART}<div class="hht"><h2>${greet} 🙏</h2><p>${T.length.toLocaleString()} temples: their stories, and how to visit.</p></div></div>
+   <form class="hsearch" id="hs"><input id="hq" type="search" placeholder="Temple, town or deity" autocomplete="off"><button>Search</button></form>
+   ${todayLine()}
+   ${tk?ticketCard(tk):""}
+   <div class="tiles">
+     <button data-tile="near"><i>📍</i>Near me</button><button data-tile="trip"><i>🛣️</i>Plan a trip</button><button data-tile="live"><i>📺</i>Live darshan</button>
+     <button data-tile="shrine"><i>🪔</i>My shrine</button><button data-tile="book"><i>🎟️</i>Book darshan</button><button data-tile="journeys"><i>🕉️</i>Journeys</button>
+   </div>
+   <div class="hsec"><h3>Temple of the day <span class="note" style="font-weight:400;font-size:13px">${esc(WEEKDAY[new Date().getDay()].day)}</span></h3>
+     <button class="feat card-like" id="sodCard" data-i="${sod.i}">${featInner(sod)}</button><p class="note" id="sodWhy" style="margin:6px 2px 0">${esc(sod._why)}</p></div>
    ${festHomeHTML()}
-   <div class="hsec"><h3>What are you praying for?</h3><div class="hscroll">${INTENTS.map(i=>`<button class="pray" data-int="${i.k}"><span class="ic">${i.ic}</span>${esc(i.l)}</button>`).join("")}</div></div>
-   ${mine.length?`<div class="hsec"><h3>For you <button class="linkbtn" id="editPref">Change</button></h3><div class="hscroll">${mine.map(miniCard).join("")}</div></div>`:""}
-   ${recent.length?`<div class="hsec"><h3>Recently viewed</h3><div class="hscroll">${recent.map(miniCard).join("")}</div></div>`:""}
-   ${/TirthaApp/.test(navigator.userAgent)||!/Android/i.test(navigator.userAgent)?"":`<a class="appcard" href="Tirtha.apk" download><span>📲</span><div><b>Get the Android app</b><p>Install Tirtha like a normal app: opens without the browser and reads aloud with your phone's voice.</p></div></a>`}
-   <div class="hsec"><h3>Explore by deity</h3><div class="dgrid">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="dcell" data-dshow="${esc(d)}">${dface(d)}${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}<span class="note" style="font-size:10.5px">${cnt(d)}</span></button>`).join("")}</div></div>
-   <div class="hsec"><h3>Stories from your books <button class="linkbtn" id="allBooks">See all</button></h3><div class="hscroll">${books.map(miniCard).join("")}</div></div>
-   <div class="hsec"><h3>Browse by state</h3><div class="hscroll" style="flex-wrap:wrap">${[...new Set(T.map(t=>t.s))].sort().map(st=>`<button class="chip" data-hst="${esc(st)}">${esc(st)}</button>`).join("")}</div></div>
-   <div class="hsec"><p class="note">Tap any temple for its story, a visit guide (who goes, what to chant, what devotees pray for, what to look for), and 🔊 read-aloud. <button class="linkbtn" id="replay">Show the welcome again</button></p></div>`;
+   ${rail?`<div class="hsec"><h3>${rail[0]} ${rail[2]?'<button class="linkbtn" id="editPref">Change</button>':""}</h3><div class="hscroll">${rail[1].map(miniCard).join("")}</div></div>`:""}
+   <div class="hsec more"><h3>Explore</h3>
+     <details><summary>🙏 By deity</summary><div class="dgrid">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="dcell" data-dshow="${esc(d)}">${dface(d)}${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}<span class="note" style="font-size:10.5px">${cnt(d)}</span></button>`).join("")}</div></details>
+     <details><summary>🎯 What are you praying for?</summary><div class="hscroll" style="flex-wrap:wrap">${INTENTS.map(i=>`<button class="pray" data-int="${i.k}"><span class="ic">${i.ic}</span>${esc(i.l)}</button>`).join("")}</div></details>
+     <details><summary>📖 Stories from your books</summary><div class="hscroll">${T.filter(t=>t.book).slice(0,20).map(miniCard).join("")}</div><button class="linkbtn" id="allBooks">See all</button></details>
+     <details><summary>🗺️ By state</summary><div class="hscroll" style="flex-wrap:wrap">${[...new Set(T.map(t=>t.s))].sort().map(st=>`<button class="chip" data-hst="${esc(st)}">${esc(st)}</button>`).join("")}</div></details>
+   </div>
+   <p class="note homefoot">${/TirthaApp/.test(navigator.userAgent)||!/Android/i.test(navigator.userAgent)?"":`<a href="Tirtha.apk" download>📲 Get the Android app</a> · `}<button class="linkbtn" id="replay">Show the welcome again</button></p>`;
   $("#hs").onsubmit=e=>{e.preventDefault(); const v=$("#hq").value.trim(); if(v) goSearch(v)};
-  bindToday(); $("#openShrine").onclick=()=>openShrine();
-  const la=$("#liveAll"); if(la) la.onclick=()=>{ routeSet=null; F.deity=new Set(); F.state=new Set(); F.rel=new Set(); F.q=""; F.city=""; F.circuit=""; F.devi=""; F.tier=1; F.live=true; switchTab("explore"); setView("list"); apply(); };
-  $$("#home [data-fde]").forEach(b=>b.onclick=()=>{routeSet=null; F.deity=new Set([b.dataset.fde]); F.devi=""; switchTab("explore"); setView("list"); apply(true)});
-  $$("#home .wd").forEach(b=>b.onclick=()=>{ $$("#home .wd").forEach(x=>x.classList.toggle("on",x===b)); const t=templeOfDay(+b.dataset.wd); const c=$("#sodCard"); c.dataset.i=t.i; c.innerHTML=featInner(t); $("#sodWhy").textContent=LT(t._why) });
-  $("#iNear").onclick=()=>{switchTab("explore"); $("#nearBtn").click()};
-  $("#iTrip").onclick=()=>switchTab("route"); $("#iMap").onclick=()=>{switchTab("explore"); setView("map")};
-  $("#iJour").onclick=()=>switchTab("learn");
+  bindToday(); bindTicketCard();
+  const tiles={near:()=>{switchTab("explore"); $("#nearBtn").click()},trip:()=>switchTab("route"),live:()=>openLive(),shrine:()=>openShrine(),book:()=>openBookList(),journeys:()=>switchTab("learn")};
+  $$("[data-tile]").forEach(b=>b.onclick=()=>tiles[b.dataset.tile]());
+  $$("#home [data-fde]").forEach(b=>b.onclick=()=>{routeSet=null; F.deity=new Set([b.dataset.fde]); F.devi=""; F.live=false; switchTab("explore"); setView("list"); apply(true)});
   $$("[data-int]").forEach(b=>b.onclick=()=>openIntent(b.dataset.int));
-  $$("[data-hst]").forEach(b=>b.onclick=()=>{F.state=new Set([b.dataset.hst]); F.deity.clear(); F.circuit=""; F.city=""; F.q=""; $("#q").value=""; switchTab("explore"); setView("map"); apply(true)});
+  $$("[data-hst]").forEach(b=>b.onclick=()=>{F.state=new Set([b.dataset.hst]); F.deity.clear(); F.circuit=""; F.city=""; F.q=""; F.live=false; $("#q").value=""; switchTab("explore"); setView("map"); apply(true)});
   const ep=$("#editPref"); if(ep) ep.onclick=()=>showOnb(2);
-  $("#allBooks").onclick=()=>{F.q=""; $("#q").value=""; F.deity.clear(); F.state.clear(); F.circuit="book"; F.tier=1; switchTab("explore"); setView("list"); apply(true)};
+  $("#allBooks").onclick=()=>{F.q=""; $("#q").value=""; F.deity.clear(); F.state.clear(); F.circuit="book"; F.tier=1; F.live=false; switchTab("explore"); setView("list"); apply(true)};
   $("#replay").onclick=()=>showOnb(0);
   wireDShow();
 }
