@@ -351,6 +351,7 @@ details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,
 <script src="arch_temples.js"></script>
 <script src="visiting.js"></script>
 <script src="etiquette.js"></script>
+<script src="guide_all.js"></script>
 <script src="diagram.js"></script>
 <script>
 "use strict";
@@ -668,6 +669,8 @@ function planHTML(t){
   const nonHindu=/sikh|jain|buddh/i.test(t.r||"")||["sikh","jain","buddhist"].includes(dk);
   const dress=te.dress||r.dress||(!nonHindu&&se&&se.dress)||df.dress, dressGen=!te.dress&&!r.dress, dressState=dressGen&&!nonHindu&&se&&se.dress;
   const etq=te.etq||(!nonHindu&&se?se.etq:null), etqGen=!te.etq;
+  const ag=autoGuide(t), typ=`<span class="gen">Typical for ${esc(ag.typ)}</span>`, dlist=(r.darshan||[]).filter(x=>!vp||!/₹|paid|vip|special|quick|sugam|shighra|parimanik/i.test(x));
+  const godName=t.de.filter(d=>d!=="Folk / village deity").slice(0,2).join(" and ")||"village gods";
   const row=(ic,h,txt,gen)=>txt?`<div class="vrow"><span class="vi">${ic}</span><div><b>${h}</b><p>${esc(txt)}${gen?` <span class="gen">${gen==="state"?"General rule in "+esc(t.s):"General rule for "+(dk==="tamil"?"Tamil Nadu":dk==="kerala"?"Kerala":dk==="sikh"?"gurdwaras":dk==="jain"?"Jain temples":dk==="buddhist"?"Buddhist sites":"temples in this region")}</span>`:""}</p></div></div>`:"";
   const gr=t.g&&t.g!=="all"&&GRAHA[t.g]; const busy=gr&&gr.day?`${gr.day}s, the day of ${gr.name.split(",")[0]}`:BUSY_DAY[t.de.find(d=>BUSY_DAY[d])]; const crowd=r.crowd||(busy?`Busiest on ${busy}. For a calm darshan, go on another weekday, early in the morning right after opening.`:"Go early in the morning on a weekday, right after opening.");
   const fests=festsFor(t);
@@ -679,10 +682,11 @@ function planHTML(t){
    ${row("🚪","Who can enter",r.entry||df.entry,!r.entry&&df.entry)}
    ${row("👕","What to wear",dress,dressState?"state":dressGen&&dress)}
    ${row("📵","Phones and cameras",r.phone||df.phone,!r.phone&&df.phone)}
-   ${row("📅","Open",r.open||df.open,!r.open&&df.open)}
-   ${(r.darshan||[]).filter(x=>!vp||!/₹|paid|vip|special|quick|sugam|shighra|parimanik/i.test(x)).length?`<div class="vrow"><span class="vi">🎟</span><div><b>${vp?"Darshan":"Darshan and tickets"}</b><ul>${r.darshan.filter(x=>!vp||!/₹|paid|vip|special|quick|sugam|shighra|parimanik/i.test(x)).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
-   <div class="vrow vip"><span class="vi">🎫</span><div><b>VIP and quick darshan</b>${vp?`<ul>${vp.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${vp.tip?`<p class="vtip">⚠️ ${esc(vp.tip)}</p>`:""}`:`<p>${esc(VIP_DEFAULT)}</p>`}${vp&&(vp.free||vp.tip)?"":`<p class="note">${esc(VIP_ALWAYS)}</p>`}</div></div>
+   ${r.open||df.open?row("📅","Open",r.open||df.open,!r.open&&df.open):`<div class="vrow"><span class="vi">📅</span><div><b>Usual opening hours</b><p>${esc(ag.hours)} ${typ}</p></div></div>`}
+   <div class="vrow"><span class="vi">🎟</span><div><b>${vp?"Darshan":"Darshan and tickets"}</b><ul>${(dlist.length?dlist:ag.darshan).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${dlist.length?"":typ}</div></div>
+   <div class="vrow vip"><span class="vi">🎫</span><div><b>VIP and quick darshan</b>${vp?`<ul>${vp.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${vp.tip?`<p class="vtip">⚠️ ${esc(vp.tip)}</p>`:""}`:`<p>${esc(ag.vip)} ${typ}</p>`}${(vp?!vp.free&&!vp.tip:ag.passNote)?`<p class="note">${esc(VIP_ALWAYS)}</p>`:""}</div></div>
    ${etq&&etq.length?`<div class="vrow"><span class="vi">🙏</span><div><b>${etqGen?"Customs in "+esc(t.s):"Customs at this temple"}</b><ul>${etq.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
+   ${ag.etq.length?`<div class="vrow"><span class="vi">🪔</span><div><b>When you worship ${esc(godName)}</b><ul>${ag.etq.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
    ${row("⏰","Best time to avoid crowds",crowd)}
    ${fests.length?`<div class="vrow"><span class="vi">🎉</span><div><b>Festivals and special days</b><ul class="fests">${fests.map(f=>`<li${f.soon?' class="soon"':""}><span>${esc(monthsTxt(f.m))}</span> ${esc(f.n)}${f.soon?' <em>coming up</em>':""}${f.own?"":`<small> · ${esc(f.about)}</small>`}</li>`).join("")}</ul></div></div>`:""}
    ${foodHTML(t)}

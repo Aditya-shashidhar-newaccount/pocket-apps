@@ -110,7 +110,7 @@ window.STATE_ETQ = {
 "Assam":{dress:"Modest dress.",etq:["Shakti temples may still hold animal offerings on some days","Shoes off well before the temple steps"]},
 "Bihar":{dress:"Modest dress.",etq:["At Gaya, rites for ancestors (pind daan) are done at Vishnupad","At Bodh Gaya, walk clockwise round the Mahabodhi temple and keep quiet near meditators"]},
 "Jharkhand":{dress:"Modest dress.",etq:["Shravan Mondays at Baidyanath: kanwariyas carry Ganga water barefoot from Sultanganj"]},
-"Punjab":{dress:"Cover your head at every gurdwara; shoes off and feet washed.",etq:["Never point your feet at the Guru Granth Sahib","Langar is free for all; sit in rows on the floor"]},
+"Punjab":{dress:"Modest dress; covering the head is common, and required in any gurdwara you visit on the way.",etq:["Many Hindu temples here also serve a free langar-style meal on festival days","Devi temples are busiest in the two Navaratris"]},
 "Delhi":{dress:"Modest dress covering shoulders and knees.",etq:["Big temples like Akshardham ban phones and bags; use the cloakroom","Gurdwaras: head covered, shoes off"]},
 "Goa":{dress:"Modest dress; beachwear is not allowed in temples.",etq:["Goan temples have tall deepastambhas (lamp towers) lit on festival nights"]},
 "Sikkim":{dress:"Modest dress.",etq:["Walk clockwise round monasteries and spin prayer wheels clockwise","Ask before photographing monks or inside prayer halls"]},
