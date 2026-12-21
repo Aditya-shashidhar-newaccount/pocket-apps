@@ -298,7 +298,7 @@ details.lvl[open] summary .mute:after{transform:rotate(90deg)}
  <label for="rkSel">Reiki: time per hand position</label><select id="rkSel"><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select>
  <label for="voiceSel">Spoken instructions</label><select id="voiceSel"><option value="on">On</option><option value="off">Off (text only)</option></select>
  <label for="rateSel">Voice speed</label><select id="rateSel"><option value="0.75">Slow</option><option value="0.85">Calm (recommended)</option><option value="1">Normal</option></select>
- <label for="vPick">Guide voice</label><div class="row"><select id="vPick" style="flex:1"></select><button id="vTry" class="mini">Listen</button></div><p class="note" style="margin:.3em 0 0">Antara picks a calm, deeper voice where your phone has one. Pick another here if you prefer.</p>
+ <label for="vPick">Guide voice</label><div class="row"><select id="vPick" style="flex:1"></select><button id="vTry" class="mini">Listen</button></div><p class="note" style="margin:.3em 0 0">The recorded voice guides every lesson. Live counts and Sanskrit lines still use the phone voice.</p>
  <div id="keyBox"><label for="apiKey">Anthropic API key (only needed in the installed app, for adding books)</label><input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…"><p class="note">Stored only on this phone. Inside Claude no key is needed.</p></div>
  <div class="row" style="margin-top:12px"><button id="offline">Download all sounds for offline</button><span id="offMsg" class="note"></span></div>
  <div class="row" style="margin-top:12px"><button id="exportB">Back up my progress</button><label class="btnlike" style="margin:0"><input type="file" id="importB" accept=".json,application/json" class="hide">Restore a backup</label><span id="bkMsg" class="note"></span></div>
@@ -327,6 +327,7 @@ details.lvl[open] summary .mute:after{transform:rotate(90deg)}
 <script src="lifelong.js"></script>
 <script src="more.js"></script>
 <script src="moods.js"></script>
+<script src="voice.js"></script>
 <script src="chart.js"></script>
 <script>
 {
@@ -692,15 +693,27 @@ function awake(on){try{if(window.AntaraTTS)AntaraTTS.awake(!!on)}catch(e){}try{i
 const DEEP=/\b(male|rishi|ravi|prabhat|hemant|daniel|arthur|oliver|george|guy|ryan|thomas|aaron|fred|alex|madhur)\b/i;
 function voiceFor(lang){if(!('speechSynthesis' in window))return null;const vs=speechSynthesis.getVoices();const pick=LS.get('vname','');
  if(lang!=='hi'){const v=pick&&vs.find(x=>x.name===pick);if(v)return v;const m=vs.filter(x=>/^en/i.test(x.lang)&&DEEP.test(x.name)&&!/female/i.test(x.name));const best=m.find(x=>/en[-_]IN/i.test(x.lang))||m.find(x=>/en[-_]GB/i.test(x.lang))||m[0];if(best)return best}return lang==='hi'?(vs.find(v=>/^hi/i.test(v.lang))||vs.find(v=>/en[-_]IN/i.test(v.lang))):(vs.find(v=>/en[-_](IN|GB)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang)))}
+/* recorded natural voice: one file per guided line, named by a hash of its text (see voice.js) */
+function vkey(t){let h=0x811c9dc5;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+let recA=null,recDone=null;
+function playRec(k,text,lang){return new Promise(res=>{const a=recA=new Audio((window.VOICE?.dir||'audio/v/')+k+'.mp3');a.playbackRate=Math.min(1.25,Math.max(.8,+LS.get('rate','0.85')/0.85));
+ let fin=false,iv=null;const end=fb=>{if(fin)return;fin=true;clearInterval(iv);if(recA===a)recA=null;recDone=null;fb?sayPhone(text,lang).then(res):res()};recDone=()=>end(false);
+ a.onended=()=>end(false);a.onerror=()=>end(true);
+ iv=setInterval(()=>{if(fin)return;if(S&&S.paused){if(!a.paused)a.pause()}else if(a.paused&&a.currentTime>0&&!a.ended)a.play().catch(()=>{})},200);
+ a.play().catch(()=>end(true));setTimeout(()=>{if(!fin&&a.paused&&a.currentTime===0&&!(S&&S.paused))end(true)},8000)})}
+const useRec=()=>!LS.get('vname','')&&window.VOICE;
 async function say(text,lang,show=true){
  if(!text)return;if(lang!=='hi'&&show)$('pText').textContent=text;
  if(LS.get('voice','on')==='off')return wait(Math.min(12000,1500+text.length*(lang==='hi'?90:55)),1);
+ if(lang!=='hi'&&useRec()){const k=vkey(text);if(VOICE.keys.has(k))return playRec(k,text,lang)}
+ return sayPhone(text,lang)}
+async function sayPhone(text,lang){
  const rate=+LS.get('rate','0.85');
  if(NAT){return new Promise(r=>{const id='u'+(++natN);natWait[id]=r;try{NAT.speak(text,lang==='hi'?0.8:rate,lang==='hi'?'hi-IN':'en-IN',id)}catch(e){r()}setTimeout(()=>window.__antaraTTSDone(id),45000)})}
  if(tts){try{await tts.speak(text,{rate:lang==='hi'?0.8:rate,language:lang||'en'});return}catch(e){if(e?.code==='not_granted')tts=null;else return}}
  if('speechSynthesis' in window){return new Promise(r=>{const u=new SpeechSynthesisUtterance(text);u.rate=lang==='hi'?0.75:rate;u.pitch=lang==='hi'?.85:.88;u.lang=lang==='hi'?'hi-IN':'en-IN';const v=voiceFor(lang);if(v)u.voice=v;u.onend=u.onerror=()=>r();speechSynthesis.speak(u);setTimeout(r,40000)})}
  return wait(1500+text.length*55)}
-function hush(){try{if(NAT){NAT.stop();Object.keys(natWait).forEach(k=>window.__antaraTTSDone(k))}}catch(e){}try{tts?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function hush(){try{if(recA){recA.pause();recDone&&recDone()}}catch(e){}try{if(NAT){NAT.stop();Object.keys(natWait).forEach(k=>window.__antaraTTSDone(k))}}catch(e){}try{tts?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 
 /* ---------- figures ---------- */
 function bodySvg(view,hands){const fig=`<g fill="#2b3577" stroke="#5a66b5" stroke-width="2"><circle cx="100" cy="46" r="28"/><rect x="90" y="72" width="20" height="12" rx="4"/><path d="M58 92q42-14 84 0l-6 110h-72z"/><path d="M64 204h72l-6 90h-22l-8-60-8 60h-22z"/><path d="M58 94l-18 90 12 2 16-70M142 94l18 90-12 2-16-70"/></g>`;
@@ -930,7 +943,7 @@ function showChart(c,b){const S=CHART.SIGNS,R=CHART.RASHI,G=GRAHAS;const sug=CHA
 /* ---------- sounds + settings ---------- */
 $('sndList').innerHTML=Object.entries(SOUNDS).filter(([k,s])=>s.f).map(([k,s])=>`<button class="card" data-snd="${k}"><h3>${esc(s.n)}</h3><p>${s.bw?'Headphones':'Tap to preview 15 seconds'}</p></button>`).join('');
 $('sndList').onclick=e=>{const b=e.target.closest('[data-snd]');if(b)previewSound(b.dataset.snd)};
-$('credits').innerHTML=[...Object.values(SOUNDS).filter(s=>s.c).map(s=>s.c),BELL.c,'Hanuman Chalisa: Goswami Tulsidas, public domain; Awadhi text checked against two copies.','Mahavidya planet links: David Frawley, Tantric Yoga and the Wisdom Goddesses.','Birth chart: Swiss Ephemeris by Astrodienst (WebAssembly build @swisseph/browser, AGPL-3.0), with astronomy-engine (MIT) as a fallback.','Silva lessons follow The Silva Mind Control Method (Silva and Miele); Reiki follows Usui Reiki Ryoho and the Takata lineage.'].map(s=>`<li>${esc(s)}</li>`).join('');
+$('credits').innerHTML=[...Object.values(SOUNDS).filter(s=>s.c).map(s=>s.c),BELL.c,'Guide voice: recorded for Antara with Kokoro-82M (hexgrad, Apache 2.0 licence), voice "Michael", run through kokoro-onnx (MIT). Not a real person.','Hanuman Chalisa: Goswami Tulsidas, public domain; Awadhi text checked against two copies.','Mahavidya planet links: David Frawley, Tantric Yoga and the Wisdom Goddesses.','Birth chart: Swiss Ephemeris by Astrodienst (WebAssembly build @swisseph/browser, AGPL-3.0), with astronomy-engine (MIT) as a fallback.','Silva lessons follow The Silva Mind Control Method (Silva and Miele); Reiki follows Usui Reiki Ryoho and the Takata lineage.'].map(s=>`<li>${esc(s)}</li>`).join('');
 $('voiceSel').value=LS.get('voice','on');$('rateSel').value=['0.75','0.85','1'].includes(LS.get('rate','0.85'))?LS.get('rate','0.85'):'0.85';$('paceSel').value=LS.get('pace','day');$('preSel').value=LS.get('pre','120');$('rkSel').value=LS.get('rk','180');$('apiKey').value=LS.get('key','');
 $('voiceSel').onchange=e=>LS.set('voice',e.target.value);$('rateSel').onchange=e=>LS.set('rate',e.target.value);$('paceSel').onchange=e=>LS.set('pace',e.target.value);$('preSel').onchange=e=>LS.set('pre',e.target.value);$('rkSel').onchange=e=>LS.set('rk',e.target.value);$('apiKey').onchange=e=>LS.set('key',e.target.value.trim());
 if(inClaude)$('keyBox').classList.add('hide');
@@ -995,7 +1008,7 @@ async function removeBook(pid){books=books.filter(p=>p.id!==pid);LS.set('books',
 function fillVoices(){const sel=$('vPick');if(!sel)return;let list=[];
  try{if(window.AntaraTTS&&AntaraTTS.voices)list=JSON.parse(AntaraTTS.voices()).map(v=>({n:v.n,l:v.l}))}catch(e){}
  if(!list.length&&'speechSynthesis' in window)list=speechSynthesis.getVoices().filter(v=>/^(en|hi)/i.test(v.lang)).map(v=>({n:v.name,l:v.lang}));
- const cur=LS.get('vname','');sel.innerHTML='<option value="">Automatic: calm, deeper voice</option>'+list.map(v=>`<option value="${esc(v.n)}"${v.n===cur?' selected':''}>${esc(v.n)} (${esc(v.l)})</option>`).join('')}
+ const cur=LS.get('vname','');sel.innerHTML='<option value="">Natural recorded voice (recommended)</option><option value="__auto"'+(cur==='__auto'?' selected':'')+'>Phone voice: automatic</option>'+list.map(v=>`<option value="${esc(v.n)}"${v.n===cur?' selected':''}>${esc(v.n)} (${esc(v.l)})</option>`).join('')}
 setTimeout(fillVoices,800);if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=fillVoices;
 $('vPick').onchange=e=>{LS.set('vname',e.target.value);try{window.AntaraTTS&&AntaraTTS.setVoice&&AntaraTTS.setVoice(e.target.value)}catch(x){}};
 $('vTry').onclick=()=>{hush();say('Let the body settle. Breathe in slowly, and let the breath go.',null,false)};
