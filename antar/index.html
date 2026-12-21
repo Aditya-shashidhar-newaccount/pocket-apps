@@ -258,6 +258,35 @@ details.lvl[open] summary .mute:after{transform:rotate(90deg)}
 .lesson.locked .n{opacity:.6}
 .clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 .clamp3.open{-webkit-line-clamp:unset;display:block}
+
+/* mantras */
+.mrow{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 16px;text-align:left;color:var(--ink);min-height:60px}
+.mrow:last-child{border-bottom:0}
+.mrow i{width:10px;height:36px;border-radius:6px;flex:none;background:var(--pc)}
+.mrow span{flex:1;display:flex;flex-direction:column;min-width:0}
+.mrow small{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow em{font-style:normal;color:var(--mute);font-size:20px}
+.sitgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sitgrid button{min-height:48px;text-align:left;border-radius:14px;background:var(--card);border-color:transparent;font-size:14px}
+.jstat{display:flex;gap:16px;color:var(--mute);font-size:13px;margin:4px 0 12px}
+.jstat b{color:var(--ink);font-size:16px}
+#v-mantras .search input{width:100%}
+.motd{display:block;width:100%;text-align:left;background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 28%,var(--card)),var(--card));border:0;border-radius:20px;padding:16px 18px;color:var(--ink);margin:4px 0 6px}
+.motd small{color:var(--mute);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.motd b{display:block;font-size:20px;margin:6px 0 2px;font-weight:600}
+.motd span{color:var(--mute);font-size:14px}
+.thought{color:var(--mute);font-size:14px;margin:8px 4px 4px;font-style:italic}
+.thought small{font-style:normal;opacity:.8}
+.jtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.jtop select{width:auto}
+.jdev{text-align:center;font-size:20px;line-height:1.5;margin:18px 8px 6px}
+.jtap{position:relative;display:grid;place-items:center;width:min(86vw,340px);aspect-ratio:1;margin:10px auto 14px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pc) 22%,transparent),transparent 70%);border:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.jtap:active{transform:scale(.985)}
+.jtap .ring{position:absolute;inset:0;width:100%;height:100%}
+.jtap .ring circle{fill:#ffffff22}
+.jtap .ring circle.on{fill:var(--pc)}
+.jn{font-size:64px;font-family:Fraunces,serif;color:var(--ink);line-height:1}
+.jsub{position:absolute;bottom:26%;color:var(--mute);font-size:13px;max-width:60%;text-align:center}
 </style>
 </head>
 <body>
@@ -291,6 +320,9 @@ details.lvl[open] summary .mute:after{transform:rotate(90deg)}
  <p id="aiNote" class="note"></p>
 </section>
 <section id="v-sounds" class="hide"><h2>Sound library</h2><p class="mute">Tap to preview. Brainwave tones need headphones: each ear gets a slightly different pitch and the brain hears the difference as a slow pulse.</p><div class="grid" id="sndList"></div></section>
+<section id="v-mantras" class="hide"></section>
+<section id="v-mantra" class="hide"></section>
+<section id="v-japa" class="hide"></section>
 <section id="v-about" class="hide">
  <h2>Settings</h2>
  <label for="paceSel">Pace</label><select id="paceSel"><option value="day">One new lesson a day (recommended)</option><option value="open">Open everything now</option></select>
@@ -328,6 +360,7 @@ details.lvl[open] summary .mute:after{transform:rotate(90deg)}
 <script src="more.js"></script>
 <script src="moods.js"></script>
 <script src="voice.js"></script>
+<script src="mantras.js"></script>
 <script src="chart.js"></script>
 <script>
 {
@@ -374,10 +407,10 @@ function streak(ids){let s=0;for(let k=0;k<400;k++){const d=addDays(today(),-k);
 const practisedDays=()=>Object.keys(log).filter(d=>Object.keys(log[d]).length).length;
 
 /* ---------- views ---------- */
-const VIEWS=['today','calm','anx','mine','vedic','more','home','path','lesson','sank','chart','import','sounds','about'];
-const TABOF={path:'home',lesson:'home',anx:'today',calm:'more',vedic:'more',sank:'more',chart:'more',import:'more',sounds:'more',about:'more'};
+const VIEWS=['mantras','mantra','japa','today','calm','anx','mine','vedic','more','home','path','lesson','sank','chart','import','sounds','about'];
+const TABOF={mantras:'more',mantra:'more',japa:'more',path:'home',lesson:'home',anx:'today',calm:'more',vedic:'more',sank:'more',chart:'more',import:'more',sounds:'more',about:'more'};
 function show(v){if(v!=='today')document.body.classList.remove('on-today');for(const s of VIEWS)$('v-'+s).classList.toggle('hide',s!==v);for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.v===(TABOF[v]||v));scrollTo(0,0)}
-function go(v){if(v==='today')renderToday();if(v==='calm')renderCalm();if(v==='anx')renderAnx();if(v==='mine')renderMine();if(v==='vedic')renderVedic();if(v==='more')renderMore();if(v==='home')renderHome();if(v==='sank')renderSank();if(v==='chart')renderChart();show(v)}
+function go(v){if(window.__jpFin&&v!=='japa'){window.__jpFin();window.__jpFin=null}if(v==='mantras')renderMantras();if(v==='today')renderToday();if(v==='calm')renderCalm();if(v==='anx')renderAnx();if(v==='mine')renderMine();if(v==='vedic')renderVedic();if(v==='more')renderMore();if(v==='home')renderHome();if(v==='sank')renderSank();if(v==='chart')renderChart();show(v)}
 $('nav').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){if(v==='today')quizOpen=false;go(v)}};
 document.addEventListener('click',e=>{const t=e.target;
  const p=t.closest('[data-path]');if(p){openPath(p.dataset.path);return}
@@ -539,6 +572,7 @@ function pickBtn(p){const n=nextOf(p)||p.levels.flatMap(lv=>lv.lessons)[0];retur
 function miniRow(p,sub){return `<button class="lesson" data-path="${p.id}" style="--pc:${esc(p.color)}"><span class="n" style="background:${esc(p.color)};color:#141414">›</span><div><b>${esc(p.name)}</b><br><small class="clamp">${esc(sub)}</small></div></button>`}
 function forLine(hits){const lab=Object.fromEntries(QZ.why);return hits.length?'Good for: '+hits.map(h=>lab[h].toLowerCase()).join(', '):''}
 const QI={calm:['#7fd1ae','<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 14h15a3 3 0 1 1-3 3"/><path d="M3 19h7"/>'],
+ mantras:['#ffcf6b','<circle cx="12" cy="12" r="8" stroke-dasharray="1.5 2.2"/><circle cx="12" cy="20" r="1.8"/><path d="M12 8v4l2 2"/>'],
  sank:['#ffb36b','<path d="M12 3c2.5 4 4 6 4 9a4 4 0 0 1-8 0c0-3 1.5-5 4-9z"/><path d="M5 20h14l-2 2H7z"/>'],
  vedic:['#a9a2ff','<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/>'],
  chart:['#f5c76a','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18M21 3L3 21M12 3l9 9-9 9-9-9z"/>'],
@@ -588,10 +622,10 @@ function renderToday(){const el=$('v-today'),tk=today(),qa=LS.get('quiz',null);
  const pinL=pins.map(id=>IDX[id]).filter(Boolean);
  const sp=isHindu(qa)&&LF.special();const spP=sp?sp.paths.map(id=>ALL.find(p=>p.id===id)).filter(Boolean):[];const spMine=spP.find(p=>my.includes(p))||spP[0];
  const spHtml=spMine?`<button class="item" data-path="${esc(spMine.id)}" style="width:100%;text-align:left;color:var(--ink)"><span class="tick" style="background:${esc(spMine.color)};color:#141414">☾</span><div><b>Today is ${esc(sp.name)}</b><br><small>A special day for ${esc(spP.map(p=>p.name).join(', '))}. ${my.includes(spMine)?'Add an extra mala today.':'Tap to see the practice.'}</small></div><span class="mute">›</span></button>`:'';
- const Q=isHindu(qa)?[['calm','Calm now'],['sank','Sankalpa'],['vedic','Planets'],['chart','Birth chart']]:[['calm','Calm now'],['p:sleep','Sleep'],['p:focus','Focus'],(qa.why||[]).includes('planets')?['vedic','Planets']:['sounds','Sounds']];
+ const Q=isHindu(qa)?[['calm','Calm now'],['mantras','Mantras'],['sank','Sankalpa'],['vedic','Planets']]:[['calm','Calm now'],['p:sleep','Sleep'],['p:focus','Focus'],(qa.why||[]).includes('planets')?['vedic','Planets']:['sounds','Sounds']];
  const hin=isHindu(qa);
  el.innerHTML=`${skyHtml(hin)}${top}
- ${spHtml}<div class="sub" style="margin-top:6px">How do you feel?</div><div class="chips moodchips">${(window.MOOD_LIST||[]).map(m=>`<button data-mood="${m.id}" aria-pressed="${m.id===moodSel}" style="--mc:${m.color}">${esc(m.name)}</button>`).join('')}</div><div id="moodBox">${moodPanel()}</div>
+ ${spHtml}${hin?(()=>{const m=mantraOfDay(),th=thoughtOfDay();return `<button class="motd" data-mantra="${m.id}" style="--pc:${m.color}"><small>Mantra of the day · ${esc(m.d)}</small><b lang="sa">${esc(m.dev)}</b><span>${esc(m.lat)}</span></button><p class="thought">“${esc(th[0])}” <small>${esc(th[1])}</small></p>`})():''}<div class="sub" style="margin-top:6px">How do you feel?</div><div class="chips moodchips">${(window.MOOD_LIST||[]).map(m=>`<button data-mood="${m.id}" aria-pressed="${m.id===moodSel}" style="--mc:${m.color}">${esc(m.name)}</button>`).join('')}</div><div id="moodBox">${moodPanel()}</div>
  <div class="quick" style="margin-top:14px">${Q.map(([k,t])=>{const pk=k.startsWith('p:')?k.slice(2):null,ik=pk?(pk==='sleep'?'moon':'focus'):k;return `<button ${pk?`data-path="${pk}"`:`data-go="${k}"`} style="--qc:${QI[ik][0]}"><i>${qicon(ik)}</i>${t}</button>`}).join('')}</div>
  ${due.length?`<div class="sub">Sankalpa today</div>${due.map(s=>sankRow(s)).join('')}`:''}
  ${pinL.length?`<div class="sub">Daily practice</div>${pinL.map(f=>{const ok=log[tk]?.[f.l.id];return `<div class="item"><span class="tick ${ok?'ok':''}">${ok?'✓':''}</span><div><b>${esc(f.l.title)}</b><br><small>${esc(f.p.name)}</small></div><button class="mini${ok?'':' pri'}" data-lesson="${f.l.id}">${ok?'Again':'Begin'}</button></div>`}).join('')}`:''}
@@ -600,7 +634,7 @@ function renderToday(){const el=$('v-today'),tk=today(),qa=LS.get('quiz',null);
  $('qzRedo').onclick=()=>{quizOpen=true;qzStep=1;qzDraft=null;renderToday()}}
 const APP=/AntaraApp\//.test(navigator.userAgent);
 const LOCK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-function renderMore(){const rows=[['calm','Calm now','Quick practices for anxious moments'],['sank','Sankalpa','Your vows and daily counts'],['vedic','Vedic route','Heal your planets'],['chart','Birth chart','Your chart reading'],['import','Add a book','Turn a book into a course'],['sounds','Sounds','Preview the sound library'],['about','Settings','Pace, voice, backup']];
+function renderMore(){const rows=[['calm','Calm now','Quick practices for anxious moments'],['mantras','Mantras and japa counter','Find a mantra for what is going on, then count it'],['sank','Sankalpa','Your vows and daily counts'],['vedic','Vedic route','Heal your planets'],['chart','Birth chart','Your chart reading'],['import','Add a book','Turn a book into a course'],['sounds','Sounds','Preview the sound library'],['about','Settings','Pace, voice, backup']];
  $('v-more').innerHTML=`<h1 style="margin-top:8px">More</h1><div class="menu">${rows.map(([v,t,sub])=>`<button class="item" data-go="${v}" style="--qc:${QI[v][0]}"><span class="ic">${qicon(v)}</span><div><b>${t}</b><br><small>${sub}</small></div><span class="mute">›</span></button>`).join('')}${APP||inClaude?'':`<a class="item" href="Antara.apk" download style="color:var(--ink);text-decoration:none;--qc:${QI.apk[0]}"><span class="ic">${qicon('apk')}</span><div><b>Android app</b><br><small>Install Antara as an app on an Android phone</small></div><span class="mute">↓</span></a>`}</div>`}
 function renderMine(){const my=myPaths();const act=my.filter(p=>nextOf(p)),fin=my.filter(p=>!nextOf(p));
  $('v-mine').innerHTML=`<h1 style="margin-top:8px">My courses</h1><p class="mute">Courses you have taken up. Open any lesson and its course is added here; remove one from its page.</p>
@@ -1015,9 +1049,76 @@ $('vTry').onclick=()=>{hush();say('Let the body settle. Breathe in slowly, and l
 try{window.AntaraTTS&&AntaraTTS.setVoice&&AntaraTTS.setVoice(LS.get('vname',''))}catch(e){}
 setTimeout(syncReminders,1500);
 window.__antaraGo=v=>{if(VIEWS.includes(v))go(v)};
+/* ---------- mantra library, finder and japa counter ---------- */
+const MT=window.MANTRAS||[],MSIT=window.MANTRA_SIT||[];
+let mq='',msit=null,mCur=null,jp=null;
+const MBYID=Object.fromEntries(MT.map(m=>[m.id,m]));
+const jpData=()=>LS.get('japa',{log:{},fav:[],custom:[]});
+function jpSave(d){LS.set('japa',d)}
+function jpToday(d){return Object.values(d.log[today()]||{}).reduce((a,b)=>a+b,0)}
+function jpTotal(d){let t=0;for(const k in d.log)for(const v of Object.values(d.log[k]))t+=v;return t}
+function jpStreak(d){let n=0;const dt=new Date();for(;;){const k=dt.toISOString().slice(0,10);const has=d.log[k]&&Object.values(d.log[k]).some(v=>v>0);if(!has){if(n===0&&k===today()){dt.setDate(dt.getDate()-1);continue}break}n++;dt.setDate(dt.getDate()-1)}return n}
+function mFind(q){q=q.toLowerCase().trim();if(!q)return{sits:[],ms:[]};const words=q.split(/[^a-z\u0900-\u097f]+/).filter(w=>w.length>2);
+ const sits=MSIT.filter(s=>words.some(w=>s.words.some(x=>x.startsWith(w)||w.startsWith(x)&&x.length>3))||s.name.toLowerCase().includes(q));
+ const ms=MT.filter(m=>(m.name+' '+m.d+' '+m.lat+' '+m.dev).toLowerCase().includes(q)||sits.some(s=>m.tags.includes(s.id)));
+ return{sits,ms}}
+function mRow(m){const fav=jpData().fav.includes(m.id);return `<button class="mrow" data-mantra="${m.id}" style="--pc:${m.color}"><i></i><span><b>${esc(m.name)}${fav?' ★':''}</b><small lang="sa">${esc(m.dev.length>46?m.dev.slice(0,44)+'…':m.dev)}</small></span><em>›</em></button>`}
+function mantraOfDay(){const wd=new Date().getDay();const pool=MT.filter(m=>m.day===wd&&m.n>=108);const d=new Date();const i=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%Math.max(1,pool.length);return pool[i]||MBYID.om}
+function thoughtOfDay(){const T=window.MANTRA_THOUGHT||[];const d=new Date();return T[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%T.length]||['','']}
+function renderMantras(){const el=$('v-mantras');const d=jpData();const r=mFind(mq);
+ const sit=msit&&MSIT.find(s=>s.id===msit);
+ let body='';
+ if(mq.trim()){body=r.sits.length?`<div class="chips">${r.sits.map(s=>`<button data-msit="${s.id}">${esc(s.name)}</button>`).join('')}</div>`:'';body+=r.ms.length?`<div class="glist">${r.ms.slice(0,30).map(mRow).join('')}</div>`:'<p class="note">Nothing matched. Try a simpler word, like job, exam, sleep or fear.</p>'}
+ else if(sit){const ms=MT.filter(m=>m.tags.includes(sit.id));body=`<div class="sub" style="margin-top:6px">${esc(sit.name)}<button class="link" data-msit="">All situations</button></div><div class="glist">${ms.map(mRow).join('')}</div>`}
+ else{const fav=d.fav.map(id=>MBYID[id]).filter(Boolean);
+  body=`${fav.length?`<div class="sub">Your mantras</div><div class="glist">${fav.map(mRow).join('')}</div>`:''}
+  <div class="sub">What is going on?</div><div class="sitgrid">${MSIT.map(s=>`<button data-msit="${s.id}">${esc(s.name)}</button>`).join('')}</div>
+  <div class="sub">All mantras</div><div class="glist">${MT.map(mRow).join('')}</div>`}
+ el.innerHTML=`<button data-go="${isHindu(LS.get('quiz',null))?'today':'more'}">← Back</button><h1 style="margin-top:14px">Mantras</h1>
+ <div class="jstat"><span><b>${jpToday(d)}</b> today</span><span><b>${jpTotal(d).toLocaleString()}</b> in all</span><span><b>${jpStreak(d)}</b> day${jpStreak(d)===1?'':'s'} in a row</span></div>
+ <div class="search"><input id="mq" type="search" value="${esc(mq)}" placeholder="What's going on? Exam, job, sleep, fear…" aria-label="Find a mantra"></div>
+ ${body}<p class="note" style="margin-top:18px">${esc(window.MANTRA_NOTE||'')}</p>`;
+ const i=$('mq');i.oninput=e=>{mq=e.target.value;msit=null;const pos=i.selectionStart;renderMantras();const j=$('mq');j.focus();try{j.setSelectionRange(pos,pos)}catch(x){}}}
+let mAudio=null;
+function mPlay(id,btn,loop){if(mAudio){mAudio.pause();mAudio=null}const a=mAudio=new Audio('audio/m/'+id+'.mp3');a.loop=!!loop;a.play().catch(()=>{const m=MBYID[id];if(m)say(m.dev,'hi',false)});if(btn){btn.textContent='■ Stop';a.onended=()=>{btn.textContent='▶ Listen'}}return a}
+function mStop(){if(mAudio){mAudio.pause();mAudio=null}}
+function openMantra(id){const m=MBYID[id];if(!m)return;mCur=id;mStop();const d=jpData();const fav=d.fav.includes(id);const done=Object.values(d.log).reduce((a,x)=>a+(x[id]||0),0);
+ const day=m.day!=null?WEEKDAYS[m.day].d:null;
+ $('v-mantra').innerHTML=`<div class="lhero art" style="--pc:${m.color}"><button class="mini" data-go="mantras">← Mantras</button><h1>${esc(m.name)}</h1><p class="note">${esc(m.d)}${day?' · best on '+esc(day):''} · ${m.n} times${done?' · you have chanted '+done.toLocaleString():''}</p></div>
+ <div class="mantra"><div class="dev" lang="sa">${esc(m.dev)}</div><div class="txt">${esc(m.lat)}</div></div>
+ <p>${esc(m.mean)}</p>
+ <div class="row"><button class="pri" data-japa="${m.id}">${PLAY} Chant ${m.n} times</button><button id="mListen">▶ Listen</button><button id="mFav" aria-pressed="${fav}">${fav?'★ Saved':'☆ Save'}</button></div>
+ <details class="guide"><summary>How to chant it</summary><ol><li>Sit facing east or north if you can. A few slow breaths first.</li><li>Listen once to the pronunciation, then chant softly, in a whisper, or in the mind. All three count; the mind is said to be the strongest.</li><li>Keep a steady pace. One mala is 108; ${m.n<108?`this one is usually said ${m.n} times`:'start with one mala a day and add more when it feels natural'}.</li><li>Sit quietly for a minute at the end.</li></ol></details>
+ <details class="guide"><summary>Make it a daily practice</summary><p style="margin-top:0">Take a sankalpa: a set count for a set number of days, with reminders at the times you choose.</p><p><button data-newsank='${esc(JSON.stringify({path:'',mantra:m.lat,dev:m.dev,count:m.n>=108?108:m.n,days:21,weekdays:m.day!=null?[]:[],why:m.name}))}'>Take a sankalpa with this mantra</button></p></details>
+ <p class="note">Source: ${esc(m.src)}. Pronunciation is a computer voice reading the Sanskrit letter by letter; follow a teacher where you have one.</p>`;
+ $('mListen').onclick=e=>{if(mAudio){mStop();e.target.textContent='▶ Listen'}else mPlay(id,e.target)};
+ $('mFav').onclick=()=>{const d=jpData();d.fav=d.fav.includes(id)?d.fav.filter(x=>x!==id):[id,...d.fav];jpSave(d);openMantra(id)};
+ show('mantra')}
+function beadRing(n,goal){const N=Math.min(goal,108),k=n%N||(n&&n%N===0?N:0);let s='';for(let i=0;i<N;i++){const a=i/N*Math.PI*2-Math.PI/2;s+=`<circle cx="${(100+Math.cos(a)*86).toFixed(1)}" cy="${(100+Math.sin(a)*86).toFixed(1)}" r="${N>60?3.2:5}" class="${i<k?'on':''}"/>`}return `<svg viewBox="0 0 200 200" class="ring">${s}</svg>`}
+function openJapa(id){const m=MBYID[id];if(!m)return;mStop();const d=jpData();const goal=+LS.get('jgoal',108);
+ jp={id,n:0,goal,along:false};
+ $('v-japa').innerHTML=`<div class="jtop"><button class="mini" id="jBack">← ${esc(m.name)}</button><select id="jGoal" aria-label="Goal">${[11,21,27,54,108,216,324,540,1008].map(g=>`<option${g===goal?' selected':''}>${g}</option>`).join('')}</select></div>
+ <div class="jdev" lang="sa">${esc(m.dev)}</div>
+ <button id="jTap" class="jtap" style="--pc:${m.color}" aria-label="Count one repetition">${beadRing(0,goal)}<span class="jn" id="jN">0</span><span class="jsub" id="jSub">of ${goal} · tap anywhere here</span></button>
+ <div class="row" style="justify-content:center;gap:10px"><button id="jUndo" class="mini">−1</button><button id="jAlong" class="mini">▶ Chant along</button><button id="jDone" class="mini pri">Finish</button></div>
+ <p class="note" style="text-align:center" id="jMsg">Chant along plays the mantra again and again and counts each round for you.</p>`;
+ const upd=()=>{$('jN').textContent=jp.n;$('jSub').textContent=jp.n>=jp.goal?`Goal reached · ${Math.floor(jp.n/108)?Math.floor(jp.n/108)+' mala'+(Math.floor(jp.n/108)>1?'s':'')+' · ':''}keep going or finish`:`of ${jp.goal}${jp.n>=108?' · '+Math.floor(jp.n/108)+' mala'+(Math.floor(jp.n/108)>1?'s':''):''}`;$('jTap').querySelector('svg').outerHTML=beadRing(jp.n,jp.goal)};
+ const add=k=>{jp.n=Math.max(0,jp.n+k);if(k>0){try{navigator.vibrate&&navigator.vibrate(jp.n%108===0||jp.n===jp.goal?[90,60,90]:12)}catch(e){}if(jp.n===jp.goal||jp.n%108===0)bell();else if(!jp.along)tick(520)}upd()};
+ $('jTap').onclick=()=>add(1);$('jUndo').onclick=()=>add(-1);
+ $('jGoal').onchange=e=>{jp.goal=+e.target.value;LS.set('jgoal',jp.goal);upd()};
+ $('jAlong').onclick=e=>{if(jp.along){jp.along=false;mStop();e.target.textContent='▶ Chant along';awake(false);return}jp.along=true;awake(true);e.target.textContent='■ Stop';const a=mPlay(id,null,false);const again=()=>{if(!jp||!jp.along)return;add(1);if(jp.n>=jp.goal){jp.along=false;$('jAlong').textContent='▶ Chant along';awake(false);return}setTimeout(()=>{if(jp&&jp.along){const b=mPlay(id,null,false);b.onended=again}},700)};a.onended=again};
+ const fin=()=>{if(jp&&jp.n>0){const d=jpData();const k=today();d.log[k]=d.log[k]||{};d.log[k][id]=(d.log[k][id]||0)+jp.n;jpSave(d)}const n=jp?jp.n:0;jp=null;mStop();awake(false);return n};
+ $('jDone').onclick=()=>{const n=fin();openMantra(id);if(n){const p=document.createElement('p');p.className='note';p.textContent=`Saved: ${n} repetitions today. Well done.`;$('v-mantra').insertBefore(p,$('v-mantra').children[1])}};
+ $('jBack').onclick=()=>{fin();openMantra(id)};
+ window.__jpFin=fin;
+ show('japa')}
+document.addEventListener('click',e=>{const t=e.target;const a=t.closest('[data-mantra]');if(a){openMantra(a.dataset.mantra);return}
+ const j=t.closest('[data-japa]');if(j){openJapa(j.dataset.japa);return}
+ const s=t.closest('[data-msit]');if(s){msit=s.dataset.msit||null;mq='';renderMantras();scrollTo(0,0)}});
+
 window.__antaraBack=()=>{if($('player').classList.contains('on'))return true;const cur=VIEWS.find(v=>!$('v-'+v).classList.contains('hide'));if(!cur||cur==='today')return false;
  if(cur==='lesson'){const b=document.querySelector('#v-lesson [data-backpath]');if(b){openPath(b.dataset.backpath);return true}}
- if(cur==='path'){go('home');return true}const t=TABOF[cur];go(t&&t!=='home'?t:'today');return true};
+ if(cur==='path'){go('home');return true}if(cur==='japa'){const id=jp&&jp.id;window.__jpFin&&window.__jpFin();window.__jpFin=null;openMantra(id||mCur);return true}if(cur==='mantra'){go('mantras');return true}if(cur==='mantras'){go(isHindu(LS.get('quiz',null))?'today':'more');return true}const t=TABOF[cur];go(t&&t!=='home'?t:'today');return true};
 new MutationObserver(()=>{const b=$('pPause'),pa=b.textContent==='Resume';b.classList.toggle('paused',pa);b.setAttribute('aria-label',pa?'Resume':'Pause')}).observe($('pPause'),{childList:true,characterData:true,subtree:true});
 renderToday();if(location.hash==='#sank'&&LS.get('quiz',null))go('sank');
 if(!inClaude&&'serviceWorker' in navigator){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
