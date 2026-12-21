@@ -120,6 +120,9 @@ details.step .si{font-size:20px}details.step p{margin:0 0 10px;line-height:1.55}
 #wiki h4{margin:14px 0 4px;font-size:15px}
 .rmodes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .routepanel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.via .row button[disabled]{opacity:.35}
+.vstop{margin:10px 2px 4px;padding:8px 12px;border-radius:10px;background:#fff4e5;border-left:4px solid #ea5a0c;font-weight:600;font-size:15px}
+.vstop small{font-weight:400;color:var(--soft);margin-left:6px}
 .sugg{background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:4px;max-height:200px;overflow:auto}
 .sugg div{padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
 
@@ -788,7 +791,7 @@ async function openTemple(t){
      <div class="actions">
        <button class="btn primary" id="listenBtn">🔊 Listen</button>
        <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${t.la},${t.lo}">🧭 Directions</a>
-       <button class="btn ${saved.has(t.id)?"on":""}" id="saveBtn">${saved.has(t.id)?"★ Saved":"☆ Save"}</button>
+       <button class="btn" id="tripBtn">${RT.via.some(v=>v.temple===t.id)?"✓ On my trip":"➕ Add to trip"}</button><button class="btn ${saved.has(t.id)?"on":""}" id="saveBtn">${saved.has(t.id)?"★ Saved":"☆ Save"}</button>
        <button class="btn ${visited.has(t.id)?"on":""}" id="visitBtn">${visited.has(t.id)?"✓ Visited":"Mark visited"}</button>
        <button class="btn" id="shareBtn">Share</button>
      </div>
@@ -818,6 +821,7 @@ async function openTemple(t){
   $("#sheet").style.display="block"; $("#panel").scrollTop=0;
   $("#xClose").onclick=()=>closeSheet();
   $$("#panel [data-j]").forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.j); if(!el) return; const nx=el.nextElementSibling; if(nx&&nx.tagName==="DETAILS") nx.open=true; $("#panel").scrollTo({top:el.offsetTop-50,behavior:"smooth"})});
+  $("#tripBtn").onclick=e=>{ if(RT.via.some(v=>v.temple===t.id)){ switchTab("route"); return } if(RT.via.length>=8){ e.target.textContent="Trip is full (8 stops)"; return } RT.via.push({name:t.n,lat:t.la,lon:t.lo,temple:t.id}); LS.set("route",RT); e.target.textContent="✓ Added: open Trip"; e.target.onclick=()=>{closeSheet(); switchTab("route")} };
   $("#saveBtn").onclick=e=>{saved.has(t.id)?saved.delete(t.id):saved.add(t.id); LS.set("saved",[...saved]); e.target.classList.toggle("on"); e.target.textContent=saved.has(t.id)?"★ Saved":"☆ Save"};
   $("#visitBtn").onclick=e=>{visited.has(t.id)?visited.delete(t.id):visited.add(t.id); LS.set("visited",[...visited]); e.target.classList.toggle("on"); e.target.textContent=visited.has(t.id)?"✓ Visited":"Mark visited"};
   $("#shareBtn").onclick=async()=>{const url=location.href.split("#")[0]+"#t="+encodeURIComponent(t.id); try{ if(navigator.share) await navigator.share({title:t.n,text:`${t.n}, ${place}`,url}); else {await navigator.clipboard.writeText(url); $("#shareBtn").textContent="Link copied"} }catch(e){}};
@@ -915,13 +919,14 @@ function switchTab(k){
 }
 
 // ----- route
-const RT=Object.assign({from:null,to:null,km:15,mode:"top",gods:[],max:12},LS.get("route",{}));
+const RT=Object.assign({from:null,to:null,via:[],km:15,mode:"top",gods:[],max:12},LS.get("route",{})); if(!Array.isArray(RT.via)) RT.via=[];
+let viaLayer=null;
 let routeAll=null;
 const RMODES=[["top","⭐ Must-see","The most famous temples on the way: big pilgrim sites, famous circuits, book stories, UNESCO and ASI monuments."],
  ["unique","🏛 Old & unique","Ancient, protected or unusual temples: very old dates, cave and rock-cut shrines, rare styles."],
  ["gods","🙏 My gods","Only the deities you pick below, best-known first."],
  ["all","All temples","Every temple within reach of the road. Can be hundreds."]];
-function fame(t){let f=(t.book?5:0)+t.bd.length*4+(TEMPLE_VISIT[t.id]?5:0)+(t.hz===3?6:t.hz*2)+(t.tier===3?2:0)+(t.img?1:0); const y=typeof t.y==="number"?t.y:+(String(t.y||"").match(/-?\d{3,4}/)||[])[0]; if(y&&y<1000) f+=2; else if(y&&y<1500) f+=1; return f}
+function fame(t){let f=(t.book?5:0)+t.bd.length*4+(TEMPLE_VISIT[t.id]?5:0)+((window.TEMPLE_ETQ||{})[t.id]||(window.VIP_PASS||{})[t.id]?4:0)+(t.hz===3?6:t.hz*2)+(t.tier===3?2:0)+(t.img?1:0); const y=typeof t.y==="number"?t.y:+(String(t.y||"").match(/-?\d{3,4}/)||[])[0]; if(y&&y<1000) f+=2; else if(y&&y<1500) f+=1; return f}
 function uniq(t){let u=0; const y=typeof t.y==="number"?t.y:+(String(t.y||"").match(/-?\d{3,4}/)||[])[0];
   if(y&&y<700) u+=5; else if(y&&y<1100) u+=4; else if(y&&y<1400) u+=2;
   if(t.hz>=2) u+=3; if(t.hz===3) u+=2; if(/cave|rock[- ]cut|monolith|guha|gumpha|leni|ratha/i.test((t.n_en||t.n)+" "+(t.st||""))) u+=4;
@@ -929,10 +934,16 @@ function uniq(t){let u=0; const y=typeof t.y==="number"?t.y:+(String(t.y||"").ma
 function pickRoute(){
   if(!routeAll) return [];
   let c=[...routeAll].map(i=>T[i]); let note="";
-  if(RT.mode==="top"){ c=c.filter(t=>fame(t)>=5).sort((a,b)=>fame(b)-fame(a)).slice(0,RT.max) }
-  else if(RT.mode==="unique"){ c=c.filter(t=>uniq(t)>=4).sort((a,b)=>uniq(b)-uniq(a)||fame(b)-fame(a)).slice(0,RT.max) }
-  else if(RT.mode==="gods"){ if(!RT.gods.length) note="Pick one or more deities below."; c=c.filter(t=>t.de.some(d=>RT.gods.includes(d))).sort((a,b)=>fame(b)-fame(a)).slice(0,RT.max) }
-  c.sort((a,b)=>a._rd-b._rd); return {c,note};
+  // with stops on the way, share the stops across every leg so no stretch is left empty
+  const legs=RT._legs&&RT._legs.length>1?RT._legs:null, legOf=t=>{ if(!legs) return 0; let k=0; while(k<legs.length-1&&t._rd>legs[k]) k++; return k };
+  const pick=(arr,score)=>{ arr=arr.sort((a,b)=>score(b)-score(a)||fame(b)-fame(a)); if(!legs) return arr.slice(0,RT.max);
+    const q=Math.max(2,Math.ceil(RT.max/legs.length)), per={}, out=[]; arr.forEach(t=>{ const k=legOf(t); if((per[k]=(per[k]||0))<q){ per[k]++; out.push(t) } }); return out.slice(0,Math.max(RT.max,legs.length*2)) };
+  // temples right at each stop you chose are always kept (best two within 8 km), even if less famous
+  const atStop=new Set(); if(legs&&RT._wp&&RT.mode!=="all") RT._wp.forEach(w=>{ c.filter(t=>hav(t.la,t.lo,w[0],w[1])<=8&&(RT.mode!=="gods"||t.de.some(d=>RT.gods.includes(d)))).sort((a,b)=>(fame(b)+b.tier)-(fame(a)+a.tier)).slice(0,2).forEach(t=>atStop.add(t)) });
+  if(RT.mode==="top"){ c=pick(c.filter(t=>fame(t)>=5),fame) }
+  else if(RT.mode==="unique"){ c=pick(c.filter(t=>uniq(t)>=4),uniq) }
+  else if(RT.mode==="gods"){ if(!RT.gods.length) note="Pick one or more deities below."; c=pick(c.filter(t=>t.de.some(d=>RT.gods.includes(d))),fame) }
+  atStop.forEach(t=>{ if(!c.includes(t)){ t._atStop=1; c.push(t) } }); c.sort((a,b)=>a._rd-b._rd); return {c,note};
 }
 function showRoute(){ const {c}=pickRoute(); routeSet=new Set(c.map(t=>t.i)); apply(); }
 async function geocode(q){
@@ -941,8 +952,10 @@ async function geocode(q){
 }
 function renderRoute(){
   $("#list").innerHTML=`<div class="routepanel"><h2 style="font-size:20px">Plan a temple route</h2>
-   <p class="note">Pick where you start and end. Tirtha finds the road route and lists the temples along it, in order.</p>
+   <p class="note">Pick where you start and end, and any must-visit places in between (for example Madurai → Kanyakumari → Trivandrum). Tirtha finds the road route through every stop and lists the temples along it, in order.</p>
    <label class="note">From</label><div class="row"><input type="text" id="rFrom" placeholder="City or place, e.g. Chennai" value="${esc(RT.from?.name||"")}"><button class="btn" id="rMe" title="Use my location">📍</button></div><div class="sugg" id="sFrom" style="display:none"></div>
+   <div id="rVia">${RT.via.map((v,k)=>`<div class="via"><label class="note">Stop ${k+1} on the way${v.temple?" (temple)":""}</label><div class="row"><input type="text" data-vin="${k}" placeholder="e.g. Kanyakumari" value="${esc(v.name||"")}"><button class="btn" data-vup="${k}" title="Move up" ${k?"":"disabled"}>↑</button><button class="btn" data-vdel="${k}" title="Remove stop">✕</button></div><div class="sugg" id="sVia${k}" style="display:none"></div></div>`).join("")}</div>
+   <button class="linkbtn" id="rAddVia" style="margin:8px 0 0">＋ Add a stop on the way</button>
    <label class="note" style="display:block;margin-top:8px">To</label><input type="text" id="rTo" placeholder="e.g. Madurai" value="${esc(RT.to?.name||"")}"><div class="sugg" id="sTo" style="display:none"></div>
    <label class="note" style="display:block;margin-top:10px">How far off the road? <b id="kmv">${RT.km} km</b></label><input type="range" id="rKm" min="2" max="60" value="${RT.km}" style="width:100%">
    <label class="note" style="display:block;margin-top:12px">Which temples?</label>
@@ -953,8 +966,12 @@ function renderRoute(){
    <div class="actions"><button class="btn primary" id="rGo">Find temples on this route</button>${routeSet?'<button class="btn" id="rClear">Clear route</button>':""}</div>
    <p class="note" id="rMsg"></p></div>
    <div id="rList"></div>`;
-  const wire=(inp,box,key)=>{let tm; $(inp).oninput=e=>{clearTimeout(tm); const v=e.target.value.trim(); if(v.length<3){$(box).style.display="none";return} tm=setTimeout(async()=>{try{const r=await geocode(v); $(box).innerHTML=r.map((x,i)=>`<div data-i="${i}">${esc(x.name)}</div>`).join("")||"<div>No match</div>"; $(box).style.display="block"; $(box).onclick=ev=>{const d=ev.target.closest("[data-i]"); if(!d) return; RT[key]=r[+d.dataset.i]; $(inp).value=RT[key].name; $(box).style.display="none"; LS.set("route",RT)}}catch(err){$(box).innerHTML="<div>Search unavailable offline</div>";$(box).style.display="block"}},350)}};
+  const wire=(inp,box,key)=>{let tm; $(inp).oninput=e=>{clearTimeout(tm); const v=e.target.value.trim(); if(v.length<3){$(box).style.display="none";return} tm=setTimeout(async()=>{try{const r=await geocode(v); $(box).innerHTML=r.map((x,i)=>`<div data-i="${i}">${esc(x.name)}</div>`).join("")||"<div>No match</div>"; $(box).style.display="block"; $(box).onclick=ev=>{const d=ev.target.closest("[data-i]"); if(!d) return; if(typeof key==="number") RT.via[key]=r[+d.dataset.i]; else RT[key]=r[+d.dataset.i]; $(inp).value=r[+d.dataset.i].name; $(box).style.display="none"; LS.set("route",RT)}}catch(err){$(box).innerHTML="<div>Search unavailable offline</div>";$(box).style.display="block"}},350)}};
   wire("#rFrom","#sFrom","from"); wire("#rTo","#sTo","to");
+  RT.via.forEach((v,k)=>wire(`[data-vin="${k}"]`,`#sVia${k}`,k));
+  $("#rAddVia").onclick=()=>{ if(RT.via.length>=8) return; RT.via.push({name:""}); LS.set("route",RT); renderRoute(); const n=$(`[data-vin="${RT.via.length-1}"]`); if(n) n.focus() };
+  $$("[data-vdel]").forEach(b=>b.onclick=()=>{ RT.via.splice(+b.dataset.vdel,1); LS.set("route",RT); renderRoute() });
+  $$("[data-vup]").forEach(b=>b.onclick=()=>{ const k=+b.dataset.vup; if(!k) return; [RT.via[k-1],RT.via[k]]=[RT.via[k],RT.via[k-1]]; LS.set("route",RT); renderRoute() });
   $("#rKm").oninput=e=>{RT.km=+e.target.value; $("#kmv").textContent=RT.km+" km"; LS.set("route",RT)};
   $("#rMe").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{RT.from={name:"My location",lat:p.coords.latitude,lon:p.coords.longitude}; $("#rFrom").value="My location"; LS.set("route",RT)});
   const reshow=()=>{LS.set("route",RT); if(routeAll){showRoute(); listRoute()}};
@@ -966,18 +983,22 @@ function renderRoute(){
 }
 async function buildRoute(){
   if(!RT.from||!RT.to){$("#rMsg").textContent="Pick both places from the suggestions first."; return}
+  const via=RT.via.filter(v=>v&&typeof v.lat==="number"); if(via.length<RT.via.length){ $("#rMsg").textContent="Pick each stop from the suggestions, or remove the empty one."; return }
+  const W=[RT.from,...via,RT.to];
   $("#rMsg").textContent="Finding the road route…";
   let pts;
-  try{ const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${RT.from.lon},${RT.from.lat};${RT.to.lon},${RT.to.lat}?overview=full&geometries=geojson`).then(r=>r.json());
-       pts=r.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]); $("#rMsg").textContent=`Road route: ${(r.routes[0].distance/1000).toFixed(0)} km.`;
-  }catch(e){ pts=[[RT.from.lat,RT.from.lon],[RT.to.lat,RT.to.lon]]; $("#rMsg").textContent="Road routing unavailable, using a straight line." }
+  try{ const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${W.map(w=>w.lon+","+w.lat).join(";")}?overview=full&geometries=geojson`).then(r=>r.json());
+       pts=r.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]); let cum=0; RT._legs=r.routes[0].legs.map(l=>(cum+=l.distance/1000)); $("#rMsg").textContent=`Road route: ${(r.routes[0].distance/1000).toFixed(0)} km${via.length?` through ${via.length} stop${via.length>1?"s":""}`:""}.`;
+  }catch(e){ pts=W.map(w=>[w.lat,w.lon]); let cum=0; RT._legs=W.slice(1).map((w,k)=>(cum+=hav(W[k].lat,W[k].lon,w.lat,w.lon))); $("#rMsg").textContent="Road routing unavailable, using straight lines between your stops." }
   // densify + thin to ~1 point per 2 km
   const P=[]; let acc=0; for(let i=0;i<pts.length;i++){ if(i){acc+=hav(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1])} if(!P.length||acc-P[P.length-1].d>=2||i===pts.length-1) P.push({la:pts[i][0],lo:pts[i][1],d:acc}) }
-  if(P.length===2){ const n=Math.ceil(P[1].d/2); const a=P[0],b=P[1]; P.length=0; for(let k=0;k<=n;k++) P.push({la:a.la+(b.la-a.la)*k/n,lo:a.lo+(b.lo-a.lo)*k/n,d:b.d*k/n}) }
+  if(P.length<=W.length+1){ const Q=[]; for(let i=1;i<P.length;i++){ const a=P[i-1],b=P[i],n=Math.max(1,Math.ceil((b.d-a.d)/2)); for(let k=(i===1?0:1);k<=n;k++) Q.push({la:a.la+(b.la-a.la)*k/n,lo:a.lo+(b.lo-a.lo)*k/n,d:a.d+(b.d-a.d)*k/n}) } P.length=0; P.push(...Q) }
   const minLa=Math.min(...P.map(p=>p.la))-1, maxLa=Math.max(...P.map(p=>p.la))+1, minLo=Math.min(...P.map(p=>p.lo))-1, maxLo=Math.max(...P.map(p=>p.lo))+1;
   routeAll=new Set();
   T.forEach(t=>{ if(t.la<minLa||t.la>maxLa||t.lo<minLo||t.lo>maxLo) return; let best=1e9,bd=0; for(const p of P){ const dd=hav(t.la,t.lo,p.la,p.lo); if(dd<best){best=dd;bd=p.d} } if(best<=RT.km){routeAll.add(t.i); t._rd=bd; t._off=best} });
   if(routeLine) map.removeLayer(routeLine); routeLine=L.polyline(pts,{color:"#d9661f",weight:5,opacity:.8}).addTo(map);
+  if(viaLayer) map.removeLayer(viaLayer); viaLayer=L.layerGroup(W.map((w,k)=>L.circleMarker([w.lat,w.lon],{radius:9,color:"#8e1b12",weight:3,fillColor:k===0?"#2e7d32":k===W.length-1?"#8e1b12":"#f2a413",fillOpacity:1}).bindTooltip(k===0?"Start: "+w.name:k===W.length-1?"End: "+w.name:`Stop ${k}: ${w.name}`))).addTo(map);
+  RT._w=W.map(w=>w.name); RT._wp=W.map(w=>[w.lat,w.lon]); T.forEach(t=>delete t._atStop);
   showRoute(); map.fitBounds(routeLine.getBounds().pad(.1));
   listRoute();
 }
@@ -986,11 +1007,14 @@ function listRoute(){
   const head=RT.mode==="all"?`<b>${total}</b> temples within ${RT.km} km of the road, in order from your start.`
     :`<b>${c.length}</b> ${lab} stop${c.length===1?"":"s"}, picked from ${total} temples within ${RT.km} km of the road. In order from your start.`;
   const empty=!c.length?`<div class="hint">${note||`No ${lab} temples on this stretch. Try a wider distance from the road, or pick All temples.`}</div>`:"";
-  $("#rList").innerHTML=`<p class="note">${head} ${c.length?'<button class="btn" id="rMap">See on map</button>':""}</p>`+empty+c.slice(0,250).map((t,k)=>card(t,` · stop ${k+1}, km ${t._rd.toFixed(0)}, ${t._off.toFixed(1)} km off road`)).join("");
+  $("#rList").innerHTML=`<p class="note">${head} ${c.length?'<button class="btn" id="rMap">See on map</button>':""}</p>`+empty+(()=>{ const legs=RT._legs||[], names=RT._w||[]; let leg=0, out=names.length>2?`<div class="vstop">🟢 Start: ${esc(names[0])}</div>`:"";
+     c.slice(0,250).forEach((t,k)=>{ while(names.length>2&&leg<legs.length-1&&t._rd>legs[leg]-3){ leg++; out+=`<div class="vstop">📍 Stop ${leg}: ${esc(names[leg])} <small>km ${legs[leg-1].toFixed(0)}</small></div>` } out+=card(t,` · ${k+1}, km ${t._rd.toFixed(0)}, ${t._atStop?"at your stop":t._off.toFixed(1)+" km off road"}`) });
+     while(names.length>2&&leg<legs.length-1){ leg++; out+=`<div class="vstop">📍 Stop ${leg}: ${esc(names[leg])} <small>km ${legs[leg-1].toFixed(0)}</small></div>` }
+     if(names.length>2) out+=`<div class="vstop">🏁 End: ${esc(names[names.length-1])} <small>km ${(legs[legs.length-1]||0).toFixed(0)}</small></div>`; return out })();
   const rm=$("#rMap"); if(rm) rm.onclick=()=>{switchTab("explore"); setView("map")};
   const rc=$("#rClear"); if(rc) rc.onclick=clearRoute;
 }
-function clearRoute(){routeSet=null; routeAll=null; if(routeLine){map.removeLayer(routeLine); routeLine=null} apply(); if(tab==="route") renderRoute(); else renderList()}
+function clearRoute(){routeSet=null; routeAll=null; if(viaLayer){map.removeLayer(viaLayer); viaLayer=null} if(routeLine){map.removeLayer(routeLine); routeLine=null} apply(); if(tab==="route") renderRoute(); else renderList()}
 
 // ----- learn
 // Temple of the day follows the weekday's god, by the phone's own date
