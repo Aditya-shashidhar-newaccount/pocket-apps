@@ -298,6 +298,48 @@ details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,
 .pbar{height:8px;background:#f6e6d0;border-radius:8px;margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--saffron);transition:width .3s}
 .plist{margin-top:10px;display:flex;flex-direction:column;gap:6px}.pitem{display:flex;gap:12px;align-items:center;background:#fffaf2;border-radius:12px;padding:8px 10px}.pitem>div{flex:1;font-size:14px}
 #offbar{position:fixed;top:calc(env(safe-area-inset-top) + 52px);left:10px;right:10px;z-index:2600;background:#24100a;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;text-align:center;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+
+.today{background:linear-gradient(160deg,#fff7ec,#fff);border:1px solid #f4d9b8;border-radius:18px;padding:14px;margin:12px 14px}
+.today .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.today .pgrid div{background:#fff;border:1px solid #f1e2cf;border-radius:12px;padding:8px 10px}
+.today .pgrid span{display:block;font-size:12px;color:var(--soft)}.today .pgrid b{font-size:15px}
+.vratline{display:block;width:100%;text-align:left;margin-top:10px;border:0;background:#8e1b12;color:#fff;border-radius:12px;padding:10px 12px;font-size:14px}
+.vratline u{color:#ffd9a0}
+.gita{margin-top:12px;border-left:4px solid #f2a413;padding:6px 10px;background:#fffaf2;border-radius:8px}
+.gita .gl{font-size:12px;color:#a25a0c;text-transform:uppercase;letter-spacing:.4px}.gita p{margin:4px 0;font-family:Georgia,serif;font-size:16px;line-height:1.5}
+.shrinecard{display:flex;gap:12px;align-items:center;width:calc(100% - 28px);margin:4px 14px 8px;border:0;border-radius:18px;padding:12px;text-align:left;color:#fff;background:linear-gradient(135deg,#5a0f0a,#8e1b12 55%,#c2410c)}
+.shrinecard .sc-art{width:58px;height:58px;border-radius:50%;flex:none;background:#3a0906;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;border:2px solid #f2a413}
+.shrinecard .sc-art img{width:100%;height:100%;object-fit:cover}.shrinecard b{font-size:17px}.shrinecard p{margin:2px 0 0;font-size:13px;opacity:.92}
+.livebadge{display:inline-block;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#d4141c;border-radius:6px;padding:1px 5px;margin:4px 0 2px}
+.btn.live{background:#d4141c;color:#fff;border-color:#d4141c;text-decoration:none}
+#shrine{position:fixed;inset:0;z-index:3000;background:#1a0705;color:#fff;display:none;flex-direction:column;overflow:auto}
+.shtop{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;position:sticky;top:0;background:#1a0705;z-index:3}
+.shtop b{font-size:18px}.shtop .btn{background:#2c0f0a;color:#fff;border-color:#4a1a10}.shtop .linkbtn{color:#f2a413}
+.shpick{padding:6px 14px 30px}.shpick h2{margin:6px 0}.shpick .note{color:#e9c9a8}.shpick .dcell{color:#fff;background:#2c0f0a;border-color:#4a1a10}
+.shstage{position:relative;height:min(58vh,440px);margin:0 12px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#4a1208,#200704 70%);transition:background 1s}
+.shstage.lit{background:radial-gradient(ellipse at 50% 45%,#a0400e,#4a1208 55%,#200704 85%)}
+.sharch{position:absolute;left:12%;right:12%;top:9%;bottom:16%;border:6px solid #c9891b;border-bottom:0;border-radius:50% 50% 0 0/38% 38% 0 0;box-shadow:inset 0 0 30px rgba(242,164,19,.35)}
+.shtoran{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around}
+.shtoran i{width:14px;height:22px;background:#f2a413;border-radius:0 0 50% 50%;box-shadow:0 0 0 2px #2e7d32 inset}
+.shgod{position:absolute;left:24%;right:24%;top:16%;bottom:24%;border-radius:50% 50% 12px 12px/30% 30% 12px 12px;overflow:hidden;box-shadow:0 0 0 4px #f2a413,0 0 40px rgba(242,164,19,.5);background:#000;display:flex;align-items:center;justify-content:center;font-size:80px}
+.shgod img{width:100%;height:100%;object-fit:cover}
+.shstage.ding .shgod{animation:shding .6s}@keyframes shding{30%{box-shadow:0 0 0 4px #f2a413,0 0 80px rgba(255,210,120,.9)}}
+.shdiya{position:absolute;bottom:5%;left:8%;width:54px;height:40px}.shdiya.r{left:auto;right:8%}
+.shdiya .lamp{position:absolute;bottom:0;left:0;right:0;height:20px;background:linear-gradient(#e0a040,#8a4a10);border-radius:0 0 30px 30px}
+.flame{position:absolute;left:50%;width:14px;height:24px;margin-left:-7px;bottom:18px;background:radial-gradient(ellipse at 50% 70%,#fff6c0,#ffb020 45%,#ff5a00 75%,transparent 80%);border-radius:50% 50% 45% 45%/70% 70% 30% 30%;opacity:0;transform-origin:50% 100%;filter:blur(.3px)}
+.lit .flame,.shplate .flame{opacity:1;animation:flick .18s infinite alternate}
+@keyframes flick{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.92,1.08) rotate(2deg)}}
+.shplate{position:absolute;left:50%;top:50%;width:52px;height:16px;margin:-8px 0 0 -26px;background:linear-gradient(#ffd27a,#b8860b);border-radius:50%;opacity:0}
+.shplate .flame{bottom:8px;width:18px;height:30px;margin-left:-9px}
+.shplate.go{animation:orbit 4.5s linear;opacity:1}
+@keyframes orbit{0%{transform:rotate(0) translateY(-120px) rotate(0);opacity:1}33%{transform:rotate(360deg) translateY(-120px) rotate(-360deg)}66%{transform:rotate(720deg) translateY(-120px) rotate(-720deg)}99%{transform:rotate(1080deg) translateY(-120px) rotate(-1080deg);opacity:1}100%{opacity:0}}
+#shPetals i{position:absolute;top:-30px;font-style:normal;animation:petal 2.8s ease-in forwards}
+@keyframes petal{to{transform:translateY(min(58vh,440px)) rotate(240deg);opacity:.85}}
+.shbtns{display:flex;justify-content:space-around;padding:12px 6px}
+.shbtns button{border:0;background:#2c0f0a;color:#fff;border-radius:16px;padding:8px 4px;width:19%;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.shbtns button i{font-style:normal;font-size:24px}.shbtns button:active{background:#5a1a10}
+.shinfo{padding:0 16px 30px}.shinfo .note{color:#e9c9a8}.shdone{font-weight:600}
+.shchant{background:#2c0f0a;border-radius:14px;padding:10px 12px;margin:10px 0}.shchant b{color:#f2a413;font-size:16px}.shchant p{margin:4px 0 0;font-size:14px;color:#f1dcc4}
 </style>
 </head>
 <body>
@@ -355,6 +397,7 @@ details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,
 <script src="visiting.js"></script>
 <script src="etiquette.js"></script>
 <script src="guide_all.js"></script>
+<script src="darshan.js"></script>
 <script src="diagram.js"></script>
 <script>
 "use strict";
@@ -413,6 +456,7 @@ function matches(t){
   if(F.state.size && !F.state.has(t.s)) return false;
   if(F.rel.size && !F.rel.has(t.r)) return false;
   if(F.heritage && !t.hz) return false;
+  if(F.live && !LIVE_DARSHAN[t.id]) return false;
   if(F.city){const c=F.city.toLowerCase(); if(!(t.town||"").toLowerCase().includes(c) && !(t.di||"").toLowerCase().includes(c) && !t.n.toLowerCase().includes(c)) return false}
   if(F.circuit){ if(F.circuit==="book"){ if(!t.book) return false } else if(!t.bd.includes(F.circuit)) return false }
   if(F.q){ const words=norm(F.q).split(" ").filter(Boolean); if(!words.every(w=>t.key.includes(w))) return false }
@@ -453,10 +497,10 @@ window.addEventListener("popstate",()=>{ const hm=location.hash.match(/t=([^&]+)
 
 // quick chips
 function buildQuick(){
-  const chips=[["tier","Full stories only"],["all","Show all 12,000+"],["Shiva"],["Vishnu"],["Devi / Shakti"],["Krishna"],["Ganesha"],["Murugan"],["Hanuman"],["Rama"],["Jain Tirthankara","Jain"],["Buddha","Buddhist"],["heritage","Protected monuments"]];
+  const chips=[["tier","Full stories only"],["all","Show all 12,000+"],["Shiva"],["Vishnu"],["Devi / Shakti"],["Krishna"],["Ganesha"],["Murugan"],["Hanuman"],["Rama"],["Jain Tirthankara","Jain"],["Buddha","Buddhist"],["heritage","Protected monuments"],["live","📺 Live darshan"]];
   $("#quick").innerHTML=chips.map(([k,l])=>`<button class="chip" data-k="${esc(k)}">${esc(l||k)}</button>`).join("");
   $$("#quick .chip").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
-    if(k==="tier") F.tier=F.tier===3?2:3; else if(k==="all") F.tier=F.tier===1?2:1; else if(k==="heritage") F.heritage=!F.heritage;
+    if(k==="tier") F.tier=F.tier===3?2:3; else if(k==="all") F.tier=F.tier===1?2:1; else if(k==="heritage") F.heritage=!F.heritage; else if(k==="live"){ F.live=!F.live; if(F.live) F.tier=1 }
     else F.deity.has(k)?F.deity.delete(k):F.deity.add(k);
     apply();});
 }
@@ -464,8 +508,8 @@ function renderDevibar(){ const show=tab==="explore"&&F.deity.size===1&&F.deity.
   const base=T.filter(t=>t.de.includes("Devi / Shakti")||t.bd.includes("Shakti Peetha")||t.bd.includes("Mahavidya sthana"));
   bar.innerHTML=`<span class="note" style="align-self:center;white-space:nowrap">Which goddess?</span><button class="chip${!F.devi?" on":""}" data-dv="">All</button>`+DEVI_TYPES.map(([id,l])=>{const n=base.filter(t=>deviType(t,id)).length; return n?`<button class="chip${F.devi===id?" on":""}" data-dv="${id}">${esc(l)} <span class="note">${n}</span></button>`:""}).join("");
   bar.onclick=e=>{const b=e.target.closest("[data-dv]"); if(!b) return; F.devi=b.dataset.dv; if(F.devi) F.tier=1; apply(true)} }
-function renderQuickState(){ renderDevibar(); $$("#quick .chip").forEach(b=>{const k=b.dataset.k; b.classList.toggle("on", k==="tier"?F.tier===3:k==="all"?F.tier===1:k==="heritage"?F.heritage:F.deity.has(k))});
-  const n=F.deity.size+F.state.size+F.rel.size+(F.city?1:0)+(F.circuit?1:0)+(F.heritage?1:0); $("#filterBtn").innerHTML=`<b>Filters${n?` (${n})`:""}</b>`; $("#filterBtn").classList.toggle("on",!!n)}
+function renderQuickState(){ renderDevibar(); $$("#quick .chip").forEach(b=>{const k=b.dataset.k; b.classList.toggle("on", k==="tier"?F.tier===3:k==="all"?F.tier===1:k==="heritage"?F.heritage:k==="live"?!!F.live:F.deity.has(k))});
+  const n=F.deity.size+F.state.size+F.rel.size+(F.city?1:0)+(F.circuit?1:0)+(F.heritage?1:0)+(F.live?1:0); $("#filterBtn").innerHTML=`<b>Filters${n?` (${n})`:""}</b>`; $("#filterBtn").classList.toggle("on",!!n)}
 let qt; $("#q").addEventListener("input",e=>{clearTimeout(qt); qt=setTimeout(()=>{F.q=e.target.value.trim(); apply(!!F.q && F.q.length>2)},250)});
 
 // filters sheet
@@ -495,7 +539,7 @@ function openFilters(){
     else if(b.dataset.rel){const k=b.dataset.rel; F.rel.has(k)?F.rel.delete(k):F.rel.add(k)}
     else if(b.dataset.st){const k=b.dataset.st; F.state.has(k)?F.state.delete(k):F.state.add(k)}
     else if(b.dataset.ci!==undefined){F.circuit=b.dataset.ci; openFilters(); return}
-    else if(b.id==="fReset"){F.deity.clear();F.state.clear();F.rel.clear();F.city="";F.circuit="";F.heritage=false;F.tier=2; openFilters(); return}
+    else if(b.id==="fReset"){F.deity.clear();F.state.clear();F.rel.clear();F.city="";F.circuit="";F.heritage=false;F.live=false;F.tier=2; openFilters(); return}
     else if(b.id==="fClose"||b.id==="fGo"){closeFilters(true); return}
     else return;
     b.classList.toggle("on"); upd();};
@@ -705,6 +749,60 @@ function foodHTML(t){ const f=TEMPLE_FOOD[t.id]||{}; const dk=pujaKey(t); const 
   return `<div class="vrow"><span class="vi">🍯</span><div><b>Prasad and food</b>${f.prasad?`<p><strong>Prasad:</strong> ${esc(f.prasad)}</p>`:""}${f.eat?`<p><strong>Eat:</strong> ${esc(f.eat)}</p>`:""}${!f.prasad&&!f.eat?`<p>${esc(def)} <span class="gen">General tip</span></p>`:""}</div></div>
    <div class="vrow"><span class="vi">🛏</span><div><b>Where to stay</b><p>${esc(f.stay||"Temple towns usually have dharamshalas and trust guest houses near the temple; ask at the temple office.")}</p></div></div>
    <div class="actions" style="margin:4px 0 0 38px"><a class="btn" target="_blank" rel="noopener" href="${q("hotels")}">🛏 Stays nearby</a><a class="btn" target="_blank" rel="noopener" href="${q("vegetarian restaurants")}">🍛 Veg food nearby</a></div>`; }
+
+// ---- v20: Today card, live darshan, My shrine
+function locNow(){ return LS.get("loc",null)||{name:"New Delhi",lat:28.61,lon:77.21,def:1} }
+function tzFor(l){ return l.lat>6&&l.lat<37&&l.lon>68&&l.lon<98?"Asia/Kolkata":undefined }
+function hm(d,l){ return d.toLocaleTimeString("en-IN",{timeZone:tzFor(l),hour:"numeric",minute:"2-digit"}) }
+function todayHTML(){ const l=locNow(), p=panchang(l.lat,l.lon), g=gitaToday();
+  const dt=new Date().toLocaleDateString("en-IN",{timeZone:tzFor(l),weekday:"long",day:"numeric",month:"long"});
+  return `<div class="hsec today"><div class="tdhead"><div><h3 style="margin:0">Today · ${esc(dt)}</h3><p class="note" style="margin:2px 0 0">${esc(p.tithi.replace(/^(Shukla|Krishna) /,""))} tithi · ${esc(p.paksha.replace(" (","  paksha (").replace("  "," "))} · ${esc(p.nak)} nakshatra</p></div></div>
+   ${p.vrat?`<button class="vratline" data-dshow="${esc(p.vrat[1])}">🪔 <b>${esc(p.vrat[0])}</b> today, a day for ${esc(p.vrat[1].replace(" / Shakti",""))}. <u>See ${esc(p.vrat[1].replace(" / Shakti",""))} temples</u></button>`:""}
+   <div class="pgrid"><div><span>🌅 Sunrise</span><b>${hm(p.rise,l)}</b></div><div><span>🌇 Sunset</span><b>${hm(p.set,l)}</b></div><div><span>⛔ Rahu kaal</span><b>${hm(p.rahu[0],l)}–${hm(p.rahu[1],l)}</b></div><div><span>✨ Abhijit muhurat</span><b>${hm(p.abhijit[0],l)}–${hm(p.abhijit[1],l)}</b></div></div>
+   <p class="note" style="margin:6px 2px 0">For ${esc(l.name)}${tzFor(l)?" (India time)":""}. <button class="linkbtn" id="tdLoc">📍 ${l.def?"Use my location":"Update location"}</button> Calculated on your phone; small differences from printed panchangs are normal.</p>
+   <div class="gita"><span class="gl">Verse of the day · Gita ${esc(g[0])}</span><p>“${esc(g[1])}”</p><button class="linkbtn" id="gSpeak">🔊 Listen</button></div></div>` }
+function bindToday(){ const b=$("#tdLoc"); if(b) b.onclick=()=>{ if(!navigator.geolocation){ b.textContent="Location not available"; return } b.textContent="Finding you…";
+    navigator.geolocation.getCurrentPosition(pos=>{ LS.set("loc",{name:"your location",lat:pos.coords.latitude,lon:pos.coords.longitude}); renderHome() },()=>{ b.textContent="Location blocked: still showing New Delhi" },{timeout:10000}) };
+  const gs=$("#gSpeak"); if(gs) gs.onclick=()=>speak("Bhagavad Gita, chapter "+gitaToday()[0].replace("."," verse ")+". "+gitaToday()[1],"Verse of the day");
+  $$(".vratline[data-dshow]").forEach(x=>x.onclick=()=>{ const d=x.dataset.dshow; routeSet=null; F.deity=new Set([d]); F.tier=2; F.q=""; F.live=false; switchTab("explore"); setView("list"); apply() }) }
+function liveHomeHTML(){ const L=T.filter(t=>LIVE_DARSHAN[t.id]).sort((a,b)=>fame(b)-fame(a)); if(!L.length) return "";
+  return `<div class="hsec"><h3>📺 Watch live darshan <button class="linkbtn" id="liveAll">See all ${L.length}</button></h3><p class="note" style="margin:-4px 2px 8px">Official live streams from the temples themselves. Tap a temple, then 📺 Live darshan.</p><div class="hscroll">${L.slice(0,14).map(t=>miniCard(t).replace('<b>','<em class="livebadge">📺 Official stream</em><b>')).join("")}</div></div>` }
+
+const SH_GODS=["Shiva","Vishnu","Krishna","Rama","Hanuman","Ganesha","Murugan","Devi / Shakti","Surya","Ayyappan","Navagraha","Jain Tirthankara","Buddha","Sikh Gurus"];
+function shState(){ return LS.get("shrine",{god:"",days:[]}) }
+function shrineDays(){ return shState().days.length }
+function shrineMini(){ const g=shState().god; return g&&DIMG[g]?`<img src="${DIMG[g]}" alt="">`:"🪔" }
+function todayKey(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0") }
+function streakOf(days){ let n=0; const d=new Date(); for(;;){ const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if(days.includes(k)){ n++; d.setDate(d.getDate()-1) } else break } return n }
+function openShrine(){ let el=$("#shrine"); if(!el){ el=document.createElement("div"); el.id="shrine"; document.body.appendChild(el) }
+  history.pushState({shrine:1},""); el.style.display="flex"; drawShrine() }
+function closeShrine(fromPop){ const el=$("#shrine"); if(!el||el.style.display!=="flex") return; el.style.display="none"; if(!fromPop&&history.state&&history.state.shrine) history.back(); if(tab==="home") renderHome() }
+window.addEventListener("popstate",()=>closeShrine(true));
+function drawShrine(){ const st=shState(), el=$("#shrine");
+  if(!st.god){ el.innerHTML=`<div class="shtop"><button class="btn" id="shX">✕</button><b>My shrine</b><span></span></div>
+    <div class="shpick"><h2>Whom do you worship?</h2><p class="note">Pick your god (ishta devata). You can change it any time.</p><div class="dgrid">${SH_GODS.map(d=>`<button class="dcell" data-shg="${esc(d)}">${dface(d)}${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}</button>`).join("")}</div></div>`;
+    $("#shX").onclick=()=>closeShrine(); $$("[data-shg]").forEach(b=>b.onclick=()=>{ LS.set("shrine",Object.assign(st,{god:b.dataset.shg})); drawShrine() }); return }
+  const g=st.god, ch=(CHANTS[g]||[])[0], done=st.days.includes(todayKey()), streak=streakOf(st.days);
+  el.innerHTML=`<div class="shtop"><button class="btn" id="shX">✕</button><b>My shrine</b><button class="linkbtn" id="shChg">Change god</button></div>
+   <div class="shstage" id="shStage"><div class="sharch"></div><div class="shtoran">${"<i></i>".repeat(11)}</div>
+     <div class="shgod">${DIMG[g]?`<img src="${DIMG[g].replace("/250px-","/500px-")}" onerror="this.src='${DIMG[g]}'" alt="${esc(g)}">`:`<span>${DICON[g]||"🛕"}</span>`}</div>
+     <div class="shdiya" id="shDiya"><span class="flame"></span><span class="lamp"></span></div><div class="shdiya r" id="shDiya2"><span class="flame"></span><span class="lamp"></span></div>
+     <div class="shplate" id="shPlate"><span class="flame"></span></div><div id="shPetals"></div></div>
+   <div class="shbtns"><button data-sa="diya"><i>🪔</i>Light diya</button><button data-sa="bell"><i>🔔</i>Ring bell</button><button data-sa="flowers"><i>🌸</i>Flowers</button><button data-sa="aarti"><i>🔥</i>Aarti</button><button data-sa="chant"><i>📿</i>Chant</button></div>
+   <div class="shinfo"><p class="shdone" id="shDone">${done?`✅ Today's puja is done${streak>1?` · ${streak} days in a row`:""}`:"Light the diya and do aarti to complete today's puja."} ${st.days.length?`<span class="note">· ${st.days.length} day${st.days.length>1?"s":""} in all</span>`:""}</p>
+   ${ch?`<div class="shchant"><b>${esc(ch[0])}</b><p>${esc(ch[1])}</p></div>`:""}
+   <button class="btn primary" id="shTemples">🛕 Temples of ${esc(g.replace(" / Shakti",""))}</button>
+   <p class="note">A simple home puja: light the lamp, ring the bell, offer flowers, wave the aarti clockwise, then sit for a moment with the chant. Done with love, a leaf or a little water is enough (Gita 9.26).</p></div>`;
+  $("#shX").onclick=()=>closeShrine(); $("#shChg").onclick=()=>{ LS.set("shrine",Object.assign(st,{god:""})); drawShrine() };
+  $("#shTemples").onclick=()=>{ closeShrine(); routeSet=null; F.deity=new Set([g]); F.tier=2; F.q=""; F.live=false; switchTab("explore"); setView("list"); apply() };
+  const did=new Set(); const mark=a=>{ did.add(a); if(did.has("diya")&&did.has("aarti")&&!st.days.includes(todayKey())){ st.days.push(todayKey()); LS.set("shrine",st); const s2=streakOf(st.days); $("#shDone").innerHTML=`✅ Today's puja is done${s2>1?` · ${s2} days in a row`:""} <span class="note">· ${st.days.length} day${st.days.length>1?"s":""} in all</span>` } };
+  $$("[data-sa]").forEach(b=>b.onclick=()=>{ const a=b.dataset.sa, S=$("#shStage");
+    if(a==="diya"){ S.classList.add("lit"); mark("diya") }
+    if(a==="bell"){ ringBell(); S.classList.remove("ding"); void S.offsetWidth; S.classList.add("ding") }
+    if(a==="flowers"){ const P=$("#shPetals"); for(let k=0;k<18;k++){ const f=document.createElement("i"); f.textContent=["🌸","🌼","🏵️","🌺"][k%4]; f.style.left=(20+Math.random()*60)+"%"; f.style.animationDelay=(Math.random()*.9)+"s"; f.style.fontSize=(16+Math.random()*12)+"px"; P.appendChild(f); setTimeout(()=>f.remove(),3200) } mark("flowers") }
+    if(a==="aarti"){ const pl=$("#shPlate"); pl.classList.remove("go"); void pl.offsetWidth; pl.classList.add("go"); S.classList.add("lit"); ringBell(.7); setTimeout(()=>ringBell(.6),1500); setTimeout(()=>ringBell(.5),3000); mark("aarti") }
+    if(a==="chant"&&ch) speak(ch[0],"Chant") }) }
+
 // ---- pilgrimage diary (on this phone), linked with Antara's sankalpas on the same site
 function antaraSank(){ try{ return JSON.parse(localStorage.getItem("antar.sank")||"[]") }catch(e){ return [] } }
 function diaryOf(id){ return (LS.get("diary",{})[id]||[]) }
@@ -791,7 +889,7 @@ async function openTemple(t){
      <div class="actions">
        <button class="btn primary" id="listenBtn">🔊 Listen</button>
        <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${t.la},${t.lo}">🧭 Directions</a>
-       <button class="btn" id="tripBtn">${RT.via.some(v=>v.temple===t.id)?"✓ On my trip":"➕ Add to trip"}</button><button class="btn ${saved.has(t.id)?"on":""}" id="saveBtn">${saved.has(t.id)?"★ Saved":"☆ Save"}</button>
+       ${LIVE_DARSHAN[t.id]?`<a class="btn live" target="_blank" rel="noopener" href="${LIVE_DARSHAN[t.id]}">📺 Live darshan</a>`:""}<button class="btn" id="tripBtn">${RT.via.some(v=>v.temple===t.id)?"✓ On my trip":"➕ Add to trip"}</button><button class="btn ${saved.has(t.id)?"on":""}" id="saveBtn">${saved.has(t.id)?"★ Saved":"☆ Save"}</button>
        <button class="btn ${visited.has(t.id)?"on":""}" id="visitBtn">${visited.has(t.id)?"✓ Visited":"Mark visited"}</button>
        <button class="btn" id="shareBtn">Share</button>
      </div>
@@ -1053,7 +1151,7 @@ function renderLearn(){
    ${Object.values(STYLE_GUIDE).map(g=>`<details><summary>🏛 ${esc(g.name)}</summary><p>${esc(g.text)}</p><p><b>What to look for.</b> ${esc(g.look)}</p></details>`).join("")}
    <p class="note" style="margin-top:16px">Book stories are short retellings in Tirtha's own words of tales in <i>Temple Tales: Secrets and Stories from India's Sacred Places</i> (Hachette, 2019) and <i>Mystical Hindu Temples of India and Their Untold Stories</i>. Get the books for the full versions.</p>`;
   $$("#list .circuit").forEach(b=>b.onclick=()=>{if(routeSet){routeSet=null; routeAll=null; if(routeLine){map.removeLayer(routeLine);routeLine=null}} F.circuit=b.dataset.ci; F.tier=1; switchTab("explore"); setView("list"); apply(true)});
-  $$("[data-dshow]").forEach(b=>b.onclick=()=>{routeSet=null; routeAll=null; if(routeLine){map.removeLayer(routeLine);routeLine=null} F.deity=new Set([b.dataset.dshow]); switchTab("explore"); setView("map"); apply(true)});
+  $$("[data-dshow]").forEach(b=>b.onclick=()=>{routeSet=null; routeAll=null; if(routeLine){map.removeLayer(routeLine);routeLine=null} F.live=false; F.deity=new Set([b.dataset.dshow]); switchTab("explore"); setView("map"); apply(true)});
   $$("[data-dsay]").forEach(b=>b.onclick=()=>{const g=DEITY_GUIDE[b.dataset.dsay]; speak(`${b.dataset.dsay}. ${g.who} ${g.story} ${g.look} Festivals: ${g.festivals}`,b.dataset.dsay)});
 }
 function renderSaved(){
@@ -1138,6 +1236,9 @@ function renderHome(){
   $("#home").innerHTML=`
    <div class="hhero">${HERO_ART}<div class="hht"><h2>${greet} 🙏</h2><p>Discover ${T.length.toLocaleString()} temples of India: their legends, their gods, and how to visit.</p></div></div>
    <form class="hsearch" id="hs"><input id="hq" type="search" placeholder="Temple, town or deity, e.g. Madurai" autocomplete="off"><button>Search</button></form>
+   ${todayHTML()}
+   <button class="shrinecard" id="openShrine"><span class="sc-art">${shrineMini()}</span><div><b>My shrine</b><p>Light a diya, ring the bell, offer flowers and do aarti to your god, at home. ${shrineDays()?`🔥 ${shrineDays()} day${shrineDays()>1?"s":""} of puja`:""}</p></div></button>
+   ${liveHomeHTML()}
    <div class="hsec"><h3>Start here</h3><div class="intents">
      <button class="intent" style="background:linear-gradient(135deg,#ea5a0c,#f28a1c)" id="iNear"><span class="ic">📍</span><div><b>Temples near me</b><br><span>What's close by right now</span></div></button>
      <button class="intent" style="background:linear-gradient(135deg,#8e1b12,#b8360f)" id="iTrip"><span class="ic">🛣️</span><div><b>Plan a trip</b><br><span>Temples along your road</span></div></button>
@@ -1158,6 +1259,8 @@ function renderHome(){
    <div class="hsec"><h3>Browse by state</h3><div class="hscroll" style="flex-wrap:wrap">${[...new Set(T.map(t=>t.s))].sort().map(st=>`<button class="chip" data-hst="${esc(st)}">${esc(st)}</button>`).join("")}</div></div>
    <div class="hsec"><p class="note">Tap any temple for its story, a visit guide (who goes, what to chant, what devotees pray for, what to look for), and 🔊 read-aloud. <button class="linkbtn" id="replay">Show the welcome again</button></p></div>`;
   $("#hs").onsubmit=e=>{e.preventDefault(); const v=$("#hq").value.trim(); if(v) goSearch(v)};
+  bindToday(); $("#openShrine").onclick=()=>openShrine();
+  const la=$("#liveAll"); if(la) la.onclick=()=>{ routeSet=null; F.deity=new Set(); F.state=new Set(); F.rel=new Set(); F.q=""; F.city=""; F.circuit=""; F.devi=""; F.tier=1; F.live=true; switchTab("explore"); setView("list"); apply(); };
   $$("#home [data-fde]").forEach(b=>b.onclick=()=>{routeSet=null; F.deity=new Set([b.dataset.fde]); F.devi=""; switchTab("explore"); setView("list"); apply(true)});
   $$("#home .wd").forEach(b=>b.onclick=()=>{ $$("#home .wd").forEach(x=>x.classList.toggle("on",x===b)); const t=templeOfDay(+b.dataset.wd); const c=$("#sodCard"); c.dataset.i=t.i; c.innerHTML=featInner(t); $("#sodWhy").textContent=LT(t._why) });
   $("#iNear").onclick=()=>{switchTab("explore"); $("#nearBtn").click()};
