@@ -385,6 +385,50 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
 #endR .hrw{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(242,193,78,.12);font-size:13.5px;text-align:left}#endR .hrw small{color:var(--mut)}
 @media (max-height:430px){.tl-two{gap:8px}.big.saga small,.big.cont small{font-size:11px}.sgtasks{display:none}.hb{padding:9px}.hbi{font-size:26px}}
 @media (orientation:portrait),(max-width:700px){.hmwrap{grid-template-columns:1fr}.tl-two{grid-template-columns:1fr}}
+
+/* ===== v21 phone dock: the next action is always on screen ===== */
+body.phone .act.lbl,body.phone #acts .act.lbl{flex:0 0 auto;width:auto;min-width:72px;padding:3px 10px;flex-direction:row;gap:6px}body.phone .act.lbl b{display:block;font-size:12.5px;white-space:nowrap}body.phone .act.lbl i{font-size:20px}body.phone .act.lbl b{max-width:none!important;overflow:visible!important}
+.act.prim:not(.no){background:linear-gradient(135deg,#ff9b4a,#e4572e);border-color:#ffb37a;color:#fff}
+@media (orientation:portrait){
+  body.phone #panel{right:calc(6px + var(--sa-r));height:auto;max-height:46dvh;flex-direction:column;align-items:stretch;gap:5px;padding:7px 8px}
+  body.phone #panel.empty{display:none}
+  body.phone #info{flex:none;width:auto;min-width:0;min-height:20px;padding-right:26px;justify-content:flex-start}
+  body.phone #info .sub.warn,body.phone #info .sub.hint{display:block}
+  body.phone #acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:62px;height:auto;max-height:134px;overflow-y:auto;overflow-x:hidden;min-width:0}
+  body.phone .act,body.phone .act.tab{width:auto;height:auto;min-width:0;flex:none}
+  body.phone .act b{display:block;font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  body.phone .act i{font-size:22px}
+  body.phone .act.lbl{grid-column:span 2;flex-direction:row}
+  body.phone #miniWrap,body.phone #mini{width:76px;height:76px}
+  body.phone #miniWrap{top:calc(40px + var(--sa-t));bottom:auto;right:calc(56px + var(--sa-r))}
+  body.phone:has(#panel:not(.empty)) #miniWrap{display:none}
+  body.phone #toasts{bottom:calc(10px + var(--sa-b));width:min(92vw,460px)}
+  body.phone:has(#panel:not(.empty)) #toasts{bottom:calc(var(--dock,0px) + 8px)}
+  body.phone #quest{max-width:min(62vw,300px)}
+  body.phone #say{left:calc(6px + var(--sa-l));right:calc(6px + var(--sa-r));width:auto;transform:none;top:auto;bottom:calc(10px + var(--sa-b))}
+  body.phone:has(#panel:not(.empty)) #say{bottom:calc(var(--dock,0px) + 8px)}
+  body.phone #coach{top:auto;bottom:calc(10px + var(--sa-b));width:min(94vw,460px)}
+  body.phone:has(#panel:not(.empty)) #coach{bottom:calc(var(--dock,0px) + 8px)}
+}
+/* landscape phone: coach sits above the dock, never on top of the goals */
+@media (orientation:landscape){ body.phone #coach{top:auto;bottom:calc(86px + var(--sa-b));left:calc(50% - 55px)} }
+/* v21 title: one main action, the rest under "More to play" */
+.big.cont.main{width:100%;padding:14px 18px}.big.cont.main small{text-transform:none;letter-spacing:0;font-weight:600}
+.ttl .more{margin:10px 0 6px;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.tl-grid .big.saga{grid-column:1/-1}
+@media (max-height:430px){.ttl .more{margin:6px 0 4px}.big.cont.main{padding:10px 16px}}
+/* v21 accessibility: 44px touch targets, calmer motion when asked, visible keyboard focus */
+body.touch #quick button,body.touch .back,body.touch .pg,body.touch .pill,body.touch .ghost{min-width:44px;min-height:44px}
+:focus-visible{outline:3px solid #ffd75a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.chres{margin:4px 0 12px;padding-left:20px;color:var(--ink);font-size:15px}.chres li{margin:3px 0}
+/* v21 small screens */
+.sdays span{min-width:0;white-space:normal;text-align:center;overflow-wrap:anywhere;line-height:1.15}
+@media (max-width:380px){.sdays{gap:2px}.sdays span{font-size:9.5px;padding:4px 1px}}
+.cusum{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(242,193,78,.12);font-size:13px;color:var(--ink)}
+#chList .empty{text-align:center;padding:22px 12px}#chList .empty b{display:block;font-size:17px;margin:6px 0}
+/* v21 one cue at a time: on a sideways phone the story line sits top-right, clear of the goals card */
+@media (orientation:landscape){body.phone #say{left:auto;right:calc(6px + var(--sa-r));transform:none;width:min(420px,50vw)}}
 </style>
 </head>
 <body>
@@ -408,11 +452,11 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
 <div id="coach" class="glass"><div class="ch-h">💡 <span id="chH">Tip</span></div><p id="chP"></p><div class="ch-b"><button id="chOff">Hide tips</button><button id="chOk" class="ok">Got it</button></div></div><div id="coachRing"></div>
 <div id="miniWrap" class="glass"><canvas id="mini"></canvas></div>
 <div id="quick">
-  <button id="bAtk" class="glass" title="Go to where you are being attacked (H)">⚔️<small>!</small></button>
-  <button id="bIdle" class="glass" title="Next idle villager (.)">👷<small id="idleN">0</small></button>
-  <button id="bArmy" class="glass" title="Select all soldiers (Q)">⚔️</button>
-  <button id="bHome" class="glass" title="Go to your Capital (Space)">🏰</button>
-  <button id="bBox" class="glass" title="Drag to select a group">▢</button>
+  <button id="bAtk" class="glass" aria-label="Go to the last attack (H)" title="Go to where you are being attacked (H)">⚔️<small>!</small></button>
+  <button id="bIdle" class="glass" aria-label="Select idle villager (.)" title="Next idle villager (.)">👷<small id="idleN">0</small></button>
+  <button id="bArmy" class="glass" aria-label="Select army (Q)" title="Select all soldiers (Q)">⚔️</button>
+  <button id="bHome" class="glass" aria-label="Go to capital (Space)" title="Go to your Capital (Space)">🏰</button>
+  <button id="bBox" class="glass" aria-label="Box select: drag to select a group" title="Drag to select a group">▢</button>
   <button id="mbtn" class="glass"></button>
 </div>
 
@@ -437,11 +481,10 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
     <div id="rot">Tip: turn your phone sideways for the best view.</div>
   </div>
   <div class="tl-r">
-    <div class="tl-two">
-      <button id="contBtn" class="big cont"><small id="contS">Loading 3D world…</small><b id="contT">Please wait</b></button>
-      <button id="sagaBtn" class="big cont saga"><small>📅 Daily Saga</small><b>A new story chapter every day</b></button>
-    </div>
+    <button id="contBtn" class="big cont main"><b id="contT">Please wait</b><small id="contS">Loading 3D world…</small></button>
+    <p class="more">More to play</p>
     <div class="tl-grid">
+      <button id="sagaBtn" class="big cont saga"><small>📅 Daily Saga</small><b>A new story chapter every day</b></button>
       <button id="play" class="tile"><i>🗺️</i><b id="playT">Campaigns</b><small>18 kingdoms, 100+ missions</small></button>
       <button id="custom" class="tile"><i>⚔️</i><b>Custom battle</b><small>Pick rivals and land</small></button>
       <button id="howBtn" class="tile"><i>📖</i><b>Guide</b><small>How to play, buildings</small></button>
@@ -525,6 +568,7 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
 <div id="customS" class="screen"><div class="card glass wide">
   <h2 style="margin:0 0 4px">Custom battle</h2>
   <div class="scroll" id="cuBody"></div>
+  <div id="cuSum" class="cusum"></div>
   <button id="cuGo" class="big">Start battle</button>
   <button class="ghost" data-back="title">Back</button>
 </div></div>
@@ -535,16 +579,18 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
   <button class="ghost" data-back="title">Back</button>
 </div></div>
 
+<div id="warnM" class="modal" role="dialog" aria-modal="true" aria-labelledby="waT"><div class="card glass"><h3 id="waT">Leave this battle?</h3><p id="waB">Your unfinished battle will be lost. Battles are not saved part-way.</p><button id="waGo" class="big">Leave</button><button id="waNo" class="ghost">Keep playing</button></div></div>
+<div id="ctxM" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="ctT"><div class="card glass"><h3 id="ctT">Graphics paused</h3><p>Your phone paused the 3D view, often to save memory. The game is paused and will carry on when it comes back.</p><button id="ctReload" class="ghost">Reload the game (the battle will be lost)</button></div></div>
 <div id="worship" class="modal"><div class="card glass wide"><h3 id="woT"></h3><div id="woB" class="scroll"></div><button id="woClose" class="ghost">Close</button></div></div>
 <div id="joyM" class="modal"><div class="card glass"><h3 id="joT"></h3><div id="joB" class="scroll"></div><button id="joClose" class="big">Back</button></div></div>
 <div id="invM" class="modal"><div class="card glass"><div class="yr" style="color:var(--gold);font-weight:800;font-size:12px">⚒️ NEW INVENTION</div><h3 id="invT"></h3><p id="invB" style="color:var(--ink)"></p><p id="invH"></p><button id="invGo" class="big">Continue</button></div></div>
-<div id="land" class="modal"><div class="card glass"><h3 id="lnT"></h3><div id="lnB" class="scroll"></div><button id="lnGo" class="big">Start</button></div></div>
-<div id="choice" class="modal"><div class="card glass"><h3 id="chT"></h3><p id="chX"></p><div id="chO"></div></div></div>
+<div id="land" class="modal" role="dialog" aria-modal="true" aria-labelledby="lnT"><div class="card glass"><h3 id="lnT"></h3><div id="lnB" class="scroll"></div><button id="lnGo" class="big">Start</button></div></div>
+<div id="choice" class="modal" role="dialog" aria-modal="true" aria-labelledby="chT"><div class="card glass"><h3 id="chT"></h3><p id="chX"></p><div id="chO"></div></div></div>
 <div id="parley" class="modal"><div class="card glass wide"><div class="pa-hd"><div><h3 id="paT"></h3><small id="paS" class="mut"></small></div><div id="paM"></div></div><div id="paB" class="scroll"></div><div id="paO"></div></div></div>
-<div id="loreM" class="modal"><div class="card glass"><div class="yr" style="color:var(--gold);font-weight:800;font-size:12px">📜 HISTORY CARD</div><h3 id="loT"></h3><p id="loF" style="color:var(--ink)"></p><b id="loQ"></b><div id="loO"></div></div></div>
+<div id="loreM" class="modal" role="dialog" aria-modal="true" aria-labelledby="loT"><div class="card glass"><div class="yr" style="color:var(--gold);font-weight:800;font-size:12px">📜 HISTORY CARD</div><h3 id="loT"></h3><p id="loF" style="color:var(--ink)"></p><b id="loQ"></b><div id="loO"></div></div></div>
 
 
-<div id="dip" class="modal"><div class="card glass wide">
+<div id="dip" class="modal" role="dialog" aria-modal="true"><div class="card glass wide">
   <h3>👑 Kingdoms</h3>
   <div id="dipBody" class="scroll"></div>
   <button id="dipClose" class="big">Back to the battle</button>
@@ -556,7 +602,7 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
   <div class="row"><input id="pfName" maxlength="20" placeholder="New player name" autocomplete="off"><button id="pfAdd" class="pill on">Add player</button></div>
   <button id="pfClose" class="ghost">Done</button>
 </div></div>
-<div id="menu" class="screen">
+<div id="menu" class="screen" role="dialog" aria-modal="true" aria-label="Paused">
   <div class="card glass">
     <h2 style="margin:0 0 12px">Paused</h2>
     <button id="resume" class="big">Resume</button>
@@ -572,7 +618,7 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
   </div>
 </div>
 
-<div id="end" class="screen">
+<div id="end" class="screen" role="dialog" aria-modal="true" aria-labelledby="endT">
   <div class="card glass">
     <h2 id="endT">Victory</h2>
     <div id="endS" style="color:var(--mut)"></div>
@@ -580,7 +626,8 @@ body.phone #coach{top:calc(34px + var(--sa-t));width:min(420px,56vw);padding:7px
     <div id="endR"></div>
     <div id="endStats"></div>
     <button id="again" class="big">Play again</button>
-    <button id="toTitle" class="ghost">Title screen</button>
+    <button id="replay" class="ghost">Replay this mission</button>
+    <button id="toTitle" class="ghost">Back to title</button>
   </div>
 </div>
 
