@@ -101,7 +101,7 @@ window.CIRCUIT_ORDER = {
 "Ashtavinayak":{ids:["Q6912006","Q7508177","Q97101188","Q5101323","Q6523426","Q7928965","Q7293114"],note:"Tradition starts and ends at Morgaon. Mahad (Varadvinayak) comes after Pali but is not on our map yet."},
 "Chota Char Dham":{ids:["Q8048118","Q866014","Q799695"],note:"Go west to east: Yamunotri, Gangotri (not on our map yet), Kedarnath, then Badrinath."},
 "Char Dham":{ids:["Q799695","Q1678260","Q14565670","Q1268294"],note:"Usually done clockwise: Badrinath in the north, Puri in the east, Rameswaram in the south, Dwarka in the west."},
-"Navagraha temple (Tamil Nadu)":{ids:["Q11149940","Q6347890","Q3537334","Q7655931","Q4708229","Q4693267","Q7809358","Q2716522","Q6958429"],note:"The usual order starts at Suryanar Kovil (Sun) and follows the planets: Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu. All are within about 60 km of Kumbakonam, so 2 days is enough."},
+"Navagraha temple (Tamil Nadu)":{ids:["Q11149940","Q6347890","Q3537334","Q7655931","Q4779245","Q4693267","Q7809358","Q7283571","Q6958429"],note:"The usual order starts at Suryanar Kovil (Sun) and follows the planets: Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu. All are within about 60 km of Kumbakonam. This is the traditional order, not a driving plan; check each temple's hours for your date."},
 "Arupadai Veedu (Murugan's six abodes)":{ids:["Q7785423","Q7785263","Q3533841","Q7653286","Q7785451","Q7156977"],note:"The traditional order of the six abodes: Thiruparankundram, Tiruchendur, Palani, Swamimalai, Tiruttani, Pazhamudircholai."}
 };
 

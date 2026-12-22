@@ -129,7 +129,7 @@ window.FORMS = [
  chant:[["Yelkot Yelkot Jai Malhar!","\"Victory to Malhar!\" (Yelkot is a traditional cry of victory.)","Shouted while throwing turmeric at Jejuri."],["Sadanandacha Yelkot","\"Victory to the ever-blissful one!\"","Another call of devotees."]]},
 {id:"sai", re:/\bsai\b|shirdi/i, name:"Sai Baba of Shirdi", base:"Folk / village deity",
  about:"A 19th-century saint of Shirdi, honoured by Hindus and Muslims alike. He lived in an old mosque he called Dwarkamai, kept a fire always burning, and gave its ash (udi) to the sick.",
- famous:"Faith and patience (his words 'Shraddha, Saburi'), healing and help in hard times. Thursdays are his day.",
+ famous:"Faith and patience (his words 'Shraddha, Saburi'), comfort and help in hard times. Thursdays are his day.",
  where:"Shirdi in Maharashtra, and Sai temples all over India.", states:["Maharashtra","Andhra Pradesh","Telangana","Karnataka","Tamil Nadu","Delhi"],
  chant:[["Om Sai Ram","\"Om, Sai, God.\"","The common chant and greeting of devotees."],["Sabka Malik Ek","\"One God is the master of all.\"","His best-known saying."]]},
 {id:"ayyanar", re:/ayyanar|aiyanar|ayyanaar/i, name:"Ayyanar", base:"Folk / village deity",

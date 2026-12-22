@@ -210,7 +210,7 @@ window.ORIGIN = {
 "Q3533841":"Legend says Murugan, upset at losing a contest for a fruit, left his family and came to this hill. The image is said to be made of a mixture of nine herbs and minerals by the sage Bogar.",
 "Q7785263":"Legend says Murugan worshipped Shiva here after defeating the demon Surapadman. It is the only one of Murugan's six abodes on the seashore.",
 "Q7809358":"The Shani (Saturn) temple of the Tamil Navagraha circuit. Legend says King Nala was freed from Saturn's troubles by bathing in its tank.",
-"Q3537334":"Shiva here is the healer (Vaidyanatha), and the temple is the Mars (Angaraka) shrine of the Navagraha circuit. Legend says Shiva healed Jatayu and many others here.",
+"Q3537334":"Shiva is worshipped here as Vaidyanatha, lord of physicians, and the temple is the Mars (Angaraka) shrine of the Navagraha circuit. Legend says Shiva healed Jatayu and many others here.",
 "Q11149940":"The only temple of the Tamil Navagraha circuit where the Sun is the main deity, built by the Cholas around the 11th century, with the other eight planets around him.",
 "Q2620389":"Legend says Prahlada built the first temple to Vishnu as Narasimha after being saved from his father. The image is covered in sandal paste all year except one day. Built up by the Eastern Ganga and Chalukya kings.",
 "Q24949503":"On a hill shaped like an elephant. Legend says the god accepts only as much panakam (jaggery water) as a devotee offers, leaving half. Built up by the Vijayanagara kings.",

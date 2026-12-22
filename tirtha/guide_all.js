@@ -4,7 +4,7 @@
 (function(){
 const SOUTH=["Tamil Nadu","Puducherry","Andhra Pradesh","Telangana","Karnataka"];
 const BOARD={
- "Tamil Nadu":"Most temples here are run by the state HR&CE department. Big ones sell special darshan tickets (often ₹20–₹100) and archanai tickets at a counter inside the gopuram.",
+ "Tamil Nadu":"Most temples here are run by the state HR&CE department. Big ones sell special darshan tickets and archanai tickets at a counter inside the gopuram.",
  "Puducherry":"Big temples sell special darshan and archanai tickets at a counter inside.",
  "Andhra Pradesh":"Temples are run by the AP Endowments department. Big ones sell sheeghra (quick) darshan tickets at the counter and often online on the AP temples portal.",
  "Telangana":"Temples are run by the Telangana Endowments department. Big ones sell quick darshan and seva tickets at the counter.",
@@ -50,7 +50,7 @@ const BADGE={
  "Jyotirlinga":"One of the 12 Jyotirlingas: expect long queues, a paid quick-darshan or abhishek ticket, and strict rules on phones.",
  "Shakti Peetha":"A Maha Shakti Peetha: busiest on Fridays, Tuesdays and Navaratri; many have a paid quick line on those days.",
  "Mahavidya sthana":"A Mahavidya seat: Tantric worship may happen at night; ask before entering inner rooms.",
- "UNESCO World Heritage":"Part of a UNESCO site: an ASI ticket is sold at the gate (about ₹40 for Indians, ₹600 for foreigners; free under 15).",
+ "UNESCO World Heritage":"Part of a UNESCO site: an ASI ticket is sold at the gate (current rates on the ASI website).",
  "Great Living Chola Temples (UNESCO)":"A living Chola temple and UNESCO site: worship is free; photos are fine outside the sanctum.",
  "Navagraha temple (Tamil Nadu)":"A Navagraha temple: parihara (remedy) pujas for this planet are booked at the counter; go on the planet's own day for the special puja.",
  "Ashtavinayak":"One of the Ashtavinayak: tradition says start and end the circuit at Morgaon.",
@@ -71,13 +71,13 @@ window.autoGuide=function(t){
   if(faith) out.darshan.push("Free for everyone, no tickets.");
   else if(sz==="local") out.darshan.push("A local temple: one free queue for everyone. Archana or offerings may have a small receipt if there is a counter.");
   else { out.darshan.push("General darshan is free."); if(BOARD[t.s]) out.darshan.push(BOARD[t.s]) }
-  if(t.hz>=2&&!t.bd.includes("UNESCO World Heritage")) out.darshan.push(t.hz===3?"Part of a UNESCO site: an ASI ticket may be sold at the gate (about ₹40 for Indians, ₹600 for foreigners). Worship in a living temple is free.":"A Monument of National Importance: if it is a ticketed ASI site, the ticket is about ₹25 for Indians and ₹300 for foreigners (free under 15). Worship in a living temple is free.");
+  if(t.hz>=2&&!t.bd.includes("UNESCO World Heritage")) out.darshan.push(t.hz===3?"Part of a UNESCO site: an ASI ticket may be sold at the gate (current rates on the ASI website). Worship in a living temple is free.":"A Monument of National Importance: if it is a ticketed ASI site, check the current rate on the ASI website. Worship in a living temple is free.");
   t.bd.forEach(b=>{ if(BADGE[b]) out.darshan.push(BADGE[b]) });
   // VIP
   if(faith) out.vip="No VIP or paid darshan: everyone is equal here.";
   else if(rg==="folk"||sz==="local") out.vip="No VIP pass at a temple this size: everyone uses one queue. Elderly or disabled visitors are usually let through first if you ask.";
   else if(t.s==="Kerala") out.vip="Kerala temples rarely sell quick-darshan passes. Some big ones allow quicker entry with a special offering (such as a ghee lamp); ask at the counter.";
-  else if(SOUTH.includes(t.s)) out.vip=sz==="major"?"Likely yes: big temples here usually sell a special or quick darshan ticket (often ₹20–₹300) at the counter near the entrance; some also online. Ask for 'special darshan'.":"Possibly: if there is a ticket counter, ask for a 'special darshan' ticket (often ₹20–₹100). Smaller temples have one queue.";
+  else if(SOUTH.includes(t.s)) out.vip=sz==="major"?"Likely yes: big temples here usually sell a special or quick darshan ticket at the counter near the entrance; some also online. Ask for 'special darshan'.":"Possibly: if there is a ticket counter, ask for a 'special darshan' ticket. Smaller temples have one queue.";
   else out.vip=sz==="major"?"Some big temples here run a paid quick-darshan or donation queue on busy days; others have none. Ask at the temple office.":"Usually none: one queue for everyone. Ask at the office if you are elderly or disabled.";
   out.passNote=!faith&&rg!=="folk"&&sz==="major";
   // customs from each god (max 2 gods, 3 lines each) then common ones
