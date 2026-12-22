@@ -129,5 +129,14 @@ const THOUGHT=[
 window.MANTRAS=M.map(([id,d,name,dev,lat,mean,tags,n,day,src])=>({id,d,name,dev,lat,mean,tags,n,day,src,color:DC[d]||'#c7b9ff'}));
 window.MANTRA_SIT=SIT.map(([id,name,words])=>({id,name,words:words.split(' ')}));
 window.MANTRA_THOUGHT=THOUGHT;
+/* Real recordings by human chanters, freely licensed. Local files are cached offline; Commons files stream from Wikimedia. */
+const WC='https://upload.wikimedia.org/wikipedia/commons/';
+window.MANTRA_REAL={
+ srirama:{f:'audio/r/srirama.mp3',by:'Shobhika',site:'Freesound',lic:'CC0',url:'https://freesound.org/people/Shobhika/sounds/521229/'},
+ om:{f:'audio/r/om.mp3',by:'Tito Dutta',site:'Wikimedia Commons',lic:'CC0',url:'https://commons.wikimedia.org/wiki/File:Om.ogg'},
+ mrit:{f:WC+'4/45/Mrityunjaya.ogg',by:'Rameshvar',site:'Wikimedia Commons',lic:'Free Art License',url:'https://commons.wikimedia.org/wiki/File:Mrityunjaya.ogg'},
+ gayatri:{f:WC+'2/20/Gayatri_Mantra_as_it_is.ogg',by:'Rameshvar',site:'Wikimedia Commons',lic:'Free Art License',url:'https://commons.wikimedia.org/wiki/File:Gayatri_Mantra_as_it_is.ogg'},
+ vasudeva:{f:WC+'1/11/Om_Namo_Bhagavate_Vasudevaya_Pronunciation.oga',by:'Tito Dutta',site:'Wikimedia Commons',lic:'CC BY-SA 3.0',url:'https://commons.wikimedia.org/wiki/File:Om_Namo_Bhagavate_Vasudevaya_Pronunciation.oga'}
+};
 window.MANTRA_NOTE='Traditional choices from scripture and custom. A mantra steadies the mind and supports your effort; it is not a guarantee. For health, legal or money trouble, also see a professional.';
 })();

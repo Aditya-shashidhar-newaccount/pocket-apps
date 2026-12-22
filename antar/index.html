@@ -730,7 +730,7 @@ function voiceFor(lang){if(!('speechSynthesis' in window))return null;const vs=s
 /* recorded natural voice: one file per guided line, named by a hash of its text (see voice.js) */
 function vkey(t){let h=0x811c9dc5;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
 let recA=null,recDone=null;
-function playRec(k,text,lang){return new Promise(res=>{const a=recA=new Audio((window.VOICE?.dir||'audio/v/')+k+'.mp3');a.playbackRate=Math.min(1.25,Math.max(.8,+LS.get('rate','0.85')/0.85));
+function playRec(k,text,lang,dir){return new Promise(res=>{const a=recA=new Audio((dir||window.VOICE?.dir||'audio/v/')+k+'.mp3');a.playbackRate=Math.min(1.25,Math.max(.8,+LS.get('rate','0.85')/0.85));
  let fin=false,iv=null;const end=fb=>{if(fin)return;fin=true;clearInterval(iv);if(recA===a)recA=null;recDone=null;fb?sayPhone(text,lang).then(res):res()};recDone=()=>end(false);
  a.onended=()=>end(false);a.onerror=()=>end(true);
  iv=setInterval(()=>{if(fin)return;if(S&&S.paused){if(!a.paused)a.pause()}else if(a.paused&&a.currentTime>0&&!a.ended)a.play().catch(()=>{})},200);
@@ -739,7 +739,7 @@ const useRec=()=>!LS.get('vname','')&&window.VOICE;
 async function say(text,lang,show=true){
  if(!text)return;if(lang!=='hi'&&show)$('pText').textContent=text;
  if(LS.get('voice','on')==='off')return wait(Math.min(12000,1500+text.length*(lang==='hi'?90:55)),1);
- if(lang!=='hi'&&useRec()){const k=vkey(text);if(VOICE.keys.has(k))return playRec(k,text,lang)}
+ if(useRec()){const k=vkey(text);if(lang!=='hi'&&VOICE.keys.has(k))return playRec(k,text,lang);if(lang==='hi'&&VOICE.hi&&VOICE.hi.has(k))return playRec(k,text,lang,'audio/s/')}
  return sayPhone(text,lang)}
 async function sayPhone(text,lang){
  const rate=+LS.get('rate','0.85');
@@ -977,7 +977,7 @@ function showChart(c,b){const S=CHART.SIGNS,R=CHART.RASHI,G=GRAHAS;const sug=CHA
 /* ---------- sounds + settings ---------- */
 $('sndList').innerHTML=Object.entries(SOUNDS).filter(([k,s])=>s.f).map(([k,s])=>`<button class="card" data-snd="${k}"><h3>${esc(s.n)}</h3><p>${s.bw?'Headphones':'Tap to preview 15 seconds'}</p></button>`).join('');
 $('sndList').onclick=e=>{const b=e.target.closest('[data-snd]');if(b)previewSound(b.dataset.snd)};
-$('credits').innerHTML=[...Object.values(SOUNDS).filter(s=>s.c).map(s=>s.c),BELL.c,'Guide voice: recorded for Antara with Kokoro-82M (hexgrad, Apache 2.0 licence), voice "Michael", run through kokoro-onnx (MIT). Not a real person.','Hanuman Chalisa: Goswami Tulsidas, public domain; Awadhi text checked against two copies.','Mahavidya planet links: David Frawley, Tantric Yoga and the Wisdom Goddesses.','Birth chart: Swiss Ephemeris by Astrodienst (WebAssembly build @swisseph/browser, AGPL-3.0), with astronomy-engine (MIT) as a fallback.','Silva lessons follow The Silva Mind Control Method (Silva and Miele); Reiki follows Usui Reiki Ryoho and the Takata lineage.'].map(s=>`<li>${esc(s)}</li>`).join('');
+$('credits').innerHTML=[...Object.values(SOUNDS).filter(s=>s.c).map(s=>s.c),BELL.c,'Sanskrit voice: AI4Bharat Indic-TTS Hindi model (CC BY 4.0), a voice trained on native Indian speakers. Real chant recordings: Sri Rama Jaya Rama by Shobhika (Freesound, CC0); Om by Tito Dutta (Wikimedia Commons, CC0); Om Namo Bhagavate Vasudevaya by Tito Dutta (Wikimedia Commons, CC BY-SA 3.0); Gayatri and Mahamrityunjaya by Rameshvar (Wikimedia Commons, Free Art License).','Guide voice: recorded for Antara with Kokoro-82M (hexgrad, Apache 2.0 licence), voice "Michael", run through kokoro-onnx (MIT). Not a real person.','Hanuman Chalisa: Goswami Tulsidas, public domain; Awadhi text checked against two copies.','Mahavidya planet links: David Frawley, Tantric Yoga and the Wisdom Goddesses.','Birth chart: Swiss Ephemeris by Astrodienst (WebAssembly build @swisseph/browser, AGPL-3.0), with astronomy-engine (MIT) as a fallback.','Silva lessons follow The Silva Mind Control Method (Silva and Miele); Reiki follows Usui Reiki Ryoho and the Takata lineage.'].map(s=>`<li>${esc(s)}</li>`).join('');
 $('voiceSel').value=LS.get('voice','on');$('rateSel').value=['0.75','0.85','1'].includes(LS.get('rate','0.85'))?LS.get('rate','0.85'):'0.85';$('paceSel').value=LS.get('pace','day');$('preSel').value=LS.get('pre','120');$('rkSel').value=LS.get('rk','180');$('apiKey').value=LS.get('key','');
 $('voiceSel').onchange=e=>LS.set('voice',e.target.value);$('rateSel').onchange=e=>LS.set('rate',e.target.value);$('paceSel').onchange=e=>LS.set('pace',e.target.value);$('preSel').onchange=e=>LS.set('pre',e.target.value);$('rkSel').onchange=e=>LS.set('rk',e.target.value);$('apiKey').onchange=e=>LS.set('key',e.target.value.trim());
 if(inClaude)$('keyBox').classList.add('hide');
@@ -1080,7 +1080,7 @@ function renderMantras(){const el=$('v-mantras');const d=jpData();const r=mFind(
  ${body}<p class="note" style="margin-top:18px">${esc(window.MANTRA_NOTE||'')}</p>`;
  const i=$('mq');i.oninput=e=>{mq=e.target.value;msit=null;const pos=i.selectionStart;renderMantras();const j=$('mq');j.focus();try{j.setSelectionRange(pos,pos)}catch(x){}}}
 let mAudio=null;
-function mPlay(id,btn,loop){if(mAudio){mAudio.pause();mAudio=null}const a=mAudio=new Audio('audio/m/'+id+'.mp3');a.loop=!!loop;a.play().catch(()=>{const m=MBYID[id];if(m)say(m.dev,'hi',false)});if(btn){btn.textContent='■ Stop';a.onended=()=>{btn.textContent='▶ Listen'}}return a}
+function mPlay(id,btn,loop,real){if(mAudio){mAudio.pause();mAudio=null}const R=real&&(window.MANTRA_REAL||{})[id];const a=mAudio=new Audio(R?R.f:'audio/m/'+id+'.mp3');a.loop=!!loop;let fbd=false;const fb=()=>{if(fbd||mAudio!==a)return;fbd=true;if(R){mPlay(id,btn,loop,false)}else{const m=MBYID[id];if(m)say(m.dev,'hi',false)}};a.onerror=fb;a.play().catch(fb);if(btn){btn.textContent='■ Stop';a.onended=()=>{btn.textContent='▶ Listen'}}return a}
 function mStop(){if(mAudio){mAudio.pause();mAudio=null}}
 function openMantra(id){const m=MBYID[id];if(!m)return;mCur=id;mStop();const d=jpData();const fav=d.fav.includes(id);const done=Object.values(d.log).reduce((a,x)=>a+(x[id]||0),0);
  const day=m.day!=null?WEEKDAYS[m.day].d:null;
@@ -1090,8 +1090,8 @@ function openMantra(id){const m=MBYID[id];if(!m)return;mCur=id;mStop();const d=j
  <div class="row"><button class="pri" data-japa="${m.id}">${PLAY} Chant ${m.n} times</button><button id="mListen">▶ Listen</button><button id="mFav" aria-pressed="${fav}">${fav?'★ Saved':'☆ Save'}</button></div>
  <details class="guide"><summary>How to chant it</summary><ol><li>Sit facing east or north if you can. A few slow breaths first.</li><li>Listen once to the pronunciation, then chant softly, in a whisper, or in the mind. All three count; the mind is said to be the strongest.</li><li>Keep a steady pace. One mala is 108; ${m.n<108?`this one is usually said ${m.n} times`:'start with one mala a day and add more when it feels natural'}.</li><li>Sit quietly for a minute at the end.</li></ol></details>
  <details class="guide"><summary>Make it a daily practice</summary><p style="margin-top:0">Take a sankalpa: a set count for a set number of days, with reminders at the times you choose.</p><p><button data-newsank='${esc(JSON.stringify({path:'',mantra:m.lat,dev:m.dev,count:m.n>=108?108:m.n,days:21,weekdays:m.day!=null?[]:[],why:m.name}))}'>Take a sankalpa with this mantra</button></p></details>
- <p class="note">Source: ${esc(m.src)}. Pronunciation is a computer voice reading the Sanskrit letter by letter; follow a teacher where you have one.</p>`;
- $('mListen').onclick=e=>{if(mAudio){mStop();e.target.textContent='▶ Listen'}else mPlay(id,e.target)};
+ <p class="note">Source: ${esc(m.src)}. ${(()=>{const R=(window.MANTRA_REAL||{})[m.id];return R?`Listen plays a real recording by ${esc(R.by)} (${esc(R.site)}, ${esc(R.lic)}). Chant along uses an Indian computer voice.`:'Listen uses an Indian computer voice (AI4Bharat). Follow a teacher where you have one.'})()}</p>`;
+ $('mListen').onclick=e=>{if(mAudio){mStop();e.target.textContent='▶ Listen'}else mPlay(id,e.target,false,true)};
  $('mFav').onclick=()=>{const d=jpData();d.fav=d.fav.includes(id)?d.fav.filter(x=>x!==id):[id,...d.fav];jpSave(d);openMantra(id)};
  show('mantra')}
 function beadRing(n,goal){const N=Math.min(goal,108),k=n%N||(n&&n%N===0?N:0);let s='';for(let i=0;i<N;i++){const a=i/N*Math.PI*2-Math.PI/2;s+=`<circle cx="${(100+Math.cos(a)*86).toFixed(1)}" cy="${(100+Math.sin(a)*86).toFixed(1)}" r="${N>60?3.2:5}" class="${i<k?'on':''}"/>`}return `<svg viewBox="0 0 200 200" class="ring">${s}</svg>`}
