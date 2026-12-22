@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tirtha · Temples of India</title>
-<meta name="description" content="A map of 12,000+ temples of India with their stories, deities and architecture, read aloud.">
+<meta name="description" content="Pray at your own shrine, watch temple channels and hear the stories of 11,000+ temples of India, wherever you are.">
 <meta name="theme-color" content="#7a2e12">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -374,6 +374,7 @@ details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,
 .vwin{font-size:16px;margin:6px 0 2px}.vwarn{background:#fff3e0;border-left:3px solid #e65100;padding:6px 8px;border-radius:6px;font-size:13.5px;margin:6px 0}
 .voffice{margin-top:8px}.voffice .note{margin:4px 0 0}.vsrc a{word-break:break-word}
 .pinnote{background:#fff3e0;border-radius:10px;padding:8px 10px;font-size:13.5px;margin:8px 0 0}
+.prayhere{width:100%;justify-content:center;min-height:48px}
 .hcta{display:flex;flex-direction:column;gap:8px;margin:12px 16px 4px}.btn.big{min-height:52px;font-size:16px;justify-content:center;width:100%}
 .tdfor{display:block;flex-basis:100%;font-size:11.5px;color:#8a6a4a;font-weight:400;margin-top:2px}
 .tdline summary{flex-wrap:wrap}
@@ -387,7 +388,7 @@ details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,
 <div id="app">
  <header>
   <svg class="logo" viewBox="0 0 64 64"><path fill="#ffd9a8" d="M32 4l5 10h-10zM22 18h20l4 10H18zM14 32h36l3 8H11zM8 44h48v6H8zM12 52h40v8H12z"/><circle cx="32" cy="10" r="2" fill="#7a2e12"/></svg>
-  <div><h1>Tirtha</h1><small>Temples of India, their stories &amp; stones</small></div>
+  <div><h1>Tirtha</h1><small>Worship, darshan and temple stories, from anywhere</small></div>
   <div class="sp"></div>
   <button class="hbtn" id="installBtn">Install</button>
   <button class="hbtn" id="langBtn" aria-label="Language" data-notr>अ/A</button>
@@ -473,7 +474,7 @@ async function load(){
   initMap(); buildQuick(); apply();
   switchTab("home");
   const h=location.hash.match(/t=([^&]+)/); let deep=null;
-  if(h){ let id=decodeURIComponent(h[1]); if(HIDE_IDS[id]){ window._redir=id; id=HIDE_IDS[id] } deep=byId[id]; if(deep){ window._tab="s-plan"; openTemple(deep) } }
+  if(h){ let id=decodeURIComponent(h[1]); if(HIDE_IDS[id]){ window._redir=id; id=HIDE_IDS[id] } deep=byId[id]; if(deep) openTemple(deep) }
   if(!LS.get("onboarded",false)&&!deep) showOnb(0);
   startTranslate(); offlineBanner();
 }
@@ -534,7 +535,7 @@ function renderList(){
   $("#list").innerHTML=h;
   const c2=$("#clearRoute2"); if(c2) c2.onclick=clearRoute;
 }
-document.addEventListener("click",e=>{const c=e.target.closest(".card[data-i]"); if(c){ window._tab="s-plan"; openTemple(T[+c.dataset.i]) }});
+document.addEventListener("click",e=>{const c=e.target.closest(".card[data-i]"); if(c) openTemple(T[+c.dataset.i])});
 function setView(v){view=v; $("#count").style.display=v==="list"?"none":"block"; $("#list").style.display=v==="list"?"block":"none"; $("#toggleBtn").textContent=v==="list"?"🗺 Map":"☰ List"; if(v==="list") renderList(); else setTimeout(()=>map.invalidateSize(),50)}
 $("#toggleBtn").onclick=()=>{ if(view==="list"){ if(history.state&&history.state.tv==="list") history.back(); else setView("map") } else { history.pushState({tv:"list"},"",location.href); setView("list") } };
 window.addEventListener("popstate",()=>{ const hm=location.hash.match(/t=([^&]+)/); if(hm){ const tt=byId[decodeURIComponent(hm[1])]; if(tt && (!curT||curT.id!==tt.id)){ openTemple(tt); return } if(tt) return } if($("#sheet").style.display==="block"){ closeSheet(true); return } if(view==="list"&&tab==="explore") setView("map"); });
@@ -650,7 +651,9 @@ function visitHTML(t){
   const home=(f?f.states:dw?.states||[]).includes(t.s);
   const about=gr?"":f?`<div class="vrow"><span class="vi">🕉</span><div><b>About ${esc(f.name)}</b><p>${esc(f.about)}</p><p><b>Most revered in:</b> ${esc(f.where)}</p>${home?`<p class="homeline">⭐ ${esc(t.s)} is one of the places where ${esc(f.name)} is most loved.</p>`:""}</div></div>`
     :(dw?`<div class="vrow"><span class="vi">🕉</span><div><b>About ${esc(nm)}</b><p><b>Best known for:</b> ${esc(dw.famous)}</p><p><b>Most revered in:</b> ${esc(dw.where)}</p>${home?`<p class="homeline">⭐ ${esc(t.s)} is one of the heartlands of ${esc(nm)}'s worship.</p>`:""}<button class="linkbtn" data-j="s-deity">Full story of ${esc(nm)} ↓</button></div></div>`:"");
-  return `<div class="visit" id="s-visit"><h3>🧭 Visit guide</h3>
+  const shg=SH_GODS.find(g=>g===(t.g?"Navagraha":d))||SH_GODS.find(g=>t.de.includes(g));
+  return `<div class="visit" id="s-visit"><h3>🙏 Worship</h3>
+   ${shg?`<button class="btn primary prayhere" data-prayg="${esc(shg)}">🪔 Pray to ${esc(shg.replace(" / Shakti",""))} at My shrine</button><p class="note" style="margin:4px 0 10px">Light a diya, offer flowers, chant and do aarti from wherever you are.</p>`:""}
    ${gr?`<div class="vrow"><span class="vi">🪐</span><div><b>Planet worshipped here: ${esc(gr.name)}</b><p>Day: ${esc(gr.day)}. Colour: ${esc(gr.colour)}. Offering: ${esc(gr.grain)}.</p>${t.g==="all"?`<p class="note">${esc(GRAHA_NOTE)}</p>`:""}</div></div>`:""}
    ${about}
    ${who?`<div class="vrow"><span class="vi">🙋</span><div><b>Who comes here</b><p>${esc(who)}</p></div></div>`:""}
@@ -1018,7 +1021,7 @@ async function openTemple(t){
      <button class="close" id="xClose" aria-label="Close">✕</button>
      <div class="credit" id="credit">${t.img?`Photo: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(safeDecode(t.img.split("/").pop()))}">Wikimedia Commons</a> (see author &amp; licence)`:""}</div>
    </div>
-   <div class="jump" id="jump" role="tablist"><button data-j="s-plan">🎒 Plan visit</button><button data-j="s-short">⚡ In short</button>${visitHTML(t)?'<button data-j="s-visit">🧭 Visit guide</button>':""}${bookUrl(t)?'<button data-j="s-book">🎟 Booking</button>':""}<button data-j="s-diary">📔 Diary</button><button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
+   <div class="jump" id="jump" role="tablist"><button data-j="s-short">⚡ In short</button>${visitHTML(t)?'<button data-j="s-visit">🙏 Worship</button>':""}<button data-j="s-plan">🎒 Plan visit</button>${bookUrl(t)?'<button data-j="s-book">🎟 Booking</button>':""}<button data-j="s-diary">📔 Diary</button><button data-j="s-story">📖 Story</button><button data-j="s-deity">${DICON[t.de[0]]||"🛕"} Deity</button><button data-j="s-arch">🏛 Architecture</button><button data-j="s-facts">ℹ️ Facts</button></div>
    <div class="sec">
      <h2>${esc(t.n)}</h2>${t.n_en?`<div class="meta" data-notr style="font-size:13px">${esc(t.n_en)}</div>`:""}
      <div class="meta" style="font-size:14px">${esc(place)}</div>
@@ -1068,6 +1071,7 @@ async function openTemple(t){
   $("#shareBtn").onclick=async()=>{const url=location.href.split("#")[0]+"#t="+encodeURIComponent(t.id); try{ if(navigator.share) await navigator.share({title:t.n,text:`${t.n}, ${place}`,url}); else {await navigator.clipboard.writeText(url); $("#shareBtn").textContent="Link copied"} }catch(e){ if(e&&e.name==="AbortError") return; try{ await navigator.clipboard.writeText(url); $("#shareBtn").textContent="Link copied" }catch(e2){ prompt("Copy this link",url) } }};
   $("#listenBtn").onclick=()=>speakTemple(t);
   $$("#panel [data-open]").forEach(b=>b.onclick=()=>openTemple(byId[b.dataset.open]));
+  $$("#panel [data-prayg]").forEach(b=>b.onclick=()=>{ const st=shState(); st.god=b.dataset.prayg; LS.set("shrine",st); openShrine() });
   bindDiary(t);
   $$("#panel .hs").forEach(h=>h.onclick=()=>{ const st=$(`#panel details.step[data-step="${h.dataset.hs}"]`); if(!st) return; const g=st.closest("details.gen"); if(g) g.open=true; $$("#panel details.step").forEach(x=>x.classList.remove("hl")); st.open=true; st.classList.add("hl"); $("#panel").scrollTo({top:st.offsetTop-70,behavior:"smooth"}) });
   $$("#panel [data-spot]").forEach(c=>c.onchange=()=>{ const all=LS.get("spot",{}); all[t.id]=$$("#panel [data-spot]").filter(x=>x.checked).map(x=>+x.dataset.spot); LS.set("spot",all) });
@@ -1382,14 +1386,14 @@ function renderHome(){
   const cnt=d=>T.filter(t=>t.de.includes(d)&&t.tier>=2).length;
   const tk=nextTicket();
   $("#home").innerHTML=`
-   <div class="hhero slim">${HERO_ART}<div class="hht"><h2>${greet} 🙏</h2><p>${T.length.toLocaleString()} temples: their stories, and how to visit.</p></div></div>
+   <div class="hhero slim">${HERO_ART}<div class="hht"><h2>${greet} 🙏</h2><p>Pray at home, watch darshan and hear the stories of ${T.length.toLocaleString()} temples, wherever you are.</p></div></div>
    <form class="hsearch" id="hs"><input id="hq" type="search" placeholder="Temple, town or deity" autocomplete="off"><button>Search</button></form>
-   <div class="hcta"><button class="btn primary big" id="ctaPlan">🛕 Plan a temple visit</button><button class="btn big" id="ctaNava">🪐 Browse the Navagraha circuit</button></div>
+   <div class="hcta"><button class="btn primary big" id="ctaPray">🪔 Pray at My shrine</button><button class="btn big" id="ctaLive">📺 Watch temple channels</button></div>
    ${tk?ticketCard(tk):""}
    ${todayLine()}
    <div class="tiles">
-     <button data-tile="near"><i>📍</i>Near me</button><button data-tile="live"><i>📺</i>Temple channels</button><button data-tile="book"><i>🎟️</i>Official booking</button>
-     <button data-tile="shrine"><i>🪔</i>My shrine</button><button data-tile="journeys"><i>🕉️</i>Journeys</button><button data-tile="trip"><i>🛣️</i>Road trip</button>
+     <button data-tile="near"><i>📍</i>Temples near me</button><button data-tile="nava"><i>🪐</i>Navagraha</button><button data-tile="journeys"><i>🕉️</i>Journeys</button>
+     <button data-tile="saved"><i>⭐</i>My temples</button><button data-tile="trip"><i>🛣️</i>Plan a visit</button><button data-tile="book"><i>🎟️</i>Official booking</button>
    </div>
    <div class="hsec"><h3>Temple of the day <span class="note" style="font-weight:400;font-size:13px">${esc(WEEKDAY[new Date().getDay()].day)}</span></h3>
      <button class="feat card-like" id="sodCard" data-i="${sod.i}">${featInner(sod)}</button><p class="note" id="sodWhy" style="margin:6px 2px 0">${esc(sod._why)}</p></div>
@@ -1404,8 +1408,8 @@ function renderHome(){
    <p class="note homefoot">${/TirthaApp/.test(navigator.userAgent)||!/Android/i.test(navigator.userAgent)?"":`<a href="Tirtha.apk" download>📲 Get the Android app</a> · `}<button class="linkbtn" id="replay">Show the welcome again</button></p>`;
   $("#hs").onsubmit=e=>{e.preventDefault(); const v=$("#hq").value.trim(); if(v) goSearch(v)};
   bindToday(); bindTicketCard();
-  $("#ctaPlan").onclick=()=>switchTab("route"); $("#ctaNava").onclick=()=>openCircuit();
-  const tiles={near:()=>{switchTab("explore"); $("#nearBtn").click()},trip:()=>switchTab("route"),live:()=>openLive(),shrine:()=>openShrine(),book:()=>openBookList(),journeys:()=>switchTab("learn")};
+  $("#ctaPray").onclick=()=>openShrine(); $("#ctaLive").onclick=()=>openLive();
+  const tiles={near:()=>{switchTab("explore"); $("#nearBtn").click()},trip:()=>switchTab("route"),live:()=>openLive(),shrine:()=>openShrine(),nava:()=>openCircuit(),saved:()=>switchTab("saved"),book:()=>openBookList(),journeys:()=>switchTab("learn")};
   $$("[data-tile]").forEach(b=>b.onclick=()=>tiles[b.dataset.tile]());
   $$("#home [data-fde]").forEach(b=>b.onclick=()=>{routeSet=null; F.deity=new Set([b.dataset.fde]); F.devi=""; F.live=false; switchTab("explore"); setView("list"); apply(true)});
   $$("[data-int]").forEach(b=>b.onclick=()=>openIntent(b.dataset.int));
