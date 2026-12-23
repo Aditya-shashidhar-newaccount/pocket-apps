@@ -51,7 +51,7 @@ async function showHoro(b){ const box=$("#horo"); box.innerHTML=`<p class="note"
     <div><span>Ascendant (lagna)</span><b>${c.asc!=null?esc(S[c.asc])+" · "+esc(R[c.asc]):"–"}</b>${b.noTime?'<small>time unknown: may be wrong</small>':""}</div>
     <div><span>Moon sign (rashi)</span><b>${esc(R[c.moonSign])}</b><small>${esc(S[c.moonSign])}</small></div>
     <div><span>Birth star (nakshatra)</span><b>${esc(c.nak.name)}</b><small>pada ${c.nak.pada}</small></div>
-    <div><span>Now running</span><b>${esc(HN[mdk].split(" (")[0])} – ${esc(HN[ad.lord].split(" (")[0])}</b><small>mahadasha – antardasha</small></div>
+    <div><span>Now running</span><b>${esc(HN[mdk].split(" (")[0])} – ${esc(HN[ad.lord].split(" (")[0])}</b><small>mahadasha – antardasha${ad.praty?(()=>{const x=ad.praty.find(x=>x.start<=now&&now<x.end);return x?" – "+esc(HN[x.lord].split(" (")[0])+" pratyantar":""})():""}</small></div>
    </div>
    <div class="hnow"><b>${esc(HN[mdk])} mahadasha</b> until ${fmtD(md.end)}, with the <b>${esc(HN[ad.lord])}</b> antardasha until ${fmtD(ad.end)}.
     ${gr?`<p class="note">Mantra of ${esc(gr.name)}: <b>${esc(gr.mantra[0])}</b>. Day: ${esc(gr.day)}.</p>`:""}
@@ -61,7 +61,7 @@ async function showHoro(b){ const box=$("#horo"); box.innerHTML=`<p class="note"
    ${c.asc!=null?`<div class="tw"><table class="htab"><tr><th>House</th><th>Sign</th><th>Planets</th></tr>${houses}</table></div>`:""}
    <h3>Vimshottari dasha</h3><p class="note">Tap a period to see its antardashas. The highlighted row is running now.</p>
    <div class="dasha">${life.map(d=>{ const cur=d.start<=now&&now<d.end; return `<details${cur?" open":""} class="${cur?"cur":""}"><summary><b>${esc(HN[d.lord].split(" (")[0])}</b><span>${fmtD(d.start)} – ${fmtD(d.end)}</span></summary>
-      <ul>${d.antar.map(a=>{ const ac=a.start<=now&&now<a.end; return `<li${ac?' class="cur"':""}><span>${esc(HN[d.lord].split(" (")[0])} – ${esc(HN[a.lord].split(" (")[0])}</span><span>${fmtD(a.start)} – ${fmtD(a.end)}</span></li>` }).join("")}</ul></details>` }).join("")}</div>
+      <ul>${d.antar.map(a=>{ const ac=a.start<=now&&now<a.end; return `<li${ac?' class="cur"':""}><span>${esc(HN[d.lord].split(" (")[0])} – ${esc(HN[a.lord].split(" (")[0])}</span><span>${fmtD(a.start)} – ${fmtD(a.end)}</span></li>${ac&&a.praty?`<li class="praty"><small>Pratyantardashas: ${a.praty.map(x=>{ const xc=x.start<=now&&now<x.end; return `${xc?"<b>":""}${esc(HN[x.lord].split(" (")[0])} until ${fmtD(x.end)}${xc?" (now)</b>":""}` }).join(" · ")}</small></li>`:""}` }).join("")}</ul></details>` }).join("")}</div>
    ${c.sadeSati?`<p class="hnow">Saturn is now in the ${esc(c.sadeSati)}: the period tradition calls Sade Sati.</p>`:""}
    <p class="note">Born ${esc(b.date)} at ${esc(b.noTime?"unknown time (12:00 used)":b.time)}${b.city?", "+esc(b.city):""} (${b.lat.toFixed(2)}, ${b.lon.toFixed(2)}, UTC${b.tz>=0?"+":""}${b.tz}). Sidereal zodiac, Lahiri ayanamsa ${c.ayanamsa.toFixed(2)}°, calculated with ${esc(c.engine)}. The same details show in Antara on this phone.</p>
    <p class="note">Astrology is a tradition of interpretation, not a prediction or advice.</p>
