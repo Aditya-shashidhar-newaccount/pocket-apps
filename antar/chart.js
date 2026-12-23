@@ -38,7 +38,7 @@ function dashas(moonLon,birth){const n=nak(moonLon);let k=n.i%9;const out=[];let
  const yr=365.2425*864e5;let first=true;
  for(let c=0;c<18;c++){const [lord,yrs]=DASHA[k];const len=first?yrs*(1-n.frac):yrs;const end=new Date(start.getTime()+len*yr);
   const antar=[];let as=first?new Date(start.getTime()-yrs*n.frac*yr):new Date(start.getTime());
-  for(let j=0;j<9;j++){const [al,ay]=DASHA[(k+j)%9];const alen=yrs*ay/120;const ae=new Date(as.getTime()+alen*yr);if(ae>start)antar.push({lord:al,start:as<start?start:as,end:ae});as=ae}
+  for(let j=0;j<9;j++){const [al,ay]=DASHA[(k+j)%9];const alen=yrs*ay/120;const ae=new Date(as.getTime()+alen*yr);if(ae>start){const pr=[];let ps=as;const ai=(k+j)%9;for(let q=0;q<9;q++){const [pl,py]=DASHA[(ai+q)%9];const pe=new Date(ps.getTime()+alen*py/120*yr);if(pe>start)pr.push({lord:pl,start:ps<start?start:ps,end:pe});ps=pe}antar.push({lord:al,start:as<start?start:as,end:ae,praty:pr})}as=ae}
   out.push({lord,start,end,antar});start=end;k=(k+1)%9;first=false}
  return out}
 function dignity(k,sign){if(EXALT[k]===sign)return'exalted';if(DEBIL[k]===sign)return'debilitated';if(OWN[k].includes(sign))return'own sign';return''}
