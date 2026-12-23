@@ -1,4 +1,4 @@
-const V='tirtha-v26';
+const V='tirtha-v27';
 const SHELL=['./','index.html','content.js','visit.js','guide.js','forms.js','extra.js','legends.js','arch_temples.js','arch_wd.json','visiting.js','etiquette.js','guide_all.js','darshan.js','diagram.js','audit.js','horo.js','finds.js','img/thanjavur_chola.jpg','img/thanjavur_nayak.jpg','chart.js','i18n.js','temples.json','book_stories.json','manifest.json','icon-192.png',
 'lib/leaflet.css','lib/leaflet.js',
 'lib/MarkerCluster.css','lib/leaflet.markercluster.js'];
