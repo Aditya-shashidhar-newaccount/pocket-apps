@@ -374,6 +374,17 @@ details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,
 .vwin{font-size:16px;margin:6px 0 2px}.vwarn{background:#fff3e0;border-left:3px solid #e65100;padding:6px 8px;border-radius:6px;font-size:13.5px;margin:6px 0}
 .voffice{margin-top:8px}.voffice .note{margin:4px 0 0}.vsrc a{word-break:break-word}
 .pinnote{background:#fff3e0;border-radius:10px;padding:8px 10px;font-size:13.5px;margin:8px 0 0}
+.horo{padding:4px 16px 24px;overflow:auto}.horo label{display:block;font-size:14px;margin:10px 0 4px;font-weight:600}.horo input{width:100%;font:inherit;padding:10px;border:1px solid #e3cfb4;border-radius:10px;min-height:44px;box-sizing:border-box;margin-top:4px;background:#fff;color:#2a1208}
+.horo .hrow{display:flex;gap:8px}.horo .hrow label{flex:1}.horo h3{color:#fff;margin:18px 0 6px}.horo .note{color:#e8c9a0}.horo .warn{color:#ffcc80}
+.horo .sugg{background:#fff;border-radius:10px;overflow:hidden}.horo .sugg button{display:block;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid #eee;background:#fff;font:inherit}
+.hsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hsum div{background:#2e1509;border:1px solid #5a2a12;border-radius:12px;padding:10px}.hsum span{display:block;font-size:12px;color:#e8c9a0}.hsum b{display:block;color:#fff;font-size:16px;margin:2px 0}.hsum small{color:#d9b48a}
+.hnow{background:#3a1a0a;border-left:3px solid #f2a413;border-radius:10px;padding:10px 12px;color:#fff;margin:10px 0}
+.sigrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,72px);gap:2px;background:#f2a413;border:2px solid #f2a413;border-radius:8px;overflow:hidden;margin:12px 0}
+.sib{background:#fffaf3;padding:3px 4px;position:relative;color:#2a1208;font-size:13px}.sib small{display:block;font-size:10px;color:#8a6a4a}.sib b{display:block;font-weight:700;line-height:1.25;margin-top:2px}.sib em{position:absolute;right:3px;top:2px;font-size:10px;font-style:normal;color:#c62828;font-weight:700}.sib.asc{background:#fff1dc}
+.sic{grid-column:2/4;grid-row:2/4;background:#2a1208;color:#f2c27a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:700}
+.htab{width:100%;border-collapse:collapse;color:#fff;font-size:14px}.htab th,.htab td{border-bottom:1px solid #5a2a12;padding:7px 6px;text-align:left;vertical-align:top}.htab small{color:#d9b48a}.htab tr.lag td{background:#3a1a0a}
+.dasha details{background:#2e1509;border-radius:10px;margin:6px 0;color:#fff}.dasha details.cur{outline:2px solid #f2a413}.dasha summary{display:flex;justify-content:space-between;padding:10px 12px;gap:8px}.dasha summary span{color:#e8c9a0;font-size:13px}
+.dasha ul{list-style:none;margin:0;padding:0 12px 8px}.dasha li{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-top:1px solid #4a2410;color:#f3dcc0}.dasha li.cur{color:#fff;font-weight:700}
 .prayhere{width:100%;justify-content:center;min-height:48px}
 .hcta{display:flex;flex-direction:column;gap:8px;margin:12px 16px 4px}.btn.big{min-height:52px;font-size:16px;justify-content:center;width:100%}
 .tdfor{display:block;flex-basis:100%;font-size:11.5px;color:#8a6a4a;font-weight:400;margin-top:2px}
@@ -442,6 +453,7 @@ details.step.hl{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(234,90,12,
 <script src="darshan.js"></script>
 <script src="diagram.js"></script>
 <script src="audit.js"></script>
+<script src="horo.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1393,7 +1405,7 @@ function renderHome(){
    ${todayLine()}
    <div class="tiles">
      <button data-tile="near"><i>📍</i>Temples near me</button><button data-tile="nava"><i>🪐</i>Navagraha</button><button data-tile="journeys"><i>🕉️</i>Journeys</button>
-     <button data-tile="saved"><i>⭐</i>My temples</button><button data-tile="trip"><i>🛣️</i>Plan a visit</button><button data-tile="book"><i>🎟️</i>Official booking</button>
+     <button data-tile="saved"><i>⭐</i>My temples</button><button data-tile="trip"><i>🛣️</i>Plan a visit</button><button data-tile="horo"><i>✨</i>My horoscope</button>
    </div>
    <div class="hsec"><h3>Temple of the day <span class="note" style="font-weight:400;font-size:13px">${esc(WEEKDAY[new Date().getDay()].day)}</span></h3>
      <button class="feat card-like" id="sodCard" data-i="${sod.i}">${featInner(sod)}</button><p class="note" id="sodWhy" style="margin:6px 2px 0">${esc(sod._why)}</p></div>
@@ -1403,13 +1415,14 @@ function renderHome(){
      <details><summary>🙏 By deity</summary><div class="dgrid">${D.deities.filter(d=>d!=="Folk / village deity").map(d=>`<button class="dcell" data-dshow="${esc(d)}">${dface(d)}${esc(d.replace(" / Shakti","").replace(" Tirthankara",""))}<span class="note" style="font-size:10.5px">${cnt(d)}</span></button>`).join("")}</div></details>
      <details><summary>🎯 What are you praying for?</summary><div class="hscroll" style="flex-wrap:wrap">${INTENTS.map(i=>`<button class="pray" data-int="${i.k}"><span class="ic">${i.ic}</span>${esc(i.l)}</button>`).join("")}</div></details>
      <details><summary>📖 Stories from your books</summary><div class="hscroll">${T.filter(t=>t.book).slice(0,20).map(miniCard).join("")}</div><button class="linkbtn" id="allBooks">See all</button></details>
+     <button class="linkbtn" data-tile="book" style="display:block;margin:10px 4px">🎟️ Official booking links</button>
      <details><summary>🗺️ By state</summary><div class="hscroll" style="flex-wrap:wrap">${[...new Set(T.map(t=>t.s))].sort().map(st=>`<button class="chip" data-hst="${esc(st)}">${esc(st)}</button>`).join("")}</div></details>
    </div>
    <p class="note homefoot">${/TirthaApp/.test(navigator.userAgent)||!/Android/i.test(navigator.userAgent)?"":`<a href="Tirtha.apk" download>📲 Get the Android app</a> · `}<button class="linkbtn" id="replay">Show the welcome again</button></p>`;
   $("#hs").onsubmit=e=>{e.preventDefault(); const v=$("#hq").value.trim(); if(v) goSearch(v)};
   bindToday(); bindTicketCard();
   $("#ctaPray").onclick=()=>openShrine(); $("#ctaLive").onclick=()=>openLive();
-  const tiles={near:()=>{switchTab("explore"); $("#nearBtn").click()},trip:()=>switchTab("route"),live:()=>openLive(),shrine:()=>openShrine(),nava:()=>openCircuit(),saved:()=>switchTab("saved"),book:()=>openBookList(),journeys:()=>switchTab("learn")};
+  const tiles={near:()=>{switchTab("explore"); $("#nearBtn").click()},trip:()=>switchTab("route"),live:()=>openLive(),shrine:()=>openShrine(),nava:()=>openCircuit(),horo:()=>openHoro(),saved:()=>switchTab("saved"),book:()=>openBookList(),journeys:()=>switchTab("learn")};
   $$("[data-tile]").forEach(b=>b.onclick=()=>tiles[b.dataset.tile]());
   $$("#home [data-fde]").forEach(b=>b.onclick=()=>{routeSet=null; F.deity=new Set([b.dataset.fde]); F.devi=""; F.live=false; switchTab("explore"); setView("list"); apply(true)});
   $$("[data-int]").forEach(b=>b.onclick=()=>openIntent(b.dataset.int));
