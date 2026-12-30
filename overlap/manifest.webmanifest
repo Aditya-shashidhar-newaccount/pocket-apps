@@ -1,0 +1,1 @@
+{"name": "Overlap group scheduler", "short_name": "Overlap", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e8742a", "theme_color": "#e8742a", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

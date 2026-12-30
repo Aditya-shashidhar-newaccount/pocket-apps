@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlap – find a time that works</title>
+<meta name="claude:search" content="Overlap is a group scheduling app. An organiser picks possible days and hours, each friend paints the half-hour slots when they are free, and a heat map shows when most people overlap, with the best times listed on top. Like a when-can-we-meet availability poll. Warm orange and plum grid look.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf4,#17121a);--ink:light-dark(#22182a,#f3eaf6);--mute:light-dark(#6d6274,#a99bb1);--plum:light-dark(#4a1f5c,#c99be0);--sun:#ff7a2f;--line:light-dark(#eadfd3,#33283a);--card:light-dark(#fff,#201925)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:500;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button.pri{background:var(--plum);color:var(--bg);border-color:var(--plum);font-weight:600}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);width:100%}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="theme-color" content="#e8742a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+header{background:var(--plum);color:var(--bg);padding:20px 16px 18px}
+.wrap{max-width:1100px;margin:0 auto}
+header h1{font-size:clamp(32px,6vw,52px)}header h1 span{color:var(--sun)}
+header p{margin:6px 0 0;opacity:.85}
+#bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#bar select{max-width:320px;background:transparent;color:inherit;border-color:#fff6}
+#bar select option{color:#222}
+#bar button{background:transparent;color:inherit;border-color:#fff6}
+#note{font-size:13px;color:var(--mute);max-width:1100px;margin:8px auto 0;padding:0 16px}
+</style>
+<header><div class="wrap">
+<h1>Over<span>lap</span></h1>
+<p>Everyone paints when they're free. The darkest squares are your answer.</p>
+<div id="bar"><select id="evsel" aria-label="Event"></select><button id="newbtn" type="button">+ New event</button></div>
+</div></header>
+<div id="note">Connecting…</div>
+
+<style>
+.pane{max-width:1100px;margin:0 auto;padding:12px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 150px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px;touch-action:none;user-select:none}
+#cal div{text-align:center;padding:8px 0;border-radius:8px;font-size:14px}
+#cal .d{background:var(--bg);border:1px solid var(--line);cursor:pointer;min-height:44px;display:grid;place-items:center}
+#cal .d.on{background:var(--sun);color:#fff;border-color:var(--sun);font-weight:600}
+#cal .d.past{opacity:.35;pointer-events:none}
+#cal .h{color:var(--mute);font-size:12px}
+</style>
+<div class="pane" id="create" hidden>
+  <h2 style="font-size:30px;margin:8px 0 12px">Plan a new event</h2>
+  <form id="cf" class="card">
+    <label for="ename">Event name</label><input id="ename" maxlength="60" placeholder="Saturday football + dinner" required>
+    <label style="margin-top:14px">Which days might work? Tap or drag across days.</label>
+    <div id="cal"></div>
+    <div class="row" style="margin-top:14px">
+      <div><label for="st">No earlier than</label><select id="st"></select></div>
+      <div><label for="en">No later than</label><select id="en"></select></div>
+    </div>
+    <p id="cerr" style="color:#c0392b;font-size:14px;margin:8px 0 0"></p>
+    <div class="row" style="margin-top:12px"><button class="pri" type="submit">Create event</button><button type="button" id="cancel" style="flex:0 0 auto">Cancel</button></div>
+  </form>
+</div>
+
+<style>
+#view{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){#view{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#view h2{font-size:24px;margin:4px 0 8px}
+.gridwrap{overflow-x:auto;padding-bottom:6px}
+.grid{display:grid;gap:2px;touch-action:none;user-select:none;min-width:max-content}
+.grid .c{width:44px;height:20px;border-radius:3px;background:var(--bg);border:1px solid var(--line)}
+.grid .c.me{background:var(--sun);border-color:var(--sun)}
+.grid .t{font-size:11px;color:var(--mute);padding-right:6px;text-align:right;line-height:20px;white-space:nowrap}
+.grid .hd{font-size:11px;text-align:center;line-height:1.2;padding-bottom:4px;width:44px}
+.grid .c.hr{margin-top:0}
+#me{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+#me>div{flex:1 1 180px}
+#who{min-height:48px;font-size:14px;margin-top:10px}
+#best li{padding:6px 0;border-bottom:1px solid var(--line)}
+#best{padding-left:18px;margin:6px 0 0}
+.legend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:12px;border-radius:2px}
+#people{font-size:14px;color:var(--mute);margin-top:6px}
+</style>
+<div class="pane" id="ev" hidden>
+  <h2 id="etitle" style="font-size:30px;margin:8px 0 4px"></h2>
+  <div id="people"></div>
+  <div class="card" style="margin:14px 0">
+    <div id="me">
+      <div><label for="myname">Your name</label><input id="myname" maxlength="24" placeholder="Type your name to start"></div>
+      <button type="button" id="go" class="pri" style="flex:0 0 auto">That's me</button>
+    </div>
+    <div id="bestbox" style="margin-top:12px"><b>Best times so far</b><ol id="best"></ol></div>
+  </div>
+  <div id="view">
+    <section><h2 id="mytitle">Your availability</h2><p style="margin:0 0 8px;font-size:14px;color:var(--mute)" id="myhint">Enter your name above, then tap or drag to mark when you're free.</p><div class="gridwrap"><div class="grid" id="mine"></div></div></section>
+    <section><h2>Group availability</h2><p style="margin:0 0 8px;font-size:14px;color:var(--mute)">Tap or hover a square to see who's free.</p><div class="gridwrap"><div class="grid" id="grp"></div></div>
+    <div class="legend" id="legend"></div><div id="who"></div></section>
+  </div>
+  <p style="margin-top:24px"><button type="button" id="delev">Delete this event</button></p>
+</div>
+<div class="pane" id="empty" hidden><div class="card"><h2 style="font-size:26px">No events yet</h2><p>Plan one with <b>+ New event</b>, then send this link to your friends.</p></div></div>
+
+<style>#dlg{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:16px;z-index:9}#dlg.open{display:grid}#dlg .card{max-width:420px;width:100%}</style>
+<div id="dlg"><div class="card"><p id="dmsg" style="margin-top:0"></p><div class="row"><button id="dno" type="button">Cancel</button><button id="dyes" class="pri" type="button">Yes</button></div></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const hl=h=>{const hh=Math.floor(h),m=h%1?'30':'00';const ap=hh>=12&&hh<24?'pm':'am';const x=hh%12||12;return x+(m==='30'?':30':'')+ap};
+const key=n=>n.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)||'x';
+
+let db=null,local=false,events=[],avail=[],eid=null,me='',readOnly=false;
+const LS='overlap-local-v1';
+try{me=localStorage.getItem('overlap-me')||''}catch(e){}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');events=d.e||[];avail=d.a||[]}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({e:events,a:avail}))}catch(e){}}
+async function put(col,id,o){
+  if(local){const arr=col==='events'?events:avail;const i=arr.findIndex(x=>x.id===id);i<0?arr.push({...o,id}):arr[i]={...o,id};saveLocal();render();return true}
+  try{await db.doc(col+'/'+id).set(o);return true}catch(e){fail(e);return false}
+}
+async function del(col,id){
+  if(local){if(col==='events')events=events.filter(x=>x.id!==id);else avail=avail.filter(x=>x.id!==id);saveLocal();render();return}
+  try{await db.doc(col+'/'+id).delete()}catch(e){fail(e)}
+}
+function fail(e){$('note').textContent=e&&e.code==='invalid_argument'?'You can look, but only people invited as contributors can add their times.':e&&e.code==='quota_exceeded'?'This page is full. Delete an old event.':'Could not save just now. Try again.';if(e&&e.code==='invalid_argument')readOnly=true}
+
+/* dialog */
+let dres=null;
+function ask(m){$('dmsg').textContent=m;$('dlg').classList.add('open');$('dyes').focus();return new Promise(r=>dres=r)}
+function close(v){$('dlg').classList.remove('open');dres&&dres(v);dres=null}
+$('dno').onclick=()=>close(false);$('dyes').onclick=()=>close(true);
+
+/* ---------- create ---------- */
+let picked=new Set();
+const hours=[];for(let h=0;h<=24;h++)hours.push(h);
+$('st').innerHTML=hours.slice(0,24).map(h=>`<option value="${h}">${hl(h)}</option>`).join('');
+$('en').innerHTML=hours.slice(1).map(h=>`<option value="${h}">${h===24?'midnight':hl(h)}</option>`).join('');
+$('st').value='9';$('en').value='21';
+function drawCal(){
+  const t=new Date();t.setHours(0,0,0,0);
+  const start=new Date(t);start.setDate(t.getDate()-t.getDay());
+  let h='SMTWTFS'.split('').map(x=>`<div class="h">${x}</div>`).join('');
+  for(let i=0;i<35;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
+    h+=`<div class="d${d<t?' past':''}${picked.has(k)?' on':''}" data-k="${k}">${d.getDate()===1||i===0?d.toLocaleString(undefined,{month:'short'})+' ':''}${d.getDate()}</div>`}
+  $('cal').innerHTML=h;
+}
+let calMode=null;
+$('cal').addEventListener('pointerdown',e=>{const c=e.target.closest('.d');if(!c)return;calMode=!picked.has(c.dataset.k);tog(c);$('cal').setPointerCapture(e.pointerId)});
+$('cal').addEventListener('pointermove',e=>{if(calMode===null)return;const c=document.elementFromPoint(e.clientX,e.clientY);if(c&&c.classList&&c.classList.contains('d'))tog(c)});
+addEventListener('pointerup',()=>calMode=null);
+function tog(c){const k=c.dataset.k;if(calMode)picked.add(k);else picked.delete(k);c.classList.toggle('on',calMode)}
+$('newbtn').onclick=()=>{picked=new Set();drawCal();$('create').hidden=false;$('ev').hidden=true;$('empty').hidden=true;$('ename').focus()};
+$('cancel').onclick=()=>{$('create').hidden=true;render()};
+$('cf').onsubmit=async e=>{
+  e.preventDefault();$('cerr').textContent='';
+  const st=+$('st').value,en=+$('en').value;
+  if(!picked.size){$('cerr').textContent='Pick at least one day.';return}
+  if(en<=st){$('cerr').textContent='"No later than" must be after "No earlier than".';return}
+  if(picked.size>21){$('cerr').textContent='Pick up to 21 days.';return}
+  const id=uid();
+  const ok=await put('events',id,{name:$('ename').value.trim()||'Get-together',dates:[...picked].sort(),start:st,end:en,ts:Date.now()});
+  if(!ok)return;
+  eid=id;try{location.hash='e-'+id}catch(_){}
+  $('create').hidden=true;$('ename').value='';render();
+};
+
+/* ---------- event view ---------- */
+const E=()=>events.find(x=>x.id===eid);
+function slotsOf(ev){const n=(ev.end-ev.start)*2;return {n,days:ev.dates}}
+function mine(){const ev=E();if(!ev||!me)return null;return avail.find(a=>a.e===ev.id&&a.k===key(me))}
+let draft=null; /* my slot set while painting */
+function cells(ev,id,heat){
+  const {n,days}=slotsOf(ev);
+  const g=$(id);g.style.gridTemplateColumns=`auto repeat(${days.length},44px)`;
+  let h='<div></div>'+days.map(d=>{const x=parse(d);return `<div class="hd">${x.toLocaleString(undefined,{weekday:'short'})}<br><b>${x.getDate()} ${x.toLocaleString(undefined,{month:'short'})}</b></div>`}).join('');
+  for(let s=0;s<n;s++){
+    const t=ev.start+s/2;
+    h+=`<div class="t">${s%2===0?hl(t):''}</div>`;
+    for(let d=0;d<days.length;d++){const i=d*n+s;h+=`<div class="c" data-i="${i}"${heat?'':' role="button" aria-label="'+esc(days[d]+' '+hl(t))+'"'}></div>`}
+  }
+  g.innerHTML=h;
+}
+function paintMine(){
+  const set=draft||new Set((mine()||{}).slots||[]);
+  $('mine').querySelectorAll('.c').forEach(c=>c.classList.toggle('me',set.has(+c.dataset.i)));
+}
+function counts(ev){const m={};avail.filter(a=>a.e===ev.id).forEach(a=>(a.slots||[]).forEach(i=>(m[i]=m[i]||[]).push(a.name)));return m}
+function paintGroup(){
+  const ev=E();if(!ev)return;
+  const m=counts(ev);const total=avail.filter(a=>a.e===ev.id).length||1;
+  $('grp').querySelectorAll('.c').forEach(c=>{const k=(m[c.dataset.i]||[]).length;c.style.background=k?`color-mix(in srgb, var(--plum) ${Math.round(15+85*k/total)}%, var(--bg))`:'';c.style.borderColor=k?'transparent':''});
+  const t=avail.filter(a=>a.e===ev.id).length;
+  $('legend').innerHTML=t?`<span>0/${t}</span><i style="background:var(--bg);border:1px solid var(--line)"></i><i style="background:color-mix(in srgb,var(--plum) 50%,var(--bg))"></i><i style="background:var(--plum)"></i><span>${t}/${t} free</span>`:'';
+  /* best: runs of max overlap */
+  const {n,days}=slotsOf(ev);const runs=[];
+  for(let d=0;d<days.length;d++){let s=0;while(s<n){const k=(m[d*n+s]||[]).length;if(!k){s++;continue}let e2=s;const who=(m[d*n+s]||[]).slice().sort().join('|');while(e2+1<n&&(m[d*n+e2+1]||[]).slice().sort().join('|')===who)e2++;runs.push({d,s,e:e2,k,who:(m[d*n+s]||[])});s=e2+1}}
+  runs.sort((a,b)=>b.k-a.k||(b.e-b.s)-(a.e-a.s));
+  $('best').innerHTML=runs.slice(0,4).map(r=>`<li><b>${esc(parse(days[r.d]).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}, ${hl(ev.start+r.s/2)}–${hl(ev.start+(r.e+1)/2)}</b> · ${r.k}/${t} free (${esc(r.who.join(', '))})</li>`).join('')||'<li style="list-style:none;margin-left:-18px;color:var(--mute)">Nobody has added times yet.</li>';
+}
+let lastEv=null;
+function render(){
+  const opts=events.slice().sort((a,b)=>b.ts-a.ts);
+  $('evsel').innerHTML=opts.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')||'<option>No events</option>';
+  if(!$('create').hidden)return;
+  if(!eid||!E()){const h=(location.hash||'').replace('#e-','');eid=(events.find(x=>x.id===h)||opts[0]||{}).id||null}
+  if(eid)$('evsel').value=eid;
+  const ev=E();
+  $('ev').hidden=!ev;$('empty').hidden=!!ev;
+  if(!ev)return;
+  $('etitle').textContent=ev.name;
+  const ppl=avail.filter(a=>a.e===ev.id).map(a=>a.name);
+  $('people').textContent=ppl.length?`${ppl.length} responded: ${ppl.join(', ')}`:'No responses yet — share this link.';
+  const sig=ev.id+ev.dates.join()+ev.start+ev.end;
+  if(lastEv!==sig){cells(ev,'mine',false);cells(ev,'grp',true);lastEv=sig}
+  if(document.activeElement!==$('myname'))$('myname').value=me;
+  $('mytitle').textContent=me?`${me}'s availability`:'Your availability';
+  $('myhint').textContent=me?'Tap or drag to mark when you\'re free. It saves when you let go.':'Enter your name above, then tap or drag to mark when you\'re free.';
+  if(!painting)paintMine();
+  paintGroup();
+}
+$('evsel').onchange=()=>{eid=$('evsel').value;try{location.hash='e-'+eid}catch(_){}draft=null;render()};
+$('go').onclick=()=>{const n=$('myname').value.trim();if(!n)return $('myname').focus();me=n;try{localStorage.setItem('overlap-me',n)}catch(e){}draft=null;render()};
+$('myname').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+
+let painting=false,pmode=true;
+const grid=$('mine');
+grid.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.c');if(!c)return;
+  if(!me){$('myname').focus();$('myname').placeholder='Type your name first';return}
+  if(readOnly)return;
+  painting=true;draft=new Set((mine()||{}).slots||[]);pmode=!draft.has(+c.dataset.i);
+  grid.setPointerCapture(e.pointerId);apply(c);e.preventDefault();
+});
+grid.addEventListener('pointermove',e=>{if(!painting)return;const c=document.elementFromPoint(e.clientX,e.clientY);if(c&&c.classList&&c.classList.contains('c')&&grid.contains(c))apply(c)});
+function apply(c){const i=+c.dataset.i;pmode?draft.add(i):draft.delete(i);c.classList.toggle('me',pmode)}
+async function finish(){
+  if(!painting)return;painting=false;
+  const ev=E();const set=[...draft].sort((a,b)=>a-b);
+  const id=ev.id+'_'+key(me);
+  const ok=await put('avail',id,{e:ev.id,k:key(me),name:me,slots:set,ts:Date.now()});
+  if(local||!ok)draft=null;
+  else setTimeout(()=>{draft=null;paintMine()},1500);
+}
+addEventListener('pointerup',finish);addEventListener('pointercancel',finish);
+
+/* who is free */
+function showWho(c){const ev=E();if(!ev||!c)return;const i=+c.dataset.i;const {n,days}=slotsOf(ev);const d=Math.floor(i/n),s=i%n;
+  const m=counts(ev)[i]||[];const all=avail.filter(a=>a.e===ev.id).map(a=>a.name);const no=all.filter(x=>!m.includes(x));
+  $('who').innerHTML=`<b>${esc(parse(days[d]).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))} ${hl(ev.start+s/2)}</b><br>Free (${m.length}): ${esc(m.join(', ')||'—')}<br><span style="color:var(--mute)">Busy: ${esc(no.join(', ')||'—')}</span>`}
+$('grp').addEventListener('pointerover',e=>showWho(e.target.closest('.c')));
+$('grp').addEventListener('click',e=>showWho(e.target.closest('.c')));
+
+$('delev').onclick=async()=>{const ev=E();if(!ev)return;if(!await ask(`Delete “${ev.name}” and everyone's times?`))return;
+  for(const a of avail.filter(a=>a.e===ev.id))await del('avail',a.id);await del('events',ev.id);eid=null;lastEv=null;render()};
+
+(async()=>{
+  render();
+  const timer=setTimeout(()=>{$('note').textContent='Still connecting… what you see may be out of date.'},10000);
+  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);local=true;loadLocal();$('note').textContent='Saved in this browser only — friends won\'t see it here.';render();return}
+  let a1=false,a2=false;const ok=()=>{if(a1&&a2){clearTimeout(timer);if(!readOnly)$('note').textContent='Live: everyone with this link sees the same events.'}};
+  db.collection('events').onSnapshot(s=>{events=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)a1=true;render();ok()},()=>{clearTimeout(timer);$('note').textContent='Could not load events.'});
+  db.collection('avail').onSnapshot(s=>{avail=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)a2=true;render();ok()},()=>{clearTimeout(timer);$('note').textContent='Could not load responses.'});
+})();
+}
+</script>
+<script>if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

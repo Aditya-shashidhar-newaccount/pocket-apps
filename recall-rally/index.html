@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recall Rally</title>
+<meta name="claude:search" content="Recall Rally is a daily memory league for friends. Everyone gets the same three one-minute challenges each day: memorise a string of digits, the names of eight drawn faces and the order of twelve playing cards, then recall them and compare scores on a shared leaderboard. Bold tomato red and sky blue look. Like a memory sports game or daily brain challenge.">
+<meta name="theme-color" content="#e23d2f">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16100f);--ink:light-dark(#1d1514,#f7efee);--mute:light-dark(#6e6261,#b9aaa8);--red:#e23d2f;--sky:#2f9bff;--soft:light-dark(#fff1ef,#2a1a18);--card:light-dark(#fff,#211716);--line:light-dark(#efdedb,#3b2926);--ok:#1e9e62}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:800}
+h2{font-size:clamp(28px,6vw,40px)}h3{font-size:20px;font-weight:700}
+p{margin:.4em 0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:600}
+button.pri{background:var(--red);color:#fff;border-color:var(--red)}
+button.sky{background:var(--sky);color:#fff;border-color:var(--sky)}
+button:disabled{opacity:.5;cursor:default}
+input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);width:100%}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.mute{color:var(--mute);font-size:14px}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card);margin:12px 0}
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:60px}
+header h1{font-size:25px;letter-spacing:-.02em}header h1 b{color:#ffd9d4}
+#mode{font-size:13px;opacity:.9;text-align:right}
+.hero{background:var(--red);color:#fff;padding:6px 0 22px}
+.hero .mute{color:#ffe1dc}
+.big{font-family:Archivo,sans-serif;font-weight:800;font-size:64px;line-height:1}
+.events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.ev{background:#fff;color:#1d1514;border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;box-shadow:0 6px 18px #0002}
+.ev svg{width:48px;height:48px}
+.ev b{font-family:Archivo,sans-serif;font-size:15px}
+.ev .sc{font-family:Archivo,sans-serif;font-size:26px;font-weight:800;color:var(--red)}
+.ev button{width:100%;min-height:40px;padding:0 6px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px 8px}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;border-radius:12px;color:var(--mute);text-decoration:none;font-weight:600;font-size:13px}
+nav a svg{width:22px;height:22px}nav a.on{color:var(--red);background:var(--soft)}
+.timer{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:10px 0}
+.timer i{display:block;height:100%;background:var(--sky);transition:width 1s linear}
+.digits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.digits div{font:800 clamp(30px,8vw,44px)/1 Archivo,monospace;letter-spacing:.08em;text-align:center;padding:14px 0;border-radius:14px;background:var(--soft)}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:520px){.faces{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.face{border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:var(--card)}
+.face svg{width:100%;max-width:130px;height:auto;display:block;margin:0 auto}
+.face b{display:block;font-size:17px;margin-top:4px}
+.face select{margin-top:6px}
+.face.ok{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}.face.no{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.pc{aspect-ratio:5/7;border-radius:10px;background:#fff;border:1px solid #d9cfcd;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 clamp(22px,6vw,32px)/1 Archivo,sans-serif;color:#1d1514;position:relative;padding:0;min-height:0;box-shadow:0 2px 6px #0001}
+.pc.r{color:#d0261b}.pc small{font-size:.8em}
+.pc i{position:absolute;top:4px;left:6px;font:600 12px Inter,sans-serif;color:#8a7d7b;font-style:normal}
+.pc.used{opacity:.25}.pc.ok{outline:3px solid var(--ok)}.pc.no{outline:3px solid var(--red)}
+.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}
+.slots .pc{font-size:clamp(16px,4.5vw,24px)}
+.slots .empty{aspect-ratio:5/7;border-radius:10px;border:2px dashed var(--line)}
+.board .it{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.board .it:last-child{border-bottom:0}.board .rk{font:800 22px Archivo,sans-serif;color:var(--mute);text-align:center}
+.board .it.me{background:var(--soft);border-radius:12px;padding-inline:8px}
+.board .tot{font:800 24px Archivo,sans-serif}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cmp{font:600 18px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.05em;word-break:break-all}
+.cmp .g{color:var(--ok)}.cmp .b{color:var(--red);text-decoration:underline}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:90vw;z-index:9;display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header><div class="wrap"><h1>Recall <b>Rally</b></h1><span id="mode">Loading…</span></div></header>
+<main id="view"><div class="wrap"><p class="mute" style="padding:24px 0">Setting up today’s rally…</p></div></main>
+<nav><div class="wrap">
+<a href="#play" data-v="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l12 8-12 8z"/></svg>Today</a>
+<a href="#board" data-v="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Leaderboard</a>
+<a href="#practice" data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>Practice</a>
+</div></nav>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return dstr(new Date(y,m-1,d+n))};
+const niceLong=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',4000)}
+const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+/* seeded random */
+function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const shuf=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- events ---------- */
+const EV={
+ num:{name:'Numbers',max:24,icon:'<svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="6" fill="#ffe1dc"/><text x="24" y="31" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="16" fill="#e23d2f">4071</text></svg>',rule:'Memorise 24 digits. Then type them in order.'},
+ face:{name:'Faces',max:8,icon:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#ffd2a8"/><path d="M8 20c2-12 30-14 32 0-6-6-26-6-32 0z" fill="#3b2a24"/><circle cx="18" cy="24" r="2" fill="#222"/><circle cx="30" cy="24" r="2" fill="#222"/><path d="M18 32q6 5 12 0" stroke="#222" stroke-width="2" fill="none"/></svg>',rule:'Learn the names of 8 faces. Then name each face.'},
+ card:{name:'Cards',max:12,icon:'<svg viewBox="0 0 48 48"><rect x="8" y="8" width="20" height="28" rx="3" fill="#fff" stroke="#ccc" transform="rotate(-10 18 22)"/><rect x="20" y="12" width="20" height="28" rx="3" fill="#fff" stroke="#ccc"/><text x="30" y="31" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="13" fill="#d0261b">A♥</text></svg>',rule:'Memorise the order of 12 playing cards. Then tap them back in order.'}};
+const ORDER=['num','face','card'];
+const STUDY=60,RECALL=120;
+const NAMES=['Aarav','Meera','Kabir','Zoya','Rohan','Ishita','Dev','Anaya','Farhan','Priya','Arjun','Leela','Sameer','Tara','Vikram','Nisha','Omar','Hana','Leo','Maya','Noah','Sofia','Ethan','Chloe','Lucas','Amara','Mateo','Ines','Kenji','Yuki','Ravi','Asha','Tomas','Elena','Kwame','Ada','Felix','Rosa','Jonah','Lina','Hugo','Nadia','Ivan','Mila','Sanjay','Pooja','Diego','Lucia'];
+function makeChallenge(seed){
+  const r=rng(seed);
+  const digits=Array.from({length:24},()=>Math.floor(r()*10)).join('');
+  const names=shuf(r,NAMES).slice(0,8);const faces=names.map((n,i)=>({name:n,seed:seed+':f'+i}));
+  const deck=[];for(const s of '♠♥♦♣')for(const v of ['A','2','3','4','5','6','7','8','9','10','J','Q','K'])deck.push(v+s);
+  const cards=shuf(r,deck).slice(0,12);
+  return{digits,faces,cards,faceOrder:shuf(r,faces.map((_,i)=>i)),cardPool:shuf(r,cards.slice())}}
+
+/* ---------- drawn faces ---------- */
+function faceSVG(seed){
+  const r=rng(seed),P=a=>pick(r,a);
+  const bg=P(['#ffe1dc','#dcefff','#e6f7e9','#fff4cc','#efe3ff','#ffe6f2']),skin=P(['#f6d2b4','#e9b48e','#c98e63','#a8714c','#7a4e33','#ffdfc8']);
+  const hairC=P(['#1f1a17','#4a2f22','#8a5a2b','#c9963f','#b7472a','#9b9b9b','#2d2a6b']),shirt=P(['#2f9bff','#e23d2f','#1e9e62','#7b4bd1','#f0a020','#333']);
+  const rx=27+r()*7,ry=33+r()*6,hs=Math.floor(r()*6),glasses=r()<.3?(r()<.5?'round':'square'):'',beard=r()<.22,ear=r()<.25,mouth=Math.floor(r()*3),brow=1.5+r()*2.5,eye=Math.floor(r()*3),nose=Math.floor(r()*2);
+  const cx=50,cy=56;let back='',front='';
+  if(hs===0)front=`<path d="M${cx-rx},${cy-6} Q${cx-rx},${cy-ry-10} ${cx},${cy-ry-8} Q${cx+rx},${cy-ry-10} ${cx+rx},${cy-6} Q${cx+rx-6},${cy-ry+6} ${cx},${cy-ry+8} Q${cx-rx+6},${cy-ry+6} ${cx-rx},${cy-6}z" fill="${hairC}"/>`;
+  if(hs===1){back=`<rect x="${cx-rx-6}" y="${cy-ry}" width="${rx*2+12}" height="${ry*2+6}" rx="${rx}" fill="${hairC}"/>`;front=`<path d="M${cx-rx},${cy-4} Q${cx-rx+2},${cy-ry-8} ${cx},${cy-ry-6} Q${cx+rx-2},${cy-ry-8} ${cx+rx},${cy-4} Q${cx+8},${cy-ry+2} ${cx-rx},${cy-4}z" fill="${hairC}"/>`}
+  if(hs===2){back=`<circle cx="${cx}" cy="${cy-ry-10}" r="11" fill="${hairC}"/>`;front=`<path d="M${cx-rx},${cy-4} Q${cx},${cy-ry-14} ${cx+rx},${cy-4} Q${cx},${cy-ry+4} ${cx-rx},${cy-4}z" fill="${hairC}"/>`}
+  if(hs===3)front=Array.from({length:7},(_,i)=>{const x=cx-rx+6+i*(rx*2-12)/6;return`<path d="M${x-6},${cy-ry+8} L${x},${cy-ry-10-r()*6} L${x+6},${cy-ry+8}z" fill="${hairC}"/>`}).join('');
+  if(hs===4)front=`<path d="M${cx-rx+2},${cy-10} Q${cx-rx},${cy-ry+2} ${cx-rx+10},${cy-ry+6}" stroke="${hairC}" stroke-width="5" fill="none"/><path d="M${cx+rx-2},${cy-10} Q${cx+rx},${cy-ry+2} ${cx+rx-10},${cy-ry+6}" stroke="${hairC}" stroke-width="5" fill="none"/>`;
+  if(hs===5)front=Array.from({length:9},(_,i)=>{const a=Math.PI+i*Math.PI/8;return`<circle cx="${cx+Math.cos(a)*(rx-2)}" cy="${cy-6+Math.sin(a)*(ry-2)}" r="8" fill="${hairC}"/>`}).join('');
+  const ey=cy-4,ex=rx*.42;
+  const eyes=eye===0?`<circle cx="${cx-ex}" cy="${ey}" r="3" fill="#222"/><circle cx="${cx+ex}" cy="${ey}" r="3" fill="#222"/>`:eye===1?`<ellipse cx="${cx-ex}" cy="${ey}" rx="5" ry="3.5" fill="#fff"/><ellipse cx="${cx+ex}" cy="${ey}" rx="5" ry="3.5" fill="#fff"/><circle cx="${cx-ex}" cy="${ey}" r="2.4" fill="#222"/><circle cx="${cx+ex}" cy="${ey}" r="2.4" fill="#222"/>`:`<path d="M${cx-ex-4},${ey} q4,-4 8,0" stroke="#222" stroke-width="2.2" fill="none"/><path d="M${cx+ex-4},${ey} q4,-4 8,0" stroke="#222" stroke-width="2.2" fill="none"/>`;
+  const brows=`<path d="M${cx-ex-6},${ey-8} L${cx-ex+5},${ey-9-r()*3}" stroke="${hairC==='#9b9b9b'?'#777':hairC}" stroke-width="${brow}" stroke-linecap="round"/><path d="M${cx+ex+6},${ey-8} L${cx+ex-5},${ey-9-r()*3}" stroke="${hairC==='#9b9b9b'?'#777':hairC}" stroke-width="${brow}" stroke-linecap="round"/>`;
+  const gl=glasses==='round'?`<g stroke="#222" stroke-width="2" fill="none"><circle cx="${cx-ex}" cy="${ey}" r="8"/><circle cx="${cx+ex}" cy="${ey}" r="8"/><path d="M${cx-ex+8},${ey} H${cx+ex-8}"/></g>`:glasses==='square'?`<g stroke="#222" stroke-width="2" fill="none"><rect x="${cx-ex-9}" y="${ey-6}" width="18" height="12" rx="2"/><rect x="${cx+ex-9}" y="${ey-6}" width="18" height="12" rx="2"/><path d="M${cx-ex+9},${ey} H${cx+ex-9}"/></g>`:'';
+  const ns=nose?`<path d="M${cx},${cy} q-4,8 2,9" stroke="#0005" stroke-width="2" fill="none"/>`:`<circle cx="${cx}" cy="${cy+6}" r="2.5" fill="#0002"/>`;
+  const my=cy+ry*.5;const mo=mouth===0?`<path d="M${cx-9},${my} Q${cx},${my+8} ${cx+9},${my}" stroke="#7a2a24" stroke-width="2.5" fill="none" stroke-linecap="round"/>`:mouth===1?`<path d="M${cx-7},${my+2} H${cx+7}" stroke="#7a2a24" stroke-width="2.5" stroke-linecap="round"/>`:`<ellipse cx="${cx}" cy="${my+2}" rx="6" ry="4.5" fill="#7a2a24"/>`;
+  const bd=beard?`<path d="M${cx-rx+3},${cy+4} Q${cx},${cy+ry+16} ${cx+rx-3},${cy+4} Q${cx},${cy+ry-2} ${cx-rx+3},${cy+4}z" fill="${hairC}" opacity=".9"/>`:'';
+  const er=ear?`<circle cx="${cx-rx-1}" cy="${cy+8}" r="3" fill="#f0c020"/><circle cx="${cx+rx+1}" cy="${cy+8}" r="3" fill="#f0c020"/>`:'';
+  return`<svg viewBox="0 0 100 120" role="img" aria-label="drawn face"><rect width="100" height="120" rx="14" fill="${bg}"/>${back}<path d="M18,120 Q20,${cy+ry+6} ${cx},${cy+ry+4} Q80,${cy+ry+6} 82,120z" fill="${shirt}"/><rect x="${cx-7}" y="${cy+ry-6}" width="14" height="12" fill="${skin}"/><ellipse cx="${cx-rx}" cy="${cy+2}" rx="5" ry="7" fill="${skin}"/><ellipse cx="${cx+rx}" cy="${cy+2}" rx="5" ry="7" fill="${skin}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${skin}"/>${bd}${front}${brows}${eyes}${gl}${ns}${mo}${er}</svg>`}
+const cardHTML=(c,i,cls='')=>{const red=/[♥♦]/.test(c);return`<button class="pc${red?' r':''} ${cls}" data-c="${esc(c)}">${i!=null?`<i>${i}</i>`:''}${esc(c.slice(0,-1))}<small>${c.slice(-1)}</small></button>`};
+
+/* ---------- storage ---------- */
+let db=null,user=null,uid=null,mode='local',canPost=false,my={days:{}},all={},unsub=null,names={};
+const LS='recallrally.v1';
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v&&v.days)my=v}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(my))}catch(e){}}
+let writing=null,again=false;
+async function saveMine(){saveLocal();if(mode!=='db'||!canPost)return;if(writing){again=true;return}
+  const keys=Object.keys(my.days).sort();while(keys.length>60)delete my.days[keys.shift()];
+  writing=db.doc('scores/'+uid).set(JSON.parse(JSON.stringify(my))).catch(e=>{if(e?.code==='invalid_argument'){canPost=false;setMode();toast('You can’t post scores here yet. Ask the owner to invite you as an Editor.')}else toast('Could not save your score: '+(e.message||e.code))});
+  await writing;writing=null;if(again){again=false;saveMine()}}
+function setMode(){$('#mode').textContent=mode==='db'?(canPost?'League: scores shared':'League: view only'):'Practice only: not signed in to the league'}
+async function boot(){
+  loadLocal();
+  if(window.claude?.use){try{const [d,u]=await timeout(Promise.all([claude.use('db'),claude.use('user')]),10000);
+    if(d&&u){user=u;uid=await u.id();if(uid){db=d;mode='db';canPost=true;
+      const c=await Promise.resolve(u.can?.('data.write')).catch(()=>null);if(c===false)canPost=false;
+      try{const s=await timeout(db.doc('scores/'+uid).get(),10000);if(s.exists){const v=JSON.parse(JSON.stringify(s.data()));if(v.days){for(const [k,x] of Object.entries(my.days))v.days[k]=Object.assign({},x,v.days[k]);my=v}}}catch(e){}
+      listen()}}}catch(e){}}
+  setMode();route();
+}
+function listen(){
+  let t=setTimeout(()=>{if(view==='board')$('#bstat')&&($('#bstat').textContent='The leaderboard is slow to load. It will appear when it connects.')},10000);
+  unsub=db.collection('scores').onSnapshot(async snap=>{if(!snap.metadata.fromCache)clearTimeout(t);
+    all={};for(const d of snap.docs){const v=d.data();if(v&&v.days)all[d.id]=v}
+    const ids=Object.keys(all).filter(i=>!names[i]);if(ids.length&&user?.profiles){try{const ps=await user.profiles(ids);for(const i of ids)names[i]=ps?.[i]?.name||''}catch(e){}}
+    if(view==='board')vBoard()},e=>{clearTimeout(t);if(view==='board')$('#bstat')&&($('#bstat').textContent='The leaderboard isn’t available right now.')});
+}
+
+/* ---------- routing ---------- */
+let view='play',busy=false,timers=[];
+const clearT=()=>{timers.forEach(clearInterval);timers=[]};
+function route(){clearT();busy=false;const h=location.hash.slice(1);view=['play','board','practice'].includes(h)?h:'play';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));({play:vPlay,board:vBoard,practice:vPractice})[view]()}
+addEventListener('hashchange',route);
+const V=h=>{$('#view').innerHTML=h;scrollTo(0,0)};
+const dayTot=d=>d?ORDER.reduce((s,k)=>s+(d[k]?.s||0),0):0;
+const dayMs=d=>d?ORDER.reduce((s,k)=>s+(d[k]?.ms||0),0):0;
+
+/* ---------- today ---------- */
+function vPlay(){
+  const t=today(),d=my.days[t]||{},done=ORDER.filter(k=>d[k]).length;
+  V(`<section class="hero"><div class="wrap"><p class="mute" style="margin:8px 0 2px">${esc(niceLong(t))}</p><h2>${done===3?'Today’s rally is done':'Today’s rally'}</h2>
+   <div class="row" style="align-items:flex-end;gap:14px;margin-top:10px"><div class="big">${dayTot(d)}</div><div style="padding-bottom:8px">of 44 points<br><span class="mute">${done}/3 events played</span></div></div>
+   <div class="events">${ORDER.map(k=>`<div class="ev">${EV[k].icon}<b>${EV[k].name}</b>${d[k]?`<div class="sc">${d[k].s}/${EV[k].max}</div>`:`<button class="pri" data-play="${k}">Play</button>`}</div>`).join('')}</div>
+  </div></section>
+  <div class="wrap">
+   <div class="box"><h3>How it works</h3><p>Everyone in the league gets the same three challenges today. Each has one minute to study and two to recall, and you get one try at each. Practice is unlimited and doesn’t count.</p>
+   <p class="mute">${mode==='db'?(canPost?'Your scores go on the friends leaderboard under your Claude name.':'You can see the leaderboard, but posting scores needs an Editor invite from the owner.'):'The league needs a signed-in Claude account with access to this page, so scores stay on this device for now.'}</p></div>
+   <a href="#board"><button class="sky" style="width:100%">See the leaderboard</button></a>
+   <details class="box"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Put Recall Rally on your home screen</summary><p>Open this page’s link in your phone’s browser. On iPhone tap Share, then Add to Home Screen. On Android tap the menu, then Add to Home screen.</p></details>
+  </div>`);
+  document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play,true));
+}
+
+/* ---------- play an event ---------- */
+function play(k,league){
+  busy=true;clearT();
+  const seed=league?'rally:'+today():'practice:'+Date.now()+Math.random();
+  const ch=makeChallenge(seed),ev=EV[k];
+  V(`<div class="wrap" style="padding-top:18px"><div class="row sp"><h2>${ev.name}</h2><span class="mute">${league?'League':'Practice'}</span></div>
+   <p>${ev.rule}</p><p class="mute">You get ${STUDY} seconds to study and ${RECALL} to recall. ${league?'One try per day, so find a quiet minute.':''}</p>
+   <button class="pri" id="st" style="width:100%;margin-top:12px">Start studying</button><button id="bk" style="width:100%;margin-top:8px">Back</button></div>`);
+  $('#bk').onclick=()=>{location.hash=league?'play':'practice';route()};
+  $('#st').onclick=()=>{if(league){const t=today();my.days[t]=my.days[t]||{};my.days[t][k]={s:0,ms:STUDY*1000,started:1};saveMine()}study(k,ch,league)};
+}
+function countdown(sec,bar,lab,onEnd){let left=sec;const t0=Date.now();bar.style.width='100%';
+  const tick=()=>{left=sec-Math.floor((Date.now()-t0)/1000);bar.style.width=Math.max(0,left/sec*100)+'%';lab.textContent=Math.max(0,left)+'s';if(left<=0){clearT();onEnd(Date.now()-t0)}};
+  timers.push(setInterval(tick,250));tick();return()=>Date.now()-t0}
+function study(k,ch,league){
+  let body='';
+  if(k==='num')body=`<div class="digits">${ch.digits.match(/.{4}/g).map(g=>`<div>${g}</div>`).join('')}</div>`;
+  if(k==='face')body=`<div class="faces">${ch.faces.map(f=>`<div class="face">${faceSVG(f.seed)}<b>${esc(f.name)}</b></div>`).join('')}</div>`;
+  if(k==='card')body=`<div class="cards">${ch.cards.map((c,i)=>cardHTML(c,i+1)).join('')}</div>`;
+  V(`<div class="wrap" style="padding-top:14px"><div class="row sp"><b>Study · ${EV[k].name}</b><span id="tl" class="mute"></span></div><div class="timer"><i id="tb"></i></div>${body}<button class="sky" id="rd" style="width:100%">I’m ready</button></div>`);
+  document.querySelectorAll('.cards .pc').forEach(b=>b.tabIndex=-1);
+  const go=ms=>{clearT();recall(k,ch,league,Math.min(ms,STUDY*1000))};
+  const el=countdown(STUDY,$('#tb'),$('#tl'),go);$('#rd').onclick=()=>go(el());
+}
+function recall(k,ch,league,studyMs){
+  let finish;
+  const head=`<div class="row sp" style="margin-top:14px"><b>Recall · ${EV[k].name}</b><span id="tl" class="mute"></span></div><div class="timer"><i id="tb"></i></div>`;
+  if(k==='num'){
+    V(`<div class="wrap">${head}<label for="dg" style="font-weight:600">Type the 24 digits in order</label><input id="dg" inputmode="numeric" autocomplete="off" style="font:700 22px ui-monospace,monospace;letter-spacing:.12em"><p class="mute" id="cnt">0 of 24</p><button class="pri" id="sb" style="width:100%">Submit</button></div>`);
+    const i=$('#dg');i.focus();i.oninput=()=>{i.value=i.value.replace(/\D/g,'').slice(0,24);$('#cnt').textContent=i.value.length+' of 24'};
+    i.onkeydown=e=>{if(e.key==='Enter')finish()};
+    finish=()=>{const g=i.value.replace(/\D/g,'');let s=0;for(let j=0;j<24;j++)if(g[j]===ch.digits[j])s++;
+      done(s,`<div class="cmp">${ch.digits.split('').map((d,j)=>`<span class="${g[j]===d?'g':'b'}">${d}</span>${j%4===3?' ':''}`).join('')}</div><p class="mute">Green digits you had right; red ones you missed.</p>`)};
+  }
+  if(k==='face'){
+    const opts=ch.faces.map(f=>f.name).sort();
+    V(`<div class="wrap">${head}<p>Pick each person’s name.</p><div class="faces">${ch.faceOrder.map(i=>`<div class="face" data-i="${i}">${faceSVG(ch.faces[i].seed)}<select aria-label="Name for this face"><option value="">Name…</option>${opts.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div>`).join('')}</div><button class="pri" id="sb" style="width:100%">Submit</button></div>`);
+    finish=()=>{let s=0;document.querySelectorAll('.face[data-i]').forEach(f=>{const ok=f.querySelector('select').value===ch.faces[+f.dataset.i].name;if(ok)s++;f.classList.add(ok?'ok':'no')});
+      done(s,`<div class="faces">${ch.faceOrder.map(i=>{const f=document.querySelector(`.face[data-i="${i}"]`),v=f.querySelector('select').value,ok=v===ch.faces[i].name;return`<div class="face ${ok?'ok':'no'}">${faceSVG(ch.faces[i].seed)}<b>${esc(ch.faces[i].name)}</b>${ok?'':`<span class="mute">You said ${esc(v||'nothing')}</span>`}</div>`}).join('')}</div>`)};
+  }
+  if(k==='card'){
+    const placed=[];
+    V(`<div class="wrap">${head}<p>Tap the cards in the order you saw them. Tap a placed card to take it back.</p><div class="slots" id="sl"></div><div class="cards" id="pool">${ch.cardPool.map(c=>cardHTML(c)).join('')}</div><button class="pri" id="sb" style="width:100%">Submit</button></div>`);
+    const draw=()=>{$('#sl').innerHTML=Array.from({length:12},(_,j)=>placed[j]?cardHTML(placed[j],j+1):'<div class="empty"></div>').join('');
+      $('#sl').querySelectorAll('.pc').forEach((b,j)=>b.onclick=()=>{placed.splice(j,1);draw()});
+      $('#pool').querySelectorAll('.pc').forEach(b=>{const u=placed.includes(b.dataset.c);b.classList.toggle('used',u);b.disabled=u})};
+    $('#pool').querySelectorAll('.pc').forEach(b=>b.onclick=()=>{if(placed.length<12&&!placed.includes(b.dataset.c)){placed.push(b.dataset.c);draw()}});draw();
+    finish=()=>{let s=0;ch.cards.forEach((c,j)=>{if(placed[j]===c)s++});
+      done(s,`<p class="mute">The right order, with your answer marked:</p><div class="cards">${ch.cards.map((c,j)=>cardHTML(c,j+1,placed[j]===c?'ok':'no')).join('')}</div>`)};
+  }
+  let ended=false;
+  const done=(s,review)=>{if(ended)return;ended=true;clearT();
+    if(league){const t=today();my.days[t]=my.days[t]||{};my.days[t][k]={s,ms:studyMs};saveMine()}
+    const d=my.days[today()]||{},next=ORDER.find(x=>!d[x]);
+    V(`<div class="wrap" style="padding-top:18px"><div class="box" style="text-align:center"><div class="big" style="color:var(--red)">${s}/${EV[k].max}</div><h3>${EV[k].name} · ${league?'counted for today':'practice'}</h3><p class="mute">Studied for ${Math.round(studyMs/1000)} seconds</p></div>
+     <div class="box">${review}</div>
+     <div class="row">${league&&next?`<button class="pri" id="nx">Next: ${EV[next].name}</button>`:''}<button id="hm" class="${league&&!next?'pri':''}">${league?'Back to today':'Back to practice'}</button>${!league?'<button class="sky" id="ag">Again</button>':''}</div></div>`);
+    $('#nx')?.addEventListener('click',()=>play(next,true));
+    $('#hm').onclick=()=>{location.hash=league?(next?'play':'board'):'practice';route()};
+    $('#ag')?.addEventListener('click',()=>play(k,false));
+    document.querySelectorAll('.pc').forEach(b=>b.tabIndex=-1)};
+  countdown(RECALL,$('#tb'),$('#tl'),()=>finish());
+  $('#sb').onclick=()=>finish();
+}
+
+/* ---------- leaderboard ---------- */
+let bmode='today';
+function vBoard(){
+  if(busy)return;
+  const t=today(),week=Array.from({length:7},(_,i)=>addDays(t,-i));
+  const src=Object.assign({},all);if(uid||mode!=='db')src[uid||'me']=my;
+  const rows=Object.entries(src).map(([id,v])=>{const tot=bmode==='today'?dayTot(v.days?.[t]):week.reduce((s,d)=>s+dayTot(v.days?.[d]),0);const ms=bmode==='today'?dayMs(v.days?.[t]):week.reduce((s,d)=>s+dayMs(v.days?.[d]),0);const pl=bmode==='today'?ORDER.filter(k=>v.days?.[t]?.[k]).length:week.filter(d=>dayTot(v.days?.[d])>0||v.days?.[d]).length;return{id,tot,ms,pl,d:v.days?.[t]||{}}}).filter(r=>r.pl>0).sort((a,b)=>b.tot-a.tot||a.ms-b.ms);
+  V(`<div class="wrap"><h2 style="margin:20px 0 10px">Leaderboard</h2>
+  <div class="seg" role="group" aria-label="Period"><button data-b="today" class="${bmode==='today'?'on':''}">Today</button><button data-b="week" class="${bmode==='week'?'on':''}">Last 7 days</button></div>
+  <p class="mute" id="bstat">${mode!=='db'?'The shared leaderboard needs a signed-in Claude account with access to this page. Your own scores show here.':''}</p>
+  <div class="box board">${rows.length?rows.map((r,i)=>`<div class="it${r.id===(uid||'me')?' me':''}"><div class="rk">${i+1}</div><div class="clip"><b class="nm" data-id="${esc(r.id)}"></b><div class="mute">${bmode==='today'?ORDER.map(k=>EV[k].name+' '+(r.d[k]?r.d[k].s:'–')).join(' · '):r.pl+(r.pl===1?' day':' days')+' played'}</div></div><div class="tot">${r.tot}</div></div>`).join(''):'<p class="mute">No scores yet for this period. Play today’s rally to get on the board.</p>'}</div>
+  <p class="mute">Ties go to whoever used less study time.${mode==='db'?' Names come from each player’s Claude profile.':''}</p></div>`);
+  document.querySelectorAll('.nm').forEach(e=>{const id=e.dataset.id;e.textContent=id===(uid||'me')?'You':(names[id]||'A friend')});
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bmode=b.dataset.b;vBoard()});
+}
+
+/* ---------- practice ---------- */
+function vPractice(){
+  V(`<div class="wrap"><h2 style="margin:20px 0 6px">Practice</h2><p class="mute">New random challenges every time. Nothing here counts for the league.</p>
+  ${ORDER.map(k=>`<div class="box row sp"><div class="row" style="flex-wrap:nowrap"><div style="width:48px;flex:none">${EV[k].icon}</div><div><h3>${EV[k].name}</h3><div class="mute">${EV[k].rule}</div></div></div><button class="sky" data-pr="${k}">Practise</button></div>`).join('')}
+  <div class="box"><h3>Tips that work</h3><p><b>Numbers:</b> turn pairs of digits into images (07 could be a secret agent, 42 a towel) and place them along a route you know.</p><p><b>Faces:</b> find one striking feature and link it to the name: Maya with big round glasses could be “Maya-the-moon”.</p><p><b>Cards:</b> give each card a person or object and make them meet in a little story, in order.</p></div></div>`);
+  document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>play(b.dataset.pr,false));
+}
+
+boot();
+}
+</script>
+<script>if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
