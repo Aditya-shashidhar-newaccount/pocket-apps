@@ -1,5 +1,5 @@
 // The app shell is fetched fresh when online; big files (bodies, music, voice, posture model) are kept after the first use.
-const V='sweatsmith-v2',BIG='sweatsmith-big-2',SHELL=['./','index.html','app.js','archivo.woff2','icon-192.png','manifest.webmanifest','assets/him.bin','assets/him-m.bin','assets/her.bin','assets/her-m.bin'];
+const V='sweatsmith-v3',BIG='sweatsmith-big-3',SHELL=['./','index.html','app.js','archivo.woff2','icon-192.png','manifest.webmanifest','assets/him.bin','assets/him-m.bin','assets/her.bin','assets/her-m.bin'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('sweatsmith-')&&x!==V&&x!==BIG).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;const big=/\/(assets|v|m|t|pose)\//.test(u.pathname);
